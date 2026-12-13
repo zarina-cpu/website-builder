@@ -39,7 +39,7 @@ npm run format:check # проверить форматирование
 | Слой | Технология |
 |---|---|
 | Фреймворк | Next.js 16 (App Router, Turbopack, Cache Components), React 19, TypeScript (strict) |
-| Стили / UI | Tailwind CSS 4, shadcn/ui (Radix), lucide-react, Framer Motion (плавные переходы) |
+| Стили / UI | Tailwind CSS 4, shadcn/ui (Radix), lucide-react, Motion (`motion/react`, бывший Framer Motion), next-themes, sonner |
 | Мультиязычность | `next-intl` — языки **en / ru / uz (латиница) / uz-Cyrl (кириллица)** |
 | База и вход | Supabase (Postgres, Auth, Row Level Security, Storage) через `@supabase/ssr` |
 | AI | LangGraph.js (`@langchain/langgraph`) + Google Gemini (`@langchain/google-genai`) |
@@ -178,7 +178,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 0.1 Создать CLAUDE.md с планом и правилами
 - [x] 0.1b Написать PRD.md и SPEC.md
 - [x] 0.2 Инициализировать Next.js + TypeScript + Tailwind + ESLint/Prettier, git, `.gitignore` (с `.env*`), `.env.example`
-- [ ] 0.3 Подключить shadcn/ui, Framer Motion, базовую тему (светлая/тёмная), шрифты
+- [x] 0.3 Подключить shadcn/ui, Framer Motion, базовую тему (светлая/тёмная), шрифты
+  - shadcn/ui (стиль radix-nova, база neutral, бренд — индиго), `motion` (бывший Framer Motion, импорт из `motion/react`), `next-themes`, шрифт Geist (latin, latin-ext, cyrillic).
+  - Провайдеры: `src/components/providers/app-providers.tsx`; анимации: `src/components/motion/`; витрина `src/components/showcase/` — временная, удалить при создании лендинга.
 - [ ] 0.4 Настроить `next-intl`: локали en/ru/uz/uz-Cyrl, роутинг `/[locale]`, переключатель языка, файлы переводов + проверка совпадения ключей
 
 ### Этап 1. Аутентификация и база

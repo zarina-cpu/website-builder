@@ -1,15 +1,20 @@
-// Временная стартовая страница (шаг 0.2). Будет заменена лендингом сервиса и маршрутами [locale].
+import { ThemeToggle } from "@/components/common/theme-toggle";
+import { DesignShowcase } from "@/components/showcase/design-showcase";
+
+// Временная стартовая страница: витрина дизайн-системы (шаг 0.3).
+// Будет заменена лендингом сервиса и маршрутами [locale].
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center font-sans">
-      <span className="border-foreground/15 text-foreground/60 rounded-full border px-3 py-1 text-xs">
-        Шаг 0.2 · каркас проекта
-      </span>
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">AI Website Builder</h1>
-      <p className="text-foreground/70 max-w-md">
-        Каркас готов: Next.js, TypeScript, Tailwind CSS. Дальше — дизайн-система, языки, вход и
-        AI-агенты.
-      </p>
-    </main>
+    <>
+      <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
+          <span className="font-heading font-semibold">AI Website Builder</span>
+          <ThemeToggle />
+        </div>
+      </header>
+      <main className="flex-1">
+        <DesignShowcase />
+      </main>
+    </>
   );
 }
