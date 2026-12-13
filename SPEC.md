@@ -1,0 +1,377 @@
+# SPEC — AI Website Builder (MVP)
+
+> Техническая спецификация. Продуктовые требования — в [PRD.md](PRD.md), правила и пошаговый план — в [CLAUDE.md](CLAUDE.md).
+
+## 0. Ключевые решения
+
+| Вопрос | Решение |
+|---|---|
+| Формат сайта | JSON-дерево секций + дизайн-токены, проверяется Zod-схемой. Никакого свободного HTML/JS от AI |
+| Языки интерфейса | `en`, `ru`, `uz` (латиница), `uz-Cyrl` (кириллица). Язык по умолчанию берётся из браузера, fallback — `ru` |
+| Языки сайтов | Те же 4 локали. Тексты для `uz-Cyrl` получаются детерминированной транслитерацией из `uz` (без AI), если пользователь выбрал обе письменности |
+| Кредиты | 1 генерация = 1 кредит. Правки в чате бесплатны с дневным лимитом (Free 30 / Pro 300) |
+| Тарифы | Free: 2 кредита при регистрации. Pro $19/мес: 50 кредитов на период, не переносятся. Пакет: 20 кредитов за $9, не сгорают |
+| Источник истины для оплаты | Только Stripe webhook (подпись + идемпотентность) |
+
+---
+
+## 1. Данные (Supabase Postgres)
+
+Все таблицы в схеме `public`, на всех включён **RLS**. Пользователь читает и пишет только строки, где `user_id = auth.uid()`. Таблицы, связанные с деньгами, меняются только сервером (service role) или `SECURITY DEFINER`-функциями.
+
+### 1.1 `profiles` — пользователи
+Создаётся триггером при регистрации (`auth.users` → `profiles`).
+
+| Поле | Тип | Примечание |
+|---|---|---|
+| `id` | uuid PK | = `auth.users.id` |
+| `email` | text | |
+| `full_name` | text | |
+| `locale` | text | `en` \| `ru` \| `uz` \| `uz-Cyrl` |
+| `plan` | text | `free` \| `pro` |
+| `plan_credits` | int, default 0 | Кредиты подписки, сбрасываются каждый период |
+| `bonus_credits` | int, default 2 | Бесплатные + купленные пакетами, не сгорают |
+| `stripe_customer_id` | text unique | |
+| `created_at`, `updated_at` | timestamptz | |
+
+Баланс = `plan_credits + bonus_credits`. Сначала списываются `plan_credits`. Пользователь **не может** обновлять поля `plan*`, `*_credits`, `stripe_*`: RLS разрешает ему только `full_name` и `locale`.
+
+### 1.2 `projects` — проекты (сайты)
+| Поле | Тип | Примечание |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid FK → profiles | |
+| `name` | text | |
+| `site_type` | text | `landing` \| `business` \| `portfolio` |
+| `brief` | text | Исходное описание идеи |
+| `locales` | text[] | Языки сайта |
+| `default_locale` | text | |
+| `current_version_id` | uuid FK → site_versions, null | |
+| `status` | text | `draft` \| `generating` \| `ready` \| `failed` |
+| `thumbnail_url` | text | Скриншот превью (Supabase Storage) |
+| `github_repo_url` | text, null | После экспорта |
+| `created_at`, `updated_at`, `deleted_at` | timestamptz | Мягкое удаление |
+
+### 1.3 `site_versions` — JSON-структура сайта и версии
+Каждое изменение создаёт новую неизменяемую строку.
+
+| Поле | Тип | Примечание |
+|---|---|---|
+| `id` | uuid PK | |
+| `project_id` | uuid FK | |
+| `user_id` | uuid | Для RLS |
+| `version_number` | int | Уникально в пределах проекта |
+| `content` | jsonb | Полное дерево `Site` (см. §1.7) |
+| `source` | text | `generation` \| `chat_edit` \| `restore` |
+| `patch` | jsonb, null | JSON Patch, которым получена версия (для `chat_edit`) |
+| `changed_section_ids` | text[] | Для подсветки в превью |
+| `summary` | text | «Добавлена секция Pricing» |
+| `created_at` | timestamptz | |
+
+Откат = новая версия с `source = 'restore'` и копией `content` старой версии. История не переписывается.
+
+### 1.4 `chat_messages`
+| Поле | Тип | Примечание |
+|---|---|---|
+| `id` | uuid PK | |
+| `project_id`, `user_id` | uuid | |
+| `role` | text | `user` \| `assistant` \| `system` |
+| `content` | text | |
+| `target_section_id` | text, null | Секция, выбранная кликом в превью |
+| `result_version_id` | uuid, null | Версия, созданная этим сообщением |
+| `action` | text, null | `edit` \| `github_export` \| `answer` \| `rejected` |
+| `created_at` | timestamptz | |
+
+### 1.5 `generations` — запуски агентов
+| Поле | Тип | Примечание |
+|---|---|---|
+| `id` | uuid PK | |
+| `project_id`, `user_id` | uuid | |
+| `kind` | text | `site` \| `edit` |
+| `status` | text | `running` \| `succeeded` \| `failed` |
+| `current_step` | text | `planner` \| `designer` \| `builder` \| `reviewer` |
+| `review_attempts` | int | |
+| `error` | text, null | |
+| `tokens_in`, `tokens_out` | int | Учёт расходов на Gemini |
+| `credit_charged` | bool | |
+| `started_at`, `finished_at` | timestamptz | |
+
+### 1.6 Платежи и кредиты
+**`credit_transactions`** — журнал изменений баланса (append-only):
+`id`, `user_id`, `delta` (int, ±), `bucket` (`plan` \| `bonus`), `reason` (`signup_bonus` \| `generation` \| `refund` \| `pack_purchase` \| `subscription_renewal` \| `subscription_reset`), `generation_id`, `stripe_event_id`, `created_at`.
+
+**`subscriptions`**: `id` (Stripe subscription id), `user_id`, `status`, `price_id`, `current_period_start`, `current_period_end`, `cancel_at_period_end`, `updated_at`.
+
+**`payments`**: `id`, `user_id`, `stripe_checkout_session_id` / `stripe_invoice_id`, `kind` (`pack` \| `subscription`), `amount` (центы), `currency`, `status`, `created_at`.
+
+**`stripe_events`**: `id` (Stripe `event.id`, PK — гарантия идемпотентности), `type`, `processed_at`.
+
+**`daily_usage`**: `user_id`, `date`, `chat_edits` (int). PK (`user_id`, `date`).
+
+**`integrations`**: `id`, `user_id`, `provider` (`github`), `account_login`, `access_token_encrypted` (AES-256-GCM, ключ `TOKEN_ENCRYPTION_KEY`), `scopes`, `created_at`. Клиенту токен никогда не отдаётся: выборка идёт через view без этой колонки.
+
+### 1.7 Postgres-функции (атомарность)
+- `consume_credit(p_user, p_generation) → bool`: `SELECT … FOR UPDATE` профиля, списывает из `plan_credits`, иначе из `bonus_credits`, пишет `credit_transactions`. Возвращает `false`, если баланс 0.
+- `refund_credit(p_generation)`: возвращает кредит в тот же bucket (только если `credit_charged` и ещё не возвращён).
+- `increment_chat_edit(p_user, p_limit) → bool`: upsert в `daily_usage` с проверкой лимита.
+- `grant_credits(...)` / `reset_plan_credits(...)`: вызываются только из webhook (service role).
+
+### 1.8 Структура сайта (`site_versions.content`)
+Zod-схема в `src/lib/site-schema/`, из неё выводятся TypeScript-типы.
+
+```ts
+type Locale = "en" | "ru" | "uz" | "uz-Cyrl";
+type LocalizedText = Partial<Record<Locale, string>>;   // все locales сайта обязательны (проверяет Reviewer)
+
+interface Site {
+  schemaVersion: 1;
+  type: "landing" | "business" | "portfolio";
+  locales: Locale[];
+  defaultLocale: Locale;
+  meta: { title: LocalizedText; description: LocalizedText; favicon?: string };
+  theme: DesignTokens;
+  nav: { items: { label: LocalizedText; href: string }[] };
+  pages: Page[];                           // MVP: в основном 1 страница, до 5
+}
+
+interface Page { id: string; slug: string; title: LocalizedText; sections: Section[] }
+
+interface DesignTokens {
+  colors: { primary; primaryForeground; secondary; accent; background; foreground; muted; mutedForeground; border }; // hex
+  fonts: { heading: FontName; body: FontName };   // из белого списка Google Fonts
+  radius: "none" | "sm" | "md" | "lg" | "full";
+  spacing: "compact" | "normal" | "airy";
+  shadow: "none" | "soft" | "strong";
+  style: "minimal" | "bold" | "elegant" | "playful" | "corporate";
+}
+
+type Section =
+  | { id; type: "hero";        variant: "centered" | "split" | "image-bg"; props: { title; subtitle; cta?; image? } }
+  | { id; type: "features";    variant: "grid" | "list";  props: { title; items: { icon; title; text }[] } }
+  | { id; type: "about" | "services" | "pricing" | "testimonials" | "gallery"
+                | "projects" | "team" | "faq" | "cta" | "contact" | "footer"; variant; props }
+// id — стабильный короткий идентификатор ("sec_hero_1"), по нему адресуются правки.
+```
+
+Ограничения схемы: длина текстов, количество элементов в списках, `href` только `#anchor`, `https://`, `mailto:`, `tel:`; изображения — только URL из разрешённых источников (Unsplash / наш Storage); иконки — имена из lucide; никаких HTML-строк.
+
+---
+
+## 2. Страницы и маршруты
+
+Все страницы под `/[locale]/` (`en`, `ru`, `uz`, `uz-Cyrl`). `src/proxy.ts` (в Next.js 16 так называется бывший middleware) объединяет `next-intl` и обновление сессии Supabase и закрывает `/dashboard/**` для неавторизованных.
+
+### 2.1 Публичные
+| Маршрут | Назначение |
+|---|---|
+| `/` | Лендинг сервиса: как работает, примеры, тарифы |
+| `/login`, `/signup` | Email + пароль / magic link, Google OAuth |
+| `/auth/callback` | OAuth callback Supabase |
+| `/pricing` | Тарифы |
+
+### 2.2 Дашборд
+| Маршрут | Раздел | Содержимое |
+|---|---|---|
+| `/dashboard` | — | Редирект на `/dashboard/projects` |
+| `/dashboard/projects` | **Мои проекты** | Сетка карточек (превью, имя, тип, дата, статус), поиск, пустое состояние, кнопка «Новый сайт», меню: переименовать / дублировать / удалить |
+| `/dashboard/projects/new` | Мои проекты | Мастер: описание идеи → тип сайта → языки (мультивыбор) → «Сгенерировать». Показ баланса; при 0 — CTA на оплату |
+| `/dashboard/workspace/[projectId]` | **Рабочая область** | Слева: чат (история, поле ввода, подсказки-примеры, чип выбранной секции). Справа: превью в iframe, тулбар (Компьютер 1280px / Телефон 390px, язык сайта, версии, «Экспорт»). Во время генерации — экран прогресса 4 этапов |
+| `/dashboard/integrations` | **Интеграции** | Карточка GitHub (подключить / отключить, аккаунт), список экспортов; выбор проекта → «Выгрузить в GitHub» / «Скачать ZIP» |
+| `/dashboard/billing` | **Оплата** | Текущий план, баланс (план + бонус), дата сброса, лимит правок сегодня; карточки Pro и Пакета → Checkout; «Управлять подпиской» → Customer Portal; история платежей |
+| `/dashboard/billing/success` | Оплата | «Платёж обрабатывается…», опрос баланса до обновления webhook-ом |
+
+### 2.3 Превью
+`/preview/[versionId]?locale=ru` — отдельный маршрут без layout дашборда, рендерит `Site` через компоненты секций. Встраивается в `iframe` (изоляция стилей сайта от дашборда). Доступ только владельцу. Общение с родителем через `postMessage`: клик по секции → `selectSection(id)`, подсветка изменённых секций.
+
+### 2.4 API (Route Handlers, только сервер)
+| Метод и путь | Назначение |
+|---|---|
+| `POST /api/generate` | Запуск генерации, SSE-стрим прогресса |
+| `POST /api/chat` | Сообщение в чат → правка / действие, SSE-стрим |
+| `POST /api/versions/[id]/restore` | Откат |
+| `GET /api/export/zip?projectId=` | Скачать ZIP |
+| `GET /api/github/connect`, `/api/github/callback` | OAuth GitHub |
+| `POST /api/github/export` | Экспорт в GitHub (кнопка) |
+| `POST /api/stripe/checkout` | Создать Checkout Session |
+| `POST /api/stripe/portal` | Ссылка на Customer Portal |
+| `POST /api/stripe/webhook` | Webhook Stripe (raw body) |
+
+Генерация может длиться до ~2 минут: для этих роутов `export const maxDuration = 300` (Vercel Fluid Compute).
+
+---
+
+## 3. Цепочка из 4 агентов (LangGraph.js + Gemini)
+
+### 3.1 Общая схема
+```
+START → planner → designer → builder → reviewer ──ok──→ finalize → END
+                                ↑          │
+                                └─ fix ────┘   (≤ 2 повторов, затем fail)
+```
+- Библиотеки: `@langchain/langgraph`, `@langchain/google-genai` (`ChatGoogleGenerativeAI`).
+- Модели задаются в `src/lib/agents/models.ts`: «сильная» для planner/builder, «быстрая» для designer/reviewer/чата. Конкретные ID Gemini выбираются на этапе 4.1 по актуальной документации.
+- Каждый агент возвращает **structured output** (`.withStructuredOutput(zodSchema)`). При невалидном ответе — до 2 ретраев с текстом ошибки валидации.
+- Прогресс: `graph.stream(input, { streamMode: "updates" })` → события SSE `{ step, status, message }` → UI.
+
+### 3.2 Состояние графа
+```ts
+const GenState = Annotation.Root({
+  brief: Annotation<string>,
+  siteType: Annotation<SiteType>,
+  locales: Annotation<Locale[]>,
+  plan: Annotation<SitePlan | null>,          // от planner
+  theme: Annotation<DesignTokens | null>,     // от designer
+  site: Annotation<Site | null>,              // от builder
+  issues: Annotation<ReviewIssue[]>,          // от reviewer
+  attempts: Annotation<number>,
+});
+```
+
+### 3.3 Агенты
+| # | Агент | Вход | Выход | Что делает |
+|---|---|---|---|---|
+| 1 | **Planner** (структура и тексты) | brief, siteType, locales | `SitePlan`: страницы, порядок секций с типами и назначением, все тексты по локалям | Понимает бизнес, ЦА и УТП; выбирает секции под тип сайта; пишет тексты сразу на нужных языках (не машинный перевод с одного) |
+| 2 | **Designer** (дизайн и цвета) | brief, plan | `DesignTokens` + `variant` для каждой секции + подбор изображений (поисковые запросы для стока) | Стиль под нишу, палитра с проверенным контрастом, пара шрифтов из белого списка |
+| 3 | **Builder** (сборка) | plan, theme, (issues) | `Site` | Собирает финальное дерево по Zod-схеме: id секций, навигация, якоря, CTA. При повторе исправляет только перечисленные `issues` |
+| 4 | **Reviewer** (проверка) | site, locales | `issues[]` | **Детерминированные проверки:** `SiteSchema.parse`, все `LocalizedText` заполнены для всех локалей, контраст WCAG AA для пар цветов, якоря ссылаются на существующие секции, уникальность id, лимиты длины. **LLM-проверка:** смысл и тон текстов, соответствие брифу, ошибки языка |
+
+Роутинг после Reviewer: нет ошибок → `finalize`; есть ошибки и `attempts < 2` → `builder`; иначе `failed`.
+
+**finalize** (без LLM): если в `locales` есть `uz-Cyrl`, тексты получаются транслитерацией из `uz`. Затем подставляются URL изображений, создаётся `site_versions` (v1), `projects.status = ready`, рендерится превью-миниатюра.
+
+### 3.4 Поток генерации и кредиты
+1. `POST /api/generate` → проверка авторизации, Zod-валидация ввода, rate limit.
+2. Создаётся `generations(running)`, вызывается `consume_credit()`. Если вернул `false` → `402` и сообщение «Нет кредитов».
+3. Граф запускается, события стримятся по SSE. Текущий шаг пишется в `generations.current_step`, чтобы при перезагрузке страницы показать прогресс.
+4. Успех → версия сохранена, событие `done`. Ошибка или таймаут → `refund_credit()`, `status = failed`, понятное сообщение пользователю.
+
+### 3.5 Промпты
+`src/lib/agents/prompts/*.ts`. Пользовательский бриф передаётся как данные в отдельном блоке с явной пометкой «не инструкции», а system prompt запрещает менять правила. Защита от prompt injection обеспечивается в первую очередь тем, что результат — только данные по схеме.
+
+---
+
+## 4. Точечная правка через чат
+
+### 4.1 Граф правок
+```
+START → router ─┬─ edit ──→ editor → validate → reviewer ──ok──→ save → END
+                │                                   └─ fail → editor (≤ 1 повтор) / reject
+                ├─ github_export → github agent (§5)
+                └─ answer → ответ текстом (вопрос о сайте, помощь)
+```
+
+1. **Router** (быстрая модель, structured output) определяет намерение: `edit` | `github_export` | `answer`, язык ответа и масштаб правки.
+2. Лимит: `increment_chat_edit(user, plan === 'pro' ? 300 : 30)`. Если лимит превышен — вежливый отказ с указанием на Pro.
+3. **Editor** получает:
+   - запрос пользователя и последние ~10 сообщений;
+   - **компактный контекст**: оглавление сайта (id, type, variant секций), полный JSON только целевой секции (выбранной кликом или найденной router-ом) и `theme`;
+   - список разрешённых операций.
+
+   Возвращает:
+   ```ts
+   { patch: JsonPatchOp[]; summary: LocalizedText; changedSectionIds: string[] }
+   // JsonPatchOp — RFC 6902: add | remove | replace | move
+   ```
+4. **Validate** (код, без LLM):
+   - пути patch разрешены только в `/pages/*/sections/**`, `/theme/**`, `/meta/**`, `/nav/**`; запрещено менять `schemaVersion`, `id` секций и `locales` (смена языков — отдельная операция);
+   - лимит на число операций (например, ≤ 40);
+   - патч применяется (`fast-json-patch`) к **копии** дерева → `SiteSchema.parse()`.
+5. **Reviewer** — те же детерминированные проверки, что в §3.3, но только для изменённых секций, плюс короткая LLM-проверка «сделано ли то, что просили, и не задето ли лишнее».
+6. **Save**: новая `site_versions` (`source = chat_edit`, `patch`, `changed_section_ids`), обновление `projects.current_version_id`, ответ ассистента с `summary`.
+7. UI: превью перезагружается на новой версии, изменённые секции подсвечиваются на ~2 с, в чате появляется кнопка «Отменить» (= restore предыдущей версии).
+
+Если правка затрагивает тексты, Editor обновляет **все** локали сайта (или Reviewer возвращает ошибку «нет перевода»).
+
+### 4.2 Особые команды
+- «Добавь английский язык» → отдельная операция `add_locale`: Planner дописывает тексты для новой локали, `locales` обновляется.
+- «Сделай всё заново» → предлагается новая генерация за кредит, подтверждение пользователя.
+
+---
+
+## 5. Интеграция с GitHub через MCP
+
+### 5.1 Подключение аккаунта
+- GitHub OAuth App: scope `repo` (для приватных репозиториев) или `public_repo`, плюс `read:user`.
+- `/api/github/connect` → GitHub → `/api/github/callback` (проверка `state`), токен шифруется и сохраняется в `integrations`.
+- Отключение удаляет токен и отзывает его через GitHub API.
+
+### 5.2 Экспорт кода
+**Генератор проекта** (`src/lib/export/`) превращает `Site` в набор файлов самостоятельного проекта:
+```
+package.json, next.config.ts, tsconfig.json, postcss.config.mjs,
+app/layout.tsx, app/[locale]/page.tsx (или по странице на slug),
+components/sections/*.tsx   ← только используемые секции,
+lib/site.json               ← контент и токены,
+app/globals.css             ← CSS-переменные из DesignTokens,
+README.md                   ← как запустить и задеплоить на Vercel
+```
+Тот же набор файлов используется и для ZIP (`jszip`, стрим в ответ), и для GitHub.
+
+### 5.3 Агент с GitHub MCP
+- Используется официальный **GitHub MCP Server** (удалённый HTTP-эндпоинт) с токеном пользователя в заголовке `Authorization`. Подключение к LangGraph через `@langchain/mcp-adapters` (`MultiServerMCPClient`) — инструменты MCP становятся инструментами агента.
+- **Белый список инструментов:** только `get_me`, `create_repository`, `push_files` (и при необходимости чтение для проверки имени). Остальные инструменты MCP агенту не передаются.
+- Сценарий:
+  1. Триггер — кнопка (`POST /api/github/export`) или намерение `github_export` в чате.
+  2. Проверка, что GitHub подключён; иначе — ссылка на «Интеграции».
+  3. **Подтверждение пользователем** (карточка в UI): имя репозитория (по умолчанию slug проекта, при занятости — суффикс), публичный / приватный. Без подтверждения агент ничего не создаёт.
+  4. Агент вызывает `create_repository`, затем `push_files` (все файлы одним коммитом «Initial commit from AI Website Builder»).
+  5. Ссылка на репозиторий сохраняется в `projects.github_repo_url` и показывается в чате с кнопкой «Задеплоить на Vercel» (ссылка Vercel Deploy Button на этот репозиторий).
+  6. Повторный экспорт того же проекта — `push_files` новым коммитом в существующий репозиторий.
+- Ошибки (нет прав, имя занято, лимиты API) переводятся в понятные сообщения на языке пользователя.
+- Fallback: если MCP-сервер недоступен, тот же сценарий выполняется напрямую через Octokit (тот же интерфейс `GitHubExporter`).
+
+---
+
+## 6. Оплата через Stripe
+
+### 6.1 Продукты (в Stripe Dashboard)
+| Продукт | Цена | Режим Checkout | env |
+|---|---|---|---|
+| Pro | $19 / месяц, recurring | `subscription` | `STRIPE_PRICE_PRO` |
+| Пакет 20 кредитов | $9, one-time | `payment` | `STRIPE_PRICE_CREDITS` |
+
+### 6.2 Checkout
+`POST /api/stripe/checkout { product: "pro" | "credits" }`:
+1. Создать или найти `stripe_customer_id` для пользователя.
+2. `stripe.checkout.sessions.create({ customer, mode, line_items, metadata: { user_id, product }, success_url: /dashboard/billing/success, cancel_url: /dashboard/billing, locale })`.
+3. Вернуть `url` → редирект на клиенте.
+
+Success-страница **ничего не начисляет**, а только ждёт обновления баланса.
+
+### 6.3 Webhook `POST /api/stripe/webhook`
+1. Читаем raw body, `stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET)`. Неверная подпись → `400`.
+2. `INSERT INTO stripe_events(id) ON CONFLICT DO NOTHING`. Если событие уже было → `200` без обработки (идемпотентность).
+3. Обработка (в транзакции, через service role):
+
+| Событие | Действие |
+|---|---|
+| `checkout.session.completed` (`mode = payment`, оплачено) | `bonus_credits += 20`, `credit_transactions(pack_purchase)`, `payments` |
+| `checkout.session.completed` (`mode = subscription`) | Связать subscription с пользователем, upsert `subscriptions` |
+| `invoice.paid` (подписка) | `plan = 'pro'`, `plan_credits = 50` (сброс, не накопление), `credit_transactions(subscription_reset/renewal)`, `payments` |
+| `customer.subscription.updated` | Обновить статус и период в `subscriptions` |
+| `customer.subscription.deleted` | `plan = 'free'`, `plan_credits = 0` |
+| `invoice.payment_failed` | Пометить статус, показать баннер в дашборде |
+
+4. Ответ `200` быстро. Ошибка обработки → `500`, Stripe повторит (строку в `stripe_events` удаляем в той же транзакции при откате).
+
+### 6.4 Локальная разработка
+`stripe listen --forward-to localhost:3000/api/stripe/webhook` — выдаёт `STRIPE_WEBHOOK_SECRET` для `.env.local`. Тестовые карты Stripe, test-mode ключи.
+
+---
+
+## 7. Безопасность (сводка)
+
+- Секреты: только `.env.local` (в `.gitignore`), в репозитории `.env.example`; на Vercel — Environment Variables.
+- Серверные ключи (`SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, GitHub secret) импортируются только в модулях с `import "server-only"`.
+- RLS на всех таблицах; деньги и кредиты меняются только функциями и webhook-ом.
+- Весь вывод AI проходит через Zod и валидатор patch; сайт рендерится только из данных (нет `dangerouslySetInnerHTML`).
+- Rate limit на `/api/generate` и `/api/chat` (по пользователю и IP).
+- Превью в `iframe` с `sandbox`, ссылки сайта только по разрешённым схемам.
+- GitHub: минимальные scope, токен зашифрован, белый список MCP-инструментов, подтверждение перед созданием репозитория.
+
+## 8. Мультиязычность (сводка)
+
+- `next-intl`, `messages/{en,ru,uz,uz-Cyrl}.json`; `uz-Cyrl` поддерживается вручную или генерируется транслитерацией из `uz` с последующей вычиткой.
+- Тест: ключи всех 4 файлов совпадают.
+- Агенты получают язык ответа явно; тексты сайтов — по локалям в `LocalizedText`.
+- Stripe Checkout открывается на языке пользователя (для `uz` / `uz-Cyrl` — fallback `auto`, так как Stripe не поддерживает узбекский).
