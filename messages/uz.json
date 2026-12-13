@@ -1,0 +1,72 @@
+{
+  "Metadata": {
+    "title": "AI Website Builder",
+    "description": "Biznes gʻoyangizni tasvirlab bering — tayyor saytga ega boʻling."
+  },
+  "Common": {
+    "changeTheme": "Mavzuni oʻzgartirish",
+    "changeLanguage": "Tilni oʻzgartirish",
+    "theme": {
+      "light": "Yorugʻ",
+      "dark": "Qorongʻi",
+      "system": "Tizim"
+    }
+  },
+  "Showcase": {
+    "badge": "Dizayn tizimi",
+    "titleStart": "Biznesingiz uchun sayt —",
+    "titleAccent": "bir necha daqiqada",
+    "subtitle": "Gʻoyangizni oddiy soʻzlar bilan tasvirlab bering, AI esa tayyor lending, biznes-sayt yoki portfolio yaratadi.",
+    "showToast": "Bildirishnomani koʻrsatish",
+    "toastSuccess": "Bildirishnomalar ishlayapti!",
+    "openDialog": "Dialogni ochish",
+    "features": {
+      "generate": {
+        "title": "Tavsif boʻyicha yaratish",
+        "text": "4 ta AI-agent tuzilma, dizayn va matnlarni oʻylab chiqadi."
+      },
+      "chat": {
+        "title": "Chat orqali tahrirlash",
+        "text": "Saytni oddiy soʻzlar bilan oʻzgartiring — aniq va xavfsiz."
+      },
+      "languages": {
+        "title": "3 ta til",
+        "text": "English, русский, oʻzbekcha (lotin va kirill)."
+      }
+    },
+    "form": {
+      "title": "Yangi sayt",
+      "description": "Forma namunasi: maydonlar, yorliqlar, tugmalar.",
+      "projectName": "Loyiha nomi",
+      "projectNamePlaceholder": "«Tong» qahvaxonasi",
+      "idea": "Gʻoyangizni tasvirlab bering",
+      "ideaPlaceholder": "Toshkentda yetkazib berish xizmati bor qahvaxona…",
+      "cancel": "Bekor qilish",
+      "generate": "Yaratish"
+    },
+    "components": {
+      "title": "Komponentlar",
+      "description": "Tablar, tugmalar, belgilar, maslahatlar, yuklanish.",
+      "tabButtons": "Tugmalar",
+      "tabBadges": "Belgilar",
+      "tabLoading": "Yuklanish",
+      "delete": "Oʻchirish",
+      "hover": "Kursorni olib keling",
+      "tooltip": "Maslahat ishlayapti",
+      "badgeFree": "Bepul",
+      "badgeDraft": "Qoralama",
+      "badgeError": "Xato"
+    },
+    "dialog": {
+      "title": "GitHub'ga yuklansinmi?",
+      "description": "Silliq animatsiyali tasdiqlash oynasi namunasi.",
+      "confirm": "Tasdiqlash",
+      "toastInfo": "Bu faqat demo"
+    }
+  },
+  "NotFound": {
+    "title": "Sahifa topilmadi",
+    "description": "Bunday sahifa mavjud emas yoki oʻchirilgan.",
+    "backHome": "Bosh sahifaga"
+  }
+}

@@ -30,6 +30,7 @@ npm run lint         # ESLint
 npm run typecheck    # проверка типов TypeScript
 npm run format       # отформатировать код (Prettier)
 npm run format:check # проверить форматирование
+npm run i18n:check   # одинаковые ключи во всех messages/*.json
 ```
 
 > ⚠️ **Next.js 16** — API отличаются от старых версий (например, `middleware.ts` → `proxy.ts`, Cache Components включены). Перед написанием кода сверяйся с документацией в `node_modules/next/dist/docs/` — см. [AGENTS.md](AGENTS.md).
@@ -181,7 +182,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 0.3 Подключить shadcn/ui, Framer Motion, базовую тему (светлая/тёмная), шрифты
   - shadcn/ui (стиль radix-nova, база neutral, бренд — индиго), `motion` (бывший Framer Motion, импорт из `motion/react`), `next-themes`, шрифт Geist (latin, latin-ext, cyrillic).
   - Провайдеры: `src/components/providers/app-providers.tsx`; анимации: `src/components/motion/`; витрина `src/components/showcase/` — временная, удалить при создании лендинга.
-- [ ] 0.4 Настроить `next-intl`: локали en/ru/uz/uz-Cyrl, роутинг `/[locale]`, переключатель языка, файлы переводов + проверка совпадения ключей
+- [x] 0.4 Настроить `next-intl`: локали en/ru/uz/uz-Cyrl, роутинг `/[locale]`, переключатель языка, файлы переводов + проверка совпадения ключей
+  - Корневой layout — `src/app/[locale]/layout.tsx` (язык читается через `next/root-params`, `generateStaticParams` обязателен из-за Cache Components). Конфиг: `src/i18n/{routing,request,navigation}.ts`, `src/proxy.ts`. Ссылки и навигация — только через `@/i18n/navigation`.
+  - Эталон переводов — `messages/ru.json` (по нему типизированы ключи, `src/global.d.ts`). Проверка: `npm run i18n:check`.
 
 ### Этап 1. Аутентификация и база
 - [ ] 1.1 Создать проект Supabase, подключить `@supabase/ssr`, клиенты для сервера и браузера

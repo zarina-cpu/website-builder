@@ -1,0 +1,72 @@
+{
+  "Metadata": {
+    "title": "AI Website Builder",
+    "description": "Describe your business idea — get a ready-made website."
+  },
+  "Common": {
+    "changeTheme": "Change theme",
+    "changeLanguage": "Change language",
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
+  },
+  "Showcase": {
+    "badge": "Design system",
+    "titleStart": "A website for your business —",
+    "titleAccent": "in minutes",
+    "subtitle": "Describe your idea in plain words and AI will build a ready landing page, business website or portfolio.",
+    "showToast": "Show notification",
+    "toastSuccess": "Notifications work!",
+    "openDialog": "Open dialog",
+    "features": {
+      "generate": {
+        "title": "Generate from a description",
+        "text": "4 AI agents plan the structure, design and copy."
+      },
+      "chat": {
+        "title": "Edit via chat",
+        "text": "Change your site in plain words — precisely and safely."
+      },
+      "languages": {
+        "title": "3 languages",
+        "text": "English, русский, oʻzbekcha (Latin and Cyrillic)."
+      }
+    },
+    "form": {
+      "title": "New website",
+      "description": "Form example: inputs, labels, buttons.",
+      "projectName": "Project name",
+      "projectNamePlaceholder": "Morning Coffee",
+      "idea": "Describe your idea",
+      "ideaPlaceholder": "A coffee shop in Tashkent with delivery…",
+      "cancel": "Cancel",
+      "generate": "Generate"
+    },
+    "components": {
+      "title": "Components",
+      "description": "Tabs, buttons, badges, tooltips, loading states.",
+      "tabButtons": "Buttons",
+      "tabBadges": "Badges",
+      "tabLoading": "Loading",
+      "delete": "Delete",
+      "hover": "Hover me",
+      "tooltip": "Tooltip works",
+      "badgeFree": "Free",
+      "badgeDraft": "Draft",
+      "badgeError": "Error"
+    },
+    "dialog": {
+      "title": "Export to GitHub?",
+      "description": "An example confirmation dialog with a smooth animation.",
+      "confirm": "Confirm",
+      "toastInfo": "This is just a demo"
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "This page doesn't exist or has been removed.",
+    "backHome": "Back to home"
+  }
+}

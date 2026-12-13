@@ -33,6 +33,7 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | Проверка типов TypeScript |
 | `npm run format` | Форматирование Prettier |
 | `npm run format:check` | Проверка форматирования |
+| `npm run i18n:check` | Проверка, что переводы совпадают во всех языках |
 
 ## Структура
 
