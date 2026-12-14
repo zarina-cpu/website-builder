@@ -173,7 +173,7 @@ type Section =
 | Маршрут | Назначение |
 |---|---|
 | `/` | Лендинг сервиса: как работает, примеры, тарифы |
-| `/login`, `/signup` | Email + пароль / magic link, Google OAuth |
+| `/sign-in`, `/sign-up` | Email + пароль, Google OAuth (Neon Auth). Свои формы на shadcn/ui с переводами next-intl |
 | `/api/auth/[...path]` | Прокси Neon Auth (`auth.handler()`): вход, выход, OAuth-callback |
 | `/pricing` | Тарифы |
 

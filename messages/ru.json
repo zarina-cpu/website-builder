@@ -10,7 +10,8 @@
       "light": "Светлая",
       "dark": "Тёмная",
       "system": "Системная"
-    }
+    },
+    "loading": "Подождите…"
   },
   "Showcase": {
     "badge": "Дизайн-система",
@@ -68,5 +69,50 @@
     "title": "Страница не найдена",
     "description": "Такой страницы нет или она была удалена.",
     "backHome": "На главную"
+  },
+  "Nav": {
+    "signIn": "Войти",
+    "dashboard": "Кабинет"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Вход",
+      "subtitle": "Рады видеть вас снова",
+      "submit": "Войти",
+      "noAccount": "Нет аккаунта?",
+      "signUpLink": "Зарегистрироваться"
+    },
+    "signUp": {
+      "title": "Регистрация",
+      "subtitle": "После регистрации — 2 бесплатные генерации сайта",
+      "submit": "Создать аккаунт",
+      "haveAccount": "Уже есть аккаунт?",
+      "signInLink": "Войти"
+    },
+    "fields": {
+      "name": "Имя",
+      "namePlaceholder": "Как к вам обращаться",
+      "email": "Email",
+      "password": "Пароль",
+      "passwordHint": "Минимум 8 символов"
+    },
+    "google": "Продолжить с Google",
+    "or": "или",
+    "errors": {
+      "invalidCredentials": "Неверный email или пароль",
+      "userExists": "Аккаунт с таким email уже существует",
+      "passwordTooShort": "Пароль должен быть не короче 8 символов",
+      "invalidEmail": "Введите корректный email",
+      "nameRequired": "Введите имя",
+      "emailNotVerified": "Email не подтверждён. Проверьте почту",
+      "generic": "Что-то пошло не так. Попробуйте ещё раз"
+    }
+  },
+  "Dashboard": {
+    "title": "Кабинет",
+    "welcome": "Здравствуйте, {name}!",
+    "signedInAs": "Вы вошли как {email}",
+    "placeholder": "Здесь появятся ваши проекты (этап 2).",
+    "signOut": "Выйти"
   }
 }

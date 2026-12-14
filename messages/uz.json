@@ -10,7 +10,8 @@
       "light": "Yorugʻ",
       "dark": "Qorongʻi",
       "system": "Tizim"
-    }
+    },
+    "loading": "Kuting…"
   },
   "Showcase": {
     "badge": "Dizayn tizimi",
@@ -68,5 +69,50 @@
     "title": "Sahifa topilmadi",
     "description": "Bunday sahifa mavjud emas yoki oʻchirilgan.",
     "backHome": "Bosh sahifaga"
+  },
+  "Nav": {
+    "signIn": "Kirish",
+    "dashboard": "Kabinet"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Kirish",
+      "subtitle": "Yana koʻrishganimizdan xursandmiz",
+      "submit": "Kirish",
+      "noAccount": "Akkauntingiz yoʻqmi?",
+      "signUpLink": "Roʻyxatdan oʻtish"
+    },
+    "signUp": {
+      "title": "Roʻyxatdan oʻtish",
+      "subtitle": "Roʻyxatdan oʻtgach — 2 ta bepul sayt yaratish",
+      "submit": "Akkaunt yaratish",
+      "haveAccount": "Akkauntingiz bormi?",
+      "signInLink": "Kirish"
+    },
+    "fields": {
+      "name": "Ism",
+      "namePlaceholder": "Sizga qanday murojaat qilaylik",
+      "email": "Email",
+      "password": "Parol",
+      "passwordHint": "Kamida 8 ta belgi"
+    },
+    "google": "Google orqali davom etish",
+    "or": "yoki",
+    "errors": {
+      "invalidCredentials": "Email yoki parol notoʻgʻri",
+      "userExists": "Bu email bilan akkaunt allaqachon mavjud",
+      "passwordTooShort": "Parol kamida 8 ta belgidan iborat boʻlishi kerak",
+      "invalidEmail": "Email manzilini toʻgʻri kiriting",
+      "nameRequired": "Ismingizni kiriting",
+      "emailNotVerified": "Email tasdiqlanmagan. Pochtangizni tekshiring",
+      "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring"
+    }
+  },
+  "Dashboard": {
+    "title": "Kabinet",
+    "welcome": "Salom, {name}!",
+    "signedInAs": "Siz {email} sifatida kirdingiz",
+    "placeholder": "Bu yerda loyihalaringiz paydo boʻladi (2-bosqich).",
+    "signOut": "Chiqish"
   }
 }

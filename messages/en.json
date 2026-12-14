@@ -10,7 +10,8 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System"
-    }
+    },
+    "loading": "Please wait…"
   },
   "Showcase": {
     "badge": "Design system",
@@ -68,5 +69,50 @@
     "title": "Page not found",
     "description": "This page doesn't exist or has been removed.",
     "backHome": "Back to home"
+  },
+  "Nav": {
+    "signIn": "Sign in",
+    "dashboard": "Dashboard"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Welcome back",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account?",
+      "signUpLink": "Sign up"
+    },
+    "signUp": {
+      "title": "Create an account",
+      "subtitle": "Get 2 free website generations after signing up",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "What should we call you",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters"
+    },
+    "google": "Continue with Google",
+    "or": "or",
+    "errors": {
+      "invalidCredentials": "Invalid email or password",
+      "userExists": "An account with this email already exists",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "invalidEmail": "Enter a valid email",
+      "nameRequired": "Enter your name",
+      "emailNotVerified": "Email is not verified. Check your inbox",
+      "generic": "Something went wrong. Please try again"
+    }
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello, {name}!",
+    "signedInAs": "Signed in as {email}",
+    "placeholder": "Your projects will appear here (stage 2).",
+    "signOut": "Sign out"
   }
 }

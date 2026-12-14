@@ -10,7 +10,8 @@
       "light": "Ёруғ",
       "dark": "Қоронғи",
       "system": "Тизим"
-    }
+    },
+    "loading": "Кутинг…"
   },
   "Showcase": {
     "badge": "Дизайн тизими",
@@ -68,5 +69,50 @@
     "title": "Саҳифа топилмади",
     "description": "Бундай саҳифа мавжуд эмас ёки ўчирилган.",
     "backHome": "Бош саҳифага"
+  },
+  "Nav": {
+    "signIn": "Кириш",
+    "dashboard": "Кабинет"
+  },
+  "Auth": {
+    "signIn": {
+      "title": "Кириш",
+      "subtitle": "Яна кўришганимиздан хурсандмиз",
+      "submit": "Кириш",
+      "noAccount": "Аккаунтингиз йўқми?",
+      "signUpLink": "Рўйхатдан ўтиш"
+    },
+    "signUp": {
+      "title": "Рўйхатдан ўтиш",
+      "subtitle": "Рўйхатдан ўтгач — 2 та бепул сайт яратиш",
+      "submit": "Аккаунт яратиш",
+      "haveAccount": "Аккаунтингиз борми?",
+      "signInLink": "Кириш"
+    },
+    "fields": {
+      "name": "Исм",
+      "namePlaceholder": "Сизга қандай мурожаат қилайлик",
+      "email": "Email",
+      "password": "Парол",
+      "passwordHint": "Камида 8 та белги"
+    },
+    "google": "Google орқали давом этиш",
+    "or": "ёки",
+    "errors": {
+      "invalidCredentials": "Email ёки парол нотўғри",
+      "userExists": "Бу email билан аккаунт аллақачон мавжуд",
+      "passwordTooShort": "Парол камида 8 та белгидан иборат бўлиши керак",
+      "invalidEmail": "Email манзилини тўғри киритинг",
+      "nameRequired": "Исмингизни киритинг",
+      "emailNotVerified": "Email тасдиқланмаган. Почтангизни текширинг",
+      "generic": "Нимадир хато кетди. Қайтадан уриниб кўринг"
+    }
+  },
+  "Dashboard": {
+    "title": "Кабинет",
+    "welcome": "Салом, {name}!",
+    "signedInAs": "Сиз {email} сифатида кирдингиз",
+    "placeholder": "Бу ерда лойиҳаларингиз пайдо бўлади (2-босқич).",
+    "signOut": "Чиқиш"
   }
 }

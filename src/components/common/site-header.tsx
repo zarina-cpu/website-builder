@@ -1,3 +1,4 @@
+import { AuthNav } from "@/components/auth/auth-nav";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +13,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
           <ThemeToggle />
+          <AuthNav />
         </div>
       </div>
     </header>

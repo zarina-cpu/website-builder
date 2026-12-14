@@ -206,7 +206,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 1.1 Создать проект базы, подключить клиенты (**переведено с Supabase на Neon**)
   - Проект Neon `ai-website-builder` (`purple-poetry-92017725`), Франкфурт, ветка `main`; папка привязана (`.neon`, в git не попадает). Neon Auth включён через `neon.ts`.
   - `src/lib/db/index.ts` — `getDb()` (Drizzle + pg pool, только сервер); `src/lib/db/schema.ts` — схема; `drizzle.config.ts` — миграции через `DATABASE_URL_UNPOOLED`; `src/lib/auth/server.ts` — `auth` (Neon Auth). Проверка: `npm run db:check`.
-- [ ] 1.2 Страницы входа/регистрации (Neon Auth: email + Google), `app/api/auth/[...path]`, защита дашборда в `src/proxy.ts` (`auth.middleware()` совместно с next-intl)
+- [x] 1.2 Страницы входа/регистрации (Neon Auth: email + Google), `app/api/auth/[...path]`, защита дашборда в `src/proxy.ts` (`auth.middleware()` совместно с next-intl)
+  - Страницы `/[locale]/sign-in`, `/[locale]/sign-up` (`src/components/auth/auth-form.tsx`), временный кабинет `/[locale]/dashboard`, кнопка «Войти/Кабинет» в шапке. Защищённые разделы — `PROTECTED_SECTIONS` в `src/proxy.ts`.
+  - ⚠️ Клиент `@neon/auth` при ошибке **бросает исключение** (а не возвращает `{ error }`): всегда `try/catch` + `authErrorKey()` из `src/lib/auth/errors.ts`.
+  - Google работает на общих ключах Neon (только для разработки); для продакшена — свои OAuth-ключи Google (шаг 8.4). Тестовый аккаунт для локальных проверок — `E2E_TEST_*` в `.env.local`.
 - [ ] 1.3 Схема Drizzle и миграции: таблицы из SPEC.md §1, создание профиля с 2 бесплатными кредитами при первом входе
 
 ### Этап 2. Каркас дашборда
