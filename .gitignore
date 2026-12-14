@@ -45,3 +45,6 @@ next-env.d.ts
 
 # claude code (личные настройки)
 .claude/settings.local.json
+
+# neon (привязка к проекту Neon, локальная)
+.neon

@@ -15,16 +15,23 @@
 
 ---
 
-## 1. Данные (Supabase Postgres)
+## 1. Данные (Neon Postgres + Drizzle ORM)
 
-Все таблицы в схеме `public`, на всех включён **RLS**. Пользователь читает и пишет только строки, где `user_id = auth.uid()`. Таблицы, связанные с деньгами, меняются только сервером (secret key, роль `service_role`) или `SECURITY DEFINER`-функциями.
+Проект Neon `ai-website-builder`, регион `aws-eu-central-1`, Postgres 18. Схема описана в `src/lib/db/schema.ts` (Drizzle), миграции — `drizzle/` (`npm run db:generate` → `npm run db:migrate`, прямое подключение `DATABASE_URL_UNPOOLED`). Приложение ходит через пул `DATABASE_URL`.
+
+**Модель доступа.** Браузер никогда не обращается к базе напрямую (нет Data API / PostgREST). Все запросы — в серверном коде через `getDb()`:
+1. `const { data: session } = await auth.getSession()` — нет `session.user` → 401 / редирект на вход;
+2. каждый запрос к пользовательским таблицам **обязательно** фильтруется по `user_id = session.user.id` (общие хелперы в `src/lib/db/queries/*` принимают `userId` первым аргументом — так фильтр нельзя забыть);
+3. таблицы, связанные с деньгами и кредитами, меняются только в серверных транзакциях (`db.transaction`, `SELECT … FOR UPDATE`) — из webhook Stripe и при списании кредита.
+
+Пользователи и сессии хранит **Neon Auth** в схеме `neon_auth` (управляется Neon — свои таблицы и триггеры туда не добавляем; drizzle-kit работает только со схемой `public`). Связь: `profiles.id = neon_auth.user.id`.
 
 ### 1.1 `profiles` — пользователи
-Создаётся триггером при регистрации (`auth.users` → `profiles`).
+Создаётся при первом входе пользователя: `ensureProfile(userId)` — `INSERT … ON CONFLICT DO NOTHING` (идемпотентно), сразу с 2 бесплатными кредитами и записью `credit_transactions(signup_bonus)`.
 
 | Поле | Тип | Примечание |
 |---|---|---|
-| `id` | uuid PK | = `auth.users.id` |
+| `id` | text PK | = `neon_auth.user.id` (id пользователя Neon Auth) |
 | `email` | text | |
 | `full_name` | text | |
 | `locale` | text | `en` \| `ru` \| `uz` \| `uz-Cyrl` |
@@ -34,7 +41,7 @@
 | `stripe_customer_id` | text unique | |
 | `created_at`, `updated_at` | timestamptz | |
 
-Баланс = `plan_credits + bonus_credits`. Сначала списываются `plan_credits`. Пользователь **не может** обновлять поля `plan*`, `*_credits`, `stripe_*`: RLS разрешает ему только `full_name` и `locale`.
+Баланс = `plan_credits + bonus_credits`. Сначала списываются `plan_credits`. Пользователь **не может** менять поля `plan*`, `*_credits`, `stripe_*`: серверная операция «обновить профиль» принимает (Zod) только `full_name` и `locale`.
 
 ### 1.2 `projects` — проекты (сайты)
 | Поле | Тип | Примечание |
@@ -48,7 +55,7 @@
 | `default_locale` | text | |
 | `current_version_id` | uuid FK → site_versions, null | |
 | `status` | text | `draft` \| `generating` \| `ready` \| `failed` |
-| `thumbnail_url` | text | Скриншот превью (Supabase Storage) |
+| `thumbnail_url` | text | Скриншот превью (Neon Object Storage, приватный бакет) |
 | `github_repo_url` | text, null | После экспорта |
 | `created_at`, `updated_at`, `deleted_at` | timestamptz | Мягкое удаление |
 
@@ -59,7 +66,7 @@
 |---|---|---|
 | `id` | uuid PK | |
 | `project_id` | uuid FK | |
-| `user_id` | uuid | Для RLS |
+| `user_id` | text | Владелец (дублируем для простых и безопасных фильтров) |
 | `version_number` | int | Уникально в пределах проекта |
 | `content` | jsonb | Полное дерево `Site` (см. §1.7) |
 | `source` | text | `generation` \| `chat_edit` \| `restore` |
@@ -110,11 +117,12 @@
 
 **`integrations`**: `id`, `user_id`, `provider` (`github`), `account_login`, `access_token_encrypted` (AES-256-GCM, ключ `TOKEN_ENCRYPTION_KEY`), `scopes`, `created_at`. Клиенту токен никогда не отдаётся: выборка идёт через view без этой колонки.
 
-### 1.7 Postgres-функции (атомарность)
-- `consume_credit(p_user, p_generation) → bool`: `SELECT … FOR UPDATE` профиля, списывает из `plan_credits`, иначе из `bonus_credits`, пишет `credit_transactions`. Возвращает `false`, если баланс 0.
-- `refund_credit(p_generation)`: возвращает кредит в тот же bucket (только если `credit_charged` и ещё не возвращён).
-- `increment_chat_edit(p_user, p_limit) → bool`: upsert в `daily_usage` с проверкой лимита.
-- `grant_credits(...)` / `reset_plan_credits(...)`: вызываются только из webhook (secret key).
+### 1.7 Атомарные операции (серверные транзакции)
+Реализуются в `src/lib/db/credits.ts` через `db.transaction()` (или как SQL-функции в миграции — решим на шаге 7):
+- `consumeCredit(userId, generationId) → boolean`: `SELECT … FOR UPDATE` профиля, списывает из `plan_credits`, иначе из `bonus_credits`, пишет `credit_transactions`. Возвращает `false`, если баланс 0.
+- `refundCredit(generationId)`: возвращает кредит в тот же bucket (только если `credit_charged` и ещё не возвращён).
+- `incrementChatEdit(userId, limit) → boolean`: upsert в `daily_usage` с проверкой лимита.
+- `grantCredits(...)` / `resetPlanCredits(...)`: вызываются только из webhook Stripe.
 
 ### 1.8 Структура сайта (`site_versions.content`)
 Zod-схема в `src/lib/site-schema/`, из неё выводятся TypeScript-типы.
@@ -153,20 +161,20 @@ type Section =
 // id — стабильный короткий идентификатор ("sec_hero_1"), по нему адресуются правки.
 ```
 
-Ограничения схемы: длина текстов, количество элементов в списках, `href` только `#anchor`, `https://`, `mailto:`, `tel:`; изображения — только URL из разрешённых источников (Unsplash / наш Storage); иконки — имена из lucide; никаких HTML-строк.
+Ограничения схемы: длина текстов, количество элементов в списках, `href` только `#anchor`, `https://`, `mailto:`, `tel:`; изображения — только URL из разрешённых источников (Unsplash / наш бакет Neon Object Storage); иконки — имена из lucide; никаких HTML-строк.
 
 ---
 
 ## 2. Страницы и маршруты
 
-Все страницы под `/[locale]/` (`en`, `ru`, `uz`, `uz-Cyrl`). `src/proxy.ts` (в Next.js 16 так называется бывший middleware) объединяет `next-intl` и обновление сессии Supabase и закрывает `/dashboard/**` для неавторизованных.
+Все страницы под `/[locale]/` (`en`, `ru`, `uz`, `uz-Cyrl`). `src/proxy.ts` (в Next.js 16 так называется бывший middleware) объединяет `next-intl` и `auth.middleware()` Neon Auth и закрывает `/dashboard/**` для неавторизованных.
 
 ### 2.1 Публичные
 | Маршрут | Назначение |
 |---|---|
 | `/` | Лендинг сервиса: как работает, примеры, тарифы |
 | `/login`, `/signup` | Email + пароль / magic link, Google OAuth |
-| `/auth/callback` | OAuth callback Supabase |
+| `/api/auth/[...path]` | Прокси Neon Auth (`auth.handler()`): вход, выход, OAuth-callback |
 | `/pricing` | Тарифы |
 
 ### 2.2 Дашборд
@@ -341,7 +349,7 @@ Success-страница **ничего не начисляет**, а тольк
 ### 6.3 Webhook `POST /api/stripe/webhook`
 1. Читаем raw body, `stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET)`. Неверная подпись → `400`.
 2. `INSERT INTO stripe_events(id) ON CONFLICT DO NOTHING`. Если событие уже было → `200` без обработки (идемпотентность).
-3. Обработка (в транзакции, через admin-клиент с secret key):
+3. Обработка (в транзакции `db.transaction`):
 
 | Событие | Действие |
 |---|---|
@@ -362,8 +370,8 @@ Success-страница **ничего не начисляет**, а тольк
 ## 7. Безопасность (сводка)
 
 - Секреты: только `.env.local` (в `.gitignore`), в репозитории `.env.example`; на Vercel — Environment Variables.
-- Серверные ключи (`SUPABASE_SECRET_KEY`, `GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, GitHub secret) импортируются только в модулях с `import "server-only"`.
-- RLS на всех таблицах; деньги и кредиты меняются только функциями и webhook-ом.
+- Серверные ключи (`DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, GitHub secret) импортируются только в модулях с `import "server-only"`.
+- База доступна только с сервера; каждый запрос фильтруется по текущему пользователю; деньги и кредиты меняются только в серверных транзакциях (webhook, списание).
 - Весь вывод AI проходит через Zod и валидатор patch; сайт рендерится только из данных (нет `dangerouslySetInnerHTML`).
 - Rate limit на `/api/generate` и `/api/chat` (по пользователю и IP).
 - Превью в `iframe` с `sandbox`, ссылки сайта только по разрешённым схемам.

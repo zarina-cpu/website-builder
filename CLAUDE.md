@@ -15,7 +15,7 @@ SaaS-платформа: пользователь описывает идею б
    - как это проверить (конкретные команды / что открыть / что нажать);
    - что нужно от пользователя (ключи, аккаунты, решения), если нужно.
 4. **Секреты.** Все ключи API, пароли и токены — только в `.env.local`. Он должен быть в `.gitignore`. В репозиторий кладём только `.env.example` с пустыми значениями. Никогда не вставляй секреты в код, логи, коммиты или ответы. Перед каждым коммитом проверяй, что `.env*` (кроме `.env.example`) не попал в индекс.
-5. **Секретные ключи только на сервере.** Ключи Gemini, Stripe secret, Supabase secret key, GitHub токены — только в серверном коде (Route Handlers, Server Actions). В клиент идут только переменные с `NEXT_PUBLIC_`.
+5. **Секретные ключи только на сервере.** Ключи Gemini, Stripe secret, `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, GitHub токены — только в серверном коде (Route Handlers, Server Actions). В клиент идут только переменные с `NEXT_PUBLIC_`.
 6. Если требование неясно — спроси, а не угадывай.
 
 ---
@@ -31,7 +31,15 @@ npm run typecheck    # проверка типов TypeScript
 npm run format       # отформатировать код (Prettier)
 npm run format:check # проверить форматирование
 npm run i18n:check   # одинаковые ключи во всех messages/*.json
-npm run supabase:check # проверить подключение к Supabase (ключи из .env.local)
+npm run db:check     # проверить подключение к Neon (Postgres + Auth)
+npm run db:generate  # создать SQL-миграцию из src/lib/db/schema.ts
+npm run db:migrate   # применить миграции к текущей ветке Neon
+npm run db:studio    # просмотр базы в браузере (Drizzle Studio)
+
+# Neon CLI (вы уже авторизованы: neon login)
+neon env pull        # обновить переменные ветки в .env.local
+neon deploy          # применить neon.ts (сервисы) и обновить .env.local
+neon checkout dev-<задача> --create   # отдельная ветка базы для задачи
 ```
 
 > ⚠️ **Next.js 16** — API отличаются от старых версий (например, `middleware.ts` → `proxy.ts`, Cache Components включены). Перед написанием кода сверяйся с документацией в `node_modules/next/dist/docs/` — см. [AGENTS.md](AGENTS.md).
@@ -43,7 +51,9 @@ npm run supabase:check # проверить подключение к Supabase (
 | Фреймворк | Next.js 16 (App Router, Turbopack, Cache Components), React 19, TypeScript (strict) |
 | Стили / UI | Tailwind CSS 4, shadcn/ui (Radix), lucide-react, Motion (`motion/react`, бывший Framer Motion), next-themes, sonner |
 | Мультиязычность | `next-intl` — языки **en / ru / uz (латиница) / uz-Cyrl (кириллица)** |
-| База и вход | Supabase (Postgres, Auth, Row Level Security, Storage) через `@supabase/ssr` |
+| База | **Neon** (Lakebase Postgres 18, регион Франкфурт `aws-eu-central-1`), драйвер `pg` + `attachDatabasePool` (Vercel Fluid), **Drizzle ORM** + drizzle-kit (миграции) |
+| Вход | **Neon Auth** (Managed Better Auth, `@neon/auth`): email/пароль, Google; пользователи и сессии в схеме `neon_auth` |
+| Файлы | Neon Object Storage (S3-совместимое, бакеты в `neon.ts`) — подключим, когда понадобятся миниатюры |
 | AI | LangGraph.js (`@langchain/langgraph`) + Google Gemini (`@langchain/google-genai`) |
 | Валидация | Zod (схемы сайта, ответы агентов, формы) |
 | GitHub | MCP-сервер GitHub (создание репозитория и загрузка файлов от имени пользователя) |
@@ -117,8 +127,10 @@ Section = Hero | Features | About | Services | Pricing | Testimonials
 - Кредиты начисляются **только** в webhook-обработчике Stripe (с проверкой подписи и идемпотентностью по `event.id`), никогда — по редиректу на success-страницу.
 - Списание кредитов — атомарно в базе (функция Postgres / транзакция).
 
-### База данных (Supabase, черновик)
-`profiles` (язык, план, кредиты), `projects`, `site_versions` (JSON-дерево), `chat_messages`, `generations` (логи запусков агентов), `integrations` (GitHub, токен зашифрован), `payments` / `stripe_events`. На всех таблицах включён RLS: пользователь видит только свои данные.
+### База данных (Neon Postgres)
+`profiles` (язык, план, кредиты), `projects`, `site_versions` (JSON-дерево), `chat_messages`, `generations` (логи запусков агентов), `integrations` (GitHub, токен зашифрован), `payments` / `stripe_events`. Подробно — SPEC.md §1.
+
+**Доступ к данным — только с сервера.** Браузер никогда не ходит в базу напрямую. Каждый запрос в Server Action / Route Handler: сначала `auth.getSession()` → нет пользователя = 401, затем запрос **всегда** с фильтром `user_id = session.user.id`. Деньги и кредиты меняются только в транзакциях на сервере (webhook Stripe, списание кредита).
 
 ---
 
@@ -144,10 +156,11 @@ src/
     agents/               # графы LangGraph, промпты
     site-schema/          # Zod-схема сайта
     export/               # JSON → Next.js проект
-    supabase/  stripe/  github/
+    db/  auth/  stripe/  github/
   i18n/                   # конфиг next-intl
 messages/ en.json ru.json uz.json
-supabase/migrations/
+drizzle/                  # SQL-миграции (drizzle-kit)
+neon.ts                   # сервисы Neon (Auth, бакеты) как код
 ```
 
 ---
@@ -155,9 +168,11 @@ supabase/migrations/
 ## 🔐 Переменные окружения (`.env.local`, не коммитить!)
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # sb_publishable_...
-SUPABASE_SECRET_KEY=                    # sb_secret_... (обходит RLS, только сервер)
+DATABASE_URL=                           # заполняет neon env pull / neon deploy
+DATABASE_URL_UNPOOLED=
+NEON_AUTH_BASE_URL=
+NEON_AUTH_JWKS_URL=
+NEON_AUTH_COOKIE_SECRET=                # генерируется вручную, 32+ символа
 GOOGLE_API_KEY=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
@@ -188,11 +203,11 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Эталон переводов — `messages/ru.json` (по нему типизированы ключи, `src/global.d.ts`). Проверка: `npm run i18n:check`.
 
 ### Этап 1. Аутентификация и база
-- [ ] 1.1 Создать проект Supabase, подключить `@supabase/ssr`, клиенты для сервера и браузера
-  - Код готов: `src/lib/supabase/{client,server,admin,env}.ts`, скрипт `npm run supabase:check`. Ключи нового типа (publishable / secret). **Осталось:** пользователь создаёт проект и заполняет `.env.local`, проверка проходит → отметить [x].
-  - `client.ts` — браузер; `server.ts` — сервер (сессия из cookies, RLS); `admin.ts` — secret key в обход RLS, только для webhook/служебных операций. Пользователя на сервере проверять через `auth.getClaims()`, не `getSession()`.
-- [ ] 1.2 Страницы входа/регистрации (email + OAuth), защита дашборда через `src/proxy.ts` (бывший middleware в Next 16, совместно с next-intl)
-- [ ] 1.3 Миграции БД: таблицы, RLS-политики, триггер создания профиля с 2 бесплатными кредитами
+- [x] 1.1 Создать проект базы, подключить клиенты (**переведено с Supabase на Neon**)
+  - Проект Neon `ai-website-builder` (`purple-poetry-92017725`), Франкфурт, ветка `main`; папка привязана (`.neon`, в git не попадает). Neon Auth включён через `neon.ts`.
+  - `src/lib/db/index.ts` — `getDb()` (Drizzle + pg pool, только сервер); `src/lib/db/schema.ts` — схема; `drizzle.config.ts` — миграции через `DATABASE_URL_UNPOOLED`; `src/lib/auth/server.ts` — `auth` (Neon Auth). Проверка: `npm run db:check`.
+- [ ] 1.2 Страницы входа/регистрации (Neon Auth: email + Google), `app/api/auth/[...path]`, защита дашборда в `src/proxy.ts` (`auth.middleware()` совместно с next-intl)
+- [ ] 1.3 Схема Drizzle и миграции: таблицы из SPEC.md §1, создание профиля с 2 бесплатными кредитами при первом входе
 
 ### Этап 2. Каркас дашборда
 - [ ] 2.1 Layout дашборда: сайдбар с 4 разделами, шапка, переключатель языка, анимации переходов
@@ -231,7 +246,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [ ] 8.1 Публичный лендинг сервиса (все языки)
 - [ ] 8.2 Обработка ошибок, лимиты запросов, loading/empty-состояния, адаптивность
 - [ ] 8.3 Тесты (схема, агенты на моках, webhook), проверка переводов
-- [ ] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, Supabase redirect URLs
+- [ ] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, доверенный домен в Neon Auth (`neon neon-auth domain add`), миграции на ветку `main`
 
 ---
 

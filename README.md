@@ -8,7 +8,7 @@ SaaS-платформа: опишите идею бизнеса простыми
 
 ## Стек
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase · LangGraph.js + Google Gemini · Stripe · Vercel
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Neon (Postgres + Auth) · Drizzle ORM · LangGraph.js + Google Gemini · Stripe · Vercel
 
 ## Быстрый старт
 
@@ -16,7 +16,10 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase 
 
 ```bash
 npm install
-cp .env.example .env.local   # затем заполните ключи в .env.local
+neon link                    # привязать папку к проекту Neon (нужен `neon login`)
+                             # — переменные базы сами попадут в .env.local
+cp .env.example .env.local   # если .env.local ещё нет; затем заполните остальные ключи
+npm run db:check             # проверить подключение к базе
 npm run dev                  # http://localhost:3000
 ```
 
@@ -34,6 +37,9 @@ npm run dev                  # http://localhost:3000
 | `npm run format` | Форматирование Prettier |
 | `npm run format:check` | Проверка форматирования |
 | `npm run i18n:check` | Проверка, что переводы совпадают во всех языках |
+| `npm run db:check` | Проверка подключения к Neon (Postgres + Auth) |
+| `npm run db:generate` / `db:migrate` | Создать / применить миграции базы |
+| `npm run db:studio` | Просмотр базы в браузере |
 
 ## Структура
 
@@ -48,8 +54,9 @@ src/
     agents/             # AI-агенты (LangGraph.js + Gemini)
     site-schema/        # Zod-схема сайта
     export/             # генерация кода сайта (GitHub / ZIP)
-    supabase/  stripe/  github/
+    db/  auth/  stripe/  github/
   i18n/                 # настройки мультиязычности
 messages/               # переводы интерфейса (en, ru, uz, uz-Cyrl)
-supabase/migrations/    # SQL-миграции базы
+drizzle/                # SQL-миграции базы (drizzle-kit)
+neon.ts                 # сервисы Neon как код
 ```
