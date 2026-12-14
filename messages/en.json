@@ -110,11 +110,41 @@
   },
   "Dashboard": {
     "title": "Dashboard",
-    "welcome": "Hello, {name}!",
-    "signedInAs": "Signed in as {email}",
-    "placeholder": "Your projects will appear here (stage 2).",
     "signOut": "Sign out",
-    "credits": "Generations available",
-    "plan": "Plan"
+    "credits": "Generations left",
+    "plan": "Plan",
+    "nav": {
+      "label": "Dashboard sections",
+      "open": "Open menu",
+      "projects": "My projects",
+      "workspace": "Workspace",
+      "integrations": "Integrations",
+      "billing": "Billing"
+    },
+    "projects": {
+      "title": "My projects",
+      "description": "All your websites in one place",
+      "emptyTitle": "No projects yet",
+      "emptyText": "Soon you'll be able to describe your idea here and get a ready-made website."
+    },
+    "workspace": {
+      "title": "Workspace",
+      "description": "Website preview and AI chat for edits",
+      "emptyTitle": "No project selected",
+      "emptyText": "Open a project from the list to see its preview and edit it via chat.",
+      "toProjects": "Go to my projects"
+    },
+    "integrations": {
+      "title": "Integrations",
+      "description": "GitHub and website code download",
+      "emptyTitle": "Coming soon",
+      "emptyText": "Here you'll be able to connect GitHub and download your website as a ZIP archive."
+    },
+    "billing": {
+      "title": "Billing",
+      "description": "Plan, generations and payment history",
+      "emptyTitle": "Coming soon",
+      "emptyText": "Your plan, remaining generations and Pro or pack purchases will appear here."
+    }
   }
 }

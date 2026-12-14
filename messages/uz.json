@@ -110,11 +110,41 @@
   },
   "Dashboard": {
     "title": "Kabinet",
-    "welcome": "Salom, {name}!",
-    "signedInAs": "Siz {email} sifatida kirdingiz",
-    "placeholder": "Bu yerda loyihalaringiz paydo boʻladi (2-bosqich).",
     "signOut": "Chiqish",
-    "credits": "Mavjud yaratishlar",
-    "plan": "Tarif"
+    "credits": "Qolgan yaratishlar",
+    "plan": "Tarif",
+    "nav": {
+      "label": "Kabinet boʻlimlari",
+      "open": "Menyuni ochish",
+      "projects": "Loyihalarim",
+      "workspace": "Ish maydoni",
+      "integrations": "Integratsiyalar",
+      "billing": "Toʻlov"
+    },
+    "projects": {
+      "title": "Loyihalarim",
+      "description": "Barcha saytlaringiz bir joyda",
+      "emptyTitle": "Hozircha loyihalar yoʻq",
+      "emptyText": "Tez orada bu yerda gʻoyangizni yozib, tayyor sayt olishingiz mumkin boʻladi."
+    },
+    "workspace": {
+      "title": "Ish maydoni",
+      "description": "Sayt koʻrinishi va tahrirlash uchun AI-chat",
+      "emptyTitle": "Loyiha tanlanmagan",
+      "emptyText": "Koʻrinishini koʻrish va chat orqali tahrirlash uchun roʻyxatdan loyihani oching.",
+      "toProjects": "Loyihalarimga oʻtish"
+    },
+    "integrations": {
+      "title": "Integratsiyalar",
+      "description": "GitHub va sayt kodini yuklab olish",
+      "emptyTitle": "Tez orada",
+      "emptyText": "Bu yerda GitHubʼni ulash va saytni ZIP-arxiv sifatida yuklab olish mumkin boʻladi."
+    },
+    "billing": {
+      "title": "Toʻlov",
+      "description": "Tarif, yaratishlar va toʻlovlar tarixi",
+      "emptyTitle": "Tez orada",
+      "emptyText": "Bu yerda tarifingiz, qolgan yaratishlar va Pro yoki paket xaridi paydo boʻladi."
+    }
   }
 }

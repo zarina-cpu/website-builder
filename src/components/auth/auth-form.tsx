@@ -21,7 +21,7 @@ const credentialsSchema = z.object({
 });
 
 /** Куда вести после входа: пока это кабинет. */
-const AFTER_AUTH_PATH = "/dashboard";
+const AFTER_AUTH_PATH = "/dashboard/projects";
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const t = useTranslations("Auth");

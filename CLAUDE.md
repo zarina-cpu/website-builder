@@ -215,7 +215,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `getCurrentUser()` (`src/lib/auth/current-user.ts`) — сессия + профиль; профиль создаёт `ensureProfile()` (`src/lib/db/queries/profiles.ts`) с `FREE_SIGNUP_CREDITS = 5`. Бонус за регистрацию защищён уникальным индексом — начисляется ровно один раз.
 
 ### Этап 2. Каркас дашборда
-- [ ] 2.1 Layout дашборда: сайдбар с 4 разделами, шапка, переключатель языка, анимации переходов
+- [x] 2.1 Layout дашборда: сайдбар с 4 разделами, шапка, переключатель языка, анимации переходов
+  - `src/app/[locale]/dashboard/layout.tsx` + `template.tsx` (анимация смены раздела); компоненты — `src/components/dashboard/` (пункты меню — `nav-items.ts`). Разделы: `/dashboard/{projects,workspace,integrations,billing}`; `/dashboard` → `/dashboard/projects` (redirects в `next.config.ts`).
+  - На телефоне меню — выезжающая панель (`mobile-nav.tsx`). Внизу сайдбара — остаток генераций, тариф и меню пользователя с выходом.
 - [ ] 2.2 «Мои проекты»: список, пустое состояние, создание/удаление проекта
 - [ ] 2.3 Заглушки «Интеграции» и «Оплата»
 

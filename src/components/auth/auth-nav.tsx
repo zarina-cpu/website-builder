@@ -16,7 +16,7 @@ export function AuthNav() {
 
   return session?.user ? (
     <Button asChild size="sm">
-      <Link href="/dashboard">
+      <Link href="/dashboard/projects">
         <LayoutDashboard /> {t("dashboard")}
       </Link>
     </Button>
