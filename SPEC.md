@@ -17,7 +17,7 @@
 
 ## 1. Данные (Supabase Postgres)
 
-Все таблицы в схеме `public`, на всех включён **RLS**. Пользователь читает и пишет только строки, где `user_id = auth.uid()`. Таблицы, связанные с деньгами, меняются только сервером (service role) или `SECURITY DEFINER`-функциями.
+Все таблицы в схеме `public`, на всех включён **RLS**. Пользователь читает и пишет только строки, где `user_id = auth.uid()`. Таблицы, связанные с деньгами, меняются только сервером (secret key, роль `service_role`) или `SECURITY DEFINER`-функциями.
 
 ### 1.1 `profiles` — пользователи
 Создаётся триггером при регистрации (`auth.users` → `profiles`).
@@ -114,7 +114,7 @@
 - `consume_credit(p_user, p_generation) → bool`: `SELECT … FOR UPDATE` профиля, списывает из `plan_credits`, иначе из `bonus_credits`, пишет `credit_transactions`. Возвращает `false`, если баланс 0.
 - `refund_credit(p_generation)`: возвращает кредит в тот же bucket (только если `credit_charged` и ещё не возвращён).
 - `increment_chat_edit(p_user, p_limit) → bool`: upsert в `daily_usage` с проверкой лимита.
-- `grant_credits(...)` / `reset_plan_credits(...)`: вызываются только из webhook (service role).
+- `grant_credits(...)` / `reset_plan_credits(...)`: вызываются только из webhook (secret key).
 
 ### 1.8 Структура сайта (`site_versions.content`)
 Zod-схема в `src/lib/site-schema/`, из неё выводятся TypeScript-типы.
@@ -341,7 +341,7 @@ Success-страница **ничего не начисляет**, а тольк
 ### 6.3 Webhook `POST /api/stripe/webhook`
 1. Читаем raw body, `stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET)`. Неверная подпись → `400`.
 2. `INSERT INTO stripe_events(id) ON CONFLICT DO NOTHING`. Если событие уже было → `200` без обработки (идемпотентность).
-3. Обработка (в транзакции, через service role):
+3. Обработка (в транзакции, через admin-клиент с secret key):
 
 | Событие | Действие |
 |---|---|
@@ -362,7 +362,7 @@ Success-страница **ничего не начисляет**, а тольк
 ## 7. Безопасность (сводка)
 
 - Секреты: только `.env.local` (в `.gitignore`), в репозитории `.env.example`; на Vercel — Environment Variables.
-- Серверные ключи (`SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, GitHub secret) импортируются только в модулях с `import "server-only"`.
+- Серверные ключи (`SUPABASE_SECRET_KEY`, `GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, GitHub secret) импортируются только в модулях с `import "server-only"`.
 - RLS на всех таблицах; деньги и кредиты меняются только функциями и webhook-ом.
 - Весь вывод AI проходит через Zod и валидатор patch; сайт рендерится только из данных (нет `dangerouslySetInnerHTML`).
 - Rate limit на `/api/generate` и `/api/chat` (по пользователю и IP).

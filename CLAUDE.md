@@ -15,7 +15,7 @@ SaaS-платформа: пользователь описывает идею б
    - как это проверить (конкретные команды / что открыть / что нажать);
    - что нужно от пользователя (ключи, аккаунты, решения), если нужно.
 4. **Секреты.** Все ключи API, пароли и токены — только в `.env.local`. Он должен быть в `.gitignore`. В репозиторий кладём только `.env.example` с пустыми значениями. Никогда не вставляй секреты в код, логи, коммиты или ответы. Перед каждым коммитом проверяй, что `.env*` (кроме `.env.example`) не попал в индекс.
-5. **Секретные ключи только на сервере.** Ключи Gemini, Stripe secret, Supabase service role, GitHub токены — только в серверном коде (Route Handlers, Server Actions). В клиент идут только переменные с `NEXT_PUBLIC_`.
+5. **Секретные ключи только на сервере.** Ключи Gemini, Stripe secret, Supabase secret key, GitHub токены — только в серверном коде (Route Handlers, Server Actions). В клиент идут только переменные с `NEXT_PUBLIC_`.
 6. Если требование неясно — спроси, а не угадывай.
 
 ---
@@ -31,6 +31,7 @@ npm run typecheck    # проверка типов TypeScript
 npm run format       # отформатировать код (Prettier)
 npm run format:check # проверить форматирование
 npm run i18n:check   # одинаковые ключи во всех messages/*.json
+npm run supabase:check # проверить подключение к Supabase (ключи из .env.local)
 ```
 
 > ⚠️ **Next.js 16** — API отличаются от старых версий (например, `middleware.ts` → `proxy.ts`, Cache Components включены). Перед написанием кода сверяйся с документацией в `node_modules/next/dist/docs/` — см. [AGENTS.md](AGENTS.md).
@@ -155,8 +156,8 @@ supabase/migrations/
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # sb_publishable_...
+SUPABASE_SECRET_KEY=                    # sb_secret_... (обходит RLS, только сервер)
 GOOGLE_API_KEY=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
@@ -188,6 +189,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 ### Этап 1. Аутентификация и база
 - [ ] 1.1 Создать проект Supabase, подключить `@supabase/ssr`, клиенты для сервера и браузера
+  - Код готов: `src/lib/supabase/{client,server,admin,env}.ts`, скрипт `npm run supabase:check`. Ключи нового типа (publishable / secret). **Осталось:** пользователь создаёт проект и заполняет `.env.local`, проверка проходит → отметить [x].
+  - `client.ts` — браузер; `server.ts` — сервер (сессия из cookies, RLS); `admin.ts` — secret key в обход RLS, только для webhook/служебных операций. Пользователя на сервере проверять через `auth.getClaims()`, не `getSession()`.
 - [ ] 1.2 Страницы входа/регистрации (email + OAuth), защита дашборда через `src/proxy.ts` (бывший middleware в Next 16, совместно с next-intl)
 - [ ] 1.3 Миграции БД: таблицы, RLS-политики, триггер создания профиля с 2 бесплатными кредитами
 
