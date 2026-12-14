@@ -4,10 +4,12 @@ import { Suspense } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { SiteHeader } from "@/components/common/site-header";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { redirect } from "@/i18n/navigation";
-import { auth } from "@/lib/auth/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { creditBalance } from "@/lib/db/queries/profiles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Dashboard");
@@ -31,12 +33,13 @@ export default function DashboardPage() {
 
 async function UserCard() {
   // proxy.ts уже не пускает гостей, но данные всегда защищаем и на сервере.
-  const { data: session } = await auth.getSession();
+  const current = await getCurrentUser();
   const t = await getTranslations("Dashboard");
-  if (!session?.user) {
+  if (!current) {
     return redirect({ href: "/sign-in", locale: await getLocale() });
   }
-  const { name, email } = session.user;
+  const { name, email } = current.user;
+  const { profile } = current;
 
   return (
     <Card>
@@ -45,6 +48,20 @@ async function UserCard() {
         <CardDescription>{t("signedInAs", { email })}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
+        <div className="flex flex-wrap items-center gap-6">
+          <div>
+            <p className="text-muted-foreground text-sm">{t("credits")}</p>
+            <p className="font-heading text-4xl font-semibold tabular-nums">
+              {creditBalance(profile)}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground text-sm">{t("plan")}</p>
+            <Badge variant={profile.plan === "pro" ? "default" : "secondary"} className="mt-2">
+              {profile.plan === "pro" ? "Pro" : "Free"}
+            </Badge>
+          </div>
+        </div>
         <p className="text-muted-foreground">{t("placeholder")}</p>
         <SignOutButton />
       </CardContent>

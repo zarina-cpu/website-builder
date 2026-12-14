@@ -113,6 +113,8 @@
     "welcome": "Salom, {name}!",
     "signedInAs": "Siz {email} sifatida kirdingiz",
     "placeholder": "Bu yerda loyihalaringiz paydo boʻladi (2-bosqich).",
-    "signOut": "Chiqish"
+    "signOut": "Chiqish",
+    "credits": "Mavjud yaratishlar",
+    "plan": "Tarif"
   }
 }

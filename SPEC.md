@@ -31,7 +31,7 @@
 
 | Поле | Тип | Примечание |
 |---|---|---|
-| `id` | text PK | = `neon_auth.user.id` (id пользователя Neon Auth) |
+| `id` | uuid PK | = `neon_auth.user.id` (id пользователя Neon Auth) |
 | `email` | text | |
 | `full_name` | text | |
 | `locale` | text | `en` \| `ru` \| `uz` \| `uz-Cyrl` |
@@ -66,7 +66,7 @@
 |---|---|---|
 | `id` | uuid PK | |
 | `project_id` | uuid FK | |
-| `user_id` | text | Владелец (дублируем для простых и безопасных фильтров) |
+| `user_id` | uuid | Владелец (дублируем для простых и безопасных фильтров) |
 | `version_number` | int | Уникально в пределах проекта |
 | `content` | jsonb | Полное дерево `Site` (см. §1.7) |
 | `source` | text | `generation` \| `chat_edit` \| `restore` |

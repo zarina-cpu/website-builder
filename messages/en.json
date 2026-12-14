@@ -113,6 +113,8 @@
     "welcome": "Hello, {name}!",
     "signedInAs": "Signed in as {email}",
     "placeholder": "Your projects will appear here (stage 2).",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "credits": "Generations available",
+    "plan": "Plan"
   }
 }

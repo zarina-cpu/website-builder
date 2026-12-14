@@ -210,7 +210,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Страницы `/[locale]/sign-in`, `/[locale]/sign-up` (`src/components/auth/auth-form.tsx`), временный кабинет `/[locale]/dashboard`, кнопка «Войти/Кабинет» в шапке. Защищённые разделы — `PROTECTED_SECTIONS` в `src/proxy.ts`.
   - ⚠️ Клиент `@neon/auth` при ошибке **бросает исключение** (а не возвращает `{ error }`): всегда `try/catch` + `authErrorKey()` из `src/lib/auth/errors.ts`.
   - Google работает на общих ключах Neon (только для разработки); для продакшена — свои OAuth-ключи Google (шаг 8.4). Тестовый аккаунт для локальных проверок — `E2E_TEST_*` в `.env.local`.
-- [ ] 1.3 Схема Drizzle и миграции: таблицы из SPEC.md §1, создание профиля с 5 бесплатными кредитами при первом входе
+- [x] 1.3 Схема Drizzle и миграции: таблицы из SPEC.md §1, создание профиля с 5 бесплатными кредитами при первом входе
+  - 11 таблиц в `src/lib/db/schema.ts`, миграция `drizzle/0000_init.sql` применена к ветке `main`. id пользователя Neon Auth — `uuid`, поэтому все `user_id` — `uuid`.
+  - `getCurrentUser()` (`src/lib/auth/current-user.ts`) — сессия + профиль; профиль создаёт `ensureProfile()` (`src/lib/db/queries/profiles.ts`) с `FREE_SIGNUP_CREDITS = 5`. Бонус за регистрацию защищён уникальным индексом — начисляется ровно один раз.
 
 ### Этап 2. Каркас дашборда
 - [ ] 2.1 Layout дашборда: сайдбар с 4 разделами, шапка, переключатель языка, анимации переходов
