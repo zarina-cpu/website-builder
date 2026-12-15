@@ -123,9 +123,7 @@
     },
     "projects": {
       "title": "My projects",
-      "description": "All your websites in one place",
-      "emptyTitle": "No projects yet",
-      "emptyText": "Soon you'll be able to describe your idea here and get a ready-made website."
+      "description": "All your websites in one place"
     },
     "workspace": {
       "title": "Workspace",
@@ -145,6 +143,70 @@
       "description": "Plan, generations and payment history",
       "emptyTitle": "Coming soon",
       "emptyText": "Your plan, remaining generations and Pro or pack purchases will appear here."
+    }
+  },
+  "Projects": {
+    "new": "New project",
+    "created": "Project created",
+    "deleted": "Project “{name}” deleted",
+    "delete": "Delete",
+    "actions": "Actions for project “{name}”",
+    "backToList": "Back to my projects",
+    "siteTypes": {
+      "landing": "Landing page",
+      "business": "Business website",
+      "portfolio": "Portfolio"
+    },
+    "siteTypeHints": {
+      "landing": "One page for a product or promotion",
+      "business": "Several pages about the company and services",
+      "portfolio": "Work, projects and experience"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "generating": "Generating",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "empty": {
+      "title": "No projects yet",
+      "text": "Describe your business idea and your first website will appear here.",
+      "cta": "Create your first project"
+    },
+    "form": {
+      "title": "New project",
+      "description": "Tell us about the business — AI will build the website from this description.",
+      "name": "Project name",
+      "namePlaceholder": "Morning Coffee",
+      "siteType": "Website type",
+      "brief": "Describe your idea",
+      "briefPlaceholder": "A coffee shop in central Tashkent: breakfasts, fresh pastries, delivery…",
+      "defaultLocale": "Main website language",
+      "extraLocales": "Additional languages",
+      "extraLocalesHint": "Optional. The website will also be translated into these languages.",
+      "cancel": "Cancel",
+      "submit": "Create project"
+    },
+    "confirmDelete": {
+      "title": "Delete “{name}”?",
+      "text": "The project will be removed from the list along with its website versions and chat history."
+    },
+    "workspaceSoon": {
+      "title": "Preview coming soon",
+      "text": "A live website preview and AI chat for edits will be here."
+    },
+    "errors": {
+      "nameRequired": "Enter a project name",
+      "nameTooLong": "The name is too long (up to 80 characters)",
+      "siteTypeRequired": "Choose a website type",
+      "briefTooShort": "Describe your idea in more detail — at least 10 characters",
+      "briefTooLong": "The description is too long (up to 2000 characters)",
+      "defaultLocaleMissing": "Choose the main language",
+      "unauthorized": "Your session has expired. Please sign in again",
+      "invalid": "Check the form fields",
+      "tooMany": "Project limit reached (100). Delete the ones you don't need",
+      "notFound": "Project not found",
+      "generic": "Something went wrong. Please try again"
     }
   }
 }

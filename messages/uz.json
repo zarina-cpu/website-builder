@@ -123,9 +123,7 @@
     },
     "projects": {
       "title": "Loyihalarim",
-      "description": "Barcha saytlaringiz bir joyda",
-      "emptyTitle": "Hozircha loyihalar yoʻq",
-      "emptyText": "Tez orada bu yerda gʻoyangizni yozib, tayyor sayt olishingiz mumkin boʻladi."
+      "description": "Barcha saytlaringiz bir joyda"
     },
     "workspace": {
       "title": "Ish maydoni",
@@ -145,6 +143,70 @@
       "description": "Tarif, yaratishlar va toʻlovlar tarixi",
       "emptyTitle": "Tez orada",
       "emptyText": "Bu yerda tarifingiz, qolgan yaratishlar va Pro yoki paket xaridi paydo boʻladi."
+    }
+  },
+  "Projects": {
+    "new": "Yangi loyiha",
+    "created": "Loyiha yaratildi",
+    "deleted": "«{name}» loyihasi oʻchirildi",
+    "delete": "Oʻchirish",
+    "actions": "«{name}» loyihasi bilan amallar",
+    "backToList": "Loyihalarimga qaytish",
+    "siteTypes": {
+      "landing": "Lending",
+      "business": "Biznes sayt",
+      "portfolio": "Portfolio"
+    },
+    "siteTypeHints": {
+      "landing": "Mahsulot yoki aksiya uchun bitta sahifa",
+      "business": "Kompaniya va xizmatlar haqida bir nechta sahifa",
+      "portfolio": "Ishlar, loyihalar va tajriba"
+    },
+    "statuses": {
+      "draft": "Qoralama",
+      "generating": "Yaratilmoqda",
+      "ready": "Tayyor",
+      "failed": "Xatolik"
+    },
+    "empty": {
+      "title": "Hozircha loyihalar yoʻq",
+      "text": "Biznes gʻoyangizni yozing — bu yerda birinchi saytingiz paydo boʻladi.",
+      "cta": "Birinchi loyihani yaratish"
+    },
+    "form": {
+      "title": "Yangi loyiha",
+      "description": "Biznesingiz haqida aytib bering — AI shu tavsif boʻyicha sayt yaratadi.",
+      "name": "Loyiha nomi",
+      "namePlaceholder": "«Tong» qahvaxonasi",
+      "siteType": "Sayt turi",
+      "brief": "Gʻoyani tasvirlang",
+      "briefPlaceholder": "Toshkent markazidagi qahvaxona: nonushta, yangi pishiriqlar, yetkazib berish…",
+      "defaultLocale": "Saytning asosiy tili",
+      "extraLocales": "Qoʻshimcha tillar",
+      "extraLocalesHint": "Ixtiyoriy. Sayt bu tillarga ham tarjima qilinadi.",
+      "cancel": "Bekor qilish",
+      "submit": "Loyiha yaratish"
+    },
+    "confirmDelete": {
+      "title": "«{name}» oʻchirilsinmi?",
+      "text": "Loyiha sayt versiyalari va chat tarixi bilan birga roʻyxatdan oʻchadi."
+    },
+    "workspaceSoon": {
+      "title": "Koʻrinish tez orada",
+      "text": "Bu yerda saytning jonli koʻrinishi va tahrirlash uchun AI-chat boʻladi."
+    },
+    "errors": {
+      "nameRequired": "Loyiha nomini kiriting",
+      "nameTooLong": "Nom juda uzun (80 belgigacha)",
+      "siteTypeRequired": "Sayt turini tanlang",
+      "briefTooShort": "Gʻoyani batafsilroq yozing — kamida 10 belgi",
+      "briefTooLong": "Tavsif juda uzun (2000 belgigacha)",
+      "defaultLocaleMissing": "Asosiy tilni tanlang",
+      "unauthorized": "Sessiya muddati tugadi. Qaytadan kiring",
+      "invalid": "Forma maydonlarini tekshiring",
+      "tooMany": "Loyihalar chegarasiga yetildi (100). Keraksizlarini oʻchiring",
+      "notFound": "Loyiha topilmadi",
+      "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring"
     }
   }
 }

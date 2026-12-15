@@ -1,0 +1,65 @@
+import "server-only";
+
+import { and, count, desc, eq, isNull } from "drizzle-orm";
+
+import { getDb } from "@/lib/db";
+import { projects } from "@/lib/db/schema";
+import type { CreateProjectData } from "@/lib/projects/schema";
+
+// Все функции принимают userId первым аргументом: фильтр по владельцу нельзя забыть.
+
+const notDeleted = isNull(projects.deletedAt);
+
+/** Проекты пользователя (без удалённых), свежие сверху. */
+export function listProjects(userId: string) {
+  return getDb()
+    .select({
+      id: projects.id,
+      name: projects.name,
+      siteType: projects.siteType,
+      status: projects.status,
+      locales: projects.locales,
+      defaultLocale: projects.defaultLocale,
+      updatedAt: projects.updatedAt,
+    })
+    .from(projects)
+    .where(and(eq(projects.userId, userId), notDeleted))
+    .orderBy(desc(projects.updatedAt));
+}
+
+export type ProjectListItem = Awaited<ReturnType<typeof listProjects>>[number];
+
+/** Один проект пользователя или undefined (чужой, удалённый или несуществующий). */
+export async function getProject(userId: string, projectId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.userId, userId), notDeleted));
+  return row;
+}
+
+export async function countProjects(userId: string) {
+  const [row] = await getDb()
+    .select({ value: count() })
+    .from(projects)
+    .where(and(eq(projects.userId, userId), notDeleted));
+  return row?.value ?? 0;
+}
+
+export async function createProject(userId: string, data: CreateProjectData) {
+  const [row] = await getDb()
+    .insert(projects)
+    .values({ userId, ...data })
+    .returning({ id: projects.id });
+  return row;
+}
+
+/** Мягкое удаление: проект скрывается, данные остаются (можно восстановить вручную). */
+export async function softDeleteProject(userId: string, projectId: string) {
+  const rows = await getDb()
+    .update(projects)
+    .set({ deletedAt: new Date() })
+    .where(and(eq(projects.id, projectId), eq(projects.userId, userId), notDeleted))
+    .returning({ id: projects.id });
+  return rows.length > 0;
+}

@@ -2,7 +2,7 @@
 
 import { Check, Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { Suspense, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +20,27 @@ import { LOCALE_NAMES, routing, type AppLocale } from "@/i18n/routing";
  * откроется тот же язык.
  */
 export function LanguageSwitcher() {
+  // Текущий адрес на страницах с параметрами известен только при запросе.
+  return (
+    <Suspense fallback={<LanguageButton disabled />}>
+      <LanguageMenu />
+    </Suspense>
+  );
+}
+
+/** Кнопка с названием языка. Пробрасывает props — её использует DropdownMenuTrigger asChild. */
+function LanguageButton(props: React.ComponentProps<typeof Button>) {
   const t = useTranslations("Common");
+  const locale = useLocale();
+  return (
+    <Button variant="ghost" size="sm" aria-label={t("changeLanguage")} {...props}>
+      <Languages className="size-4" />
+      <span className="hidden sm:inline">{LOCALE_NAMES[locale]}</span>
+    </Button>
+  );
+}
+
+function LanguageMenu() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -36,10 +56,7 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={t("changeLanguage")} disabled={isPending}>
-          <Languages className="size-4" />
-          <span className="hidden sm:inline">{LOCALE_NAMES[locale]}</span>
-        </Button>
+        <LanguageButton disabled={isPending} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {routing.locales.map((l) => (

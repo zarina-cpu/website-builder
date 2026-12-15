@@ -2,23 +2,43 @@
 
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 
 import { DASHBOARD_NAV, sectionOf } from "@/components/dashboard/nav-items";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-/** Пункты меню дашборда с плавно «переезжающей» подсветкой активного раздела. */
-export function SidebarNav({
-  onNavigate,
-  layoutGroup = "sidebar",
-}: {
+type SidebarNavProps = {
   /** Вызывается после клика (мобильное меню закрывается). */
   onNavigate?: () => void;
   /** Уникальное имя, чтобы подсветки в сайдбаре и мобильном меню не мешали друг другу. */
   layoutGroup?: string;
-}) {
-  const t = useTranslations("Dashboard.nav");
+};
+
+/**
+ * Пункты меню дашборда с плавно «переезжающей» подсветкой активного раздела.
+ * Текущий адрес (usePathname) на страницах с параметрами известен только при запросе,
+ * поэтому подсветка — внутри Suspense, а до неё показываем меню без подсветки.
+ */
+export function SidebarNav(props: SidebarNavProps) {
+  return (
+    <Suspense fallback={<NavLinks {...props} />}>
+      <ActiveSidebarNav {...props} />
+    </Suspense>
+  );
+}
+
+function ActiveSidebarNav(props: SidebarNavProps) {
   const active = sectionOf(usePathname())?.key;
+  return <NavLinks {...props} active={active} />;
+}
+
+function NavLinks({
+  onNavigate,
+  layoutGroup = "sidebar",
+  active,
+}: SidebarNavProps & { active?: string }) {
+  const t = useTranslations("Dashboard.nav");
 
   return (
     <nav aria-label={t("label")} className="flex flex-col gap-1">

@@ -11,8 +11,8 @@ import { ensureProfile } from "@/lib/db/queries/profiles";
  * Возвращает null, если пользователь не вошёл.
  * cache() — один запрос к Auth и базе на весь рендер страницы.
  *
- * Используйте в Server Components, Server Actions и Route Handlers
- * перед любым доступом к данным пользователя.
+ * Только для Server Components (язык берётся из URL). В Server Actions и
+ * Route Handlers язык из URL недоступен — там используйте getSessionUser().
  */
 export const getCurrentUser = cache(async () => {
   const { data: session } = await auth.getSession();
@@ -28,3 +28,13 @@ export const getCurrentUser = cache(async () => {
 
   return { user, profile };
 });
+
+/**
+ * Пользователь из сессии — для Server Actions и Route Handlers.
+ * Возвращает null, если пользователь не вошёл. Профиль к этому моменту уже создан
+ * (его создаёт getCurrentUser при открытии кабинета).
+ */
+export async function getSessionUser() {
+  const { data: session } = await auth.getSession();
+  return session?.user ?? null;
+}

@@ -218,7 +218,11 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 2.1 Layout дашборда: сайдбар с 4 разделами, шапка, переключатель языка, анимации переходов
   - `src/app/[locale]/dashboard/layout.tsx` + `template.tsx` (анимация смены раздела); компоненты — `src/components/dashboard/` (пункты меню — `nav-items.ts`). Разделы: `/dashboard/{projects,workspace,integrations,billing}`; `/dashboard` → `/dashboard/projects` (redirects в `next.config.ts`).
   - На телефоне меню — выезжающая панель (`mobile-nav.tsx`). Внизу сайдбара — остаток генераций, тариф и меню пользователя с выходом.
-- [ ] 2.2 «Мои проекты»: список, пустое состояние, создание/удаление проекта
+- [x] 2.2 «Мои проекты»: список, пустое состояние, создание/удаление проекта
+  - Запросы — `src/lib/db/queries/projects.ts` (userId первым аргументом), Server Actions — `dashboard/projects/actions.ts` (возвращают код ошибки, перевод — в браузере), Zod-схема формы — `src/lib/projects/schema.ts`. UI — `src/components/projects/`. Удаление мягкое (`deleted_at`). Лимит — 100 проектов.
+  - ⚠️ В Server Actions нельзя читать язык из URL (`next/root-params`, `getLocale`) — используйте `getSessionUser()`, а не `getCurrentUser()`.
+  - ⚠️ На страницах с параметрами (`[projectId]`) клиентские хуки адреса (`usePathname`) — только внутри `<Suspense>`, иначе сборка падает. `SidebarNav`, `SectionTitle`, `LanguageSwitcher` уже обёрнуты.
+  - `/dashboard/workspace/[projectId]` — пока заглушка с названием проекта (чужой/удалённый → 404).
 - [ ] 2.3 Заглушки «Интеграции» и «Оплата»
 
 ### Этап 3. Модель сайта и рендер
