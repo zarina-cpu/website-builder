@@ -161,6 +161,8 @@ type Section =
 // id — стабильный короткий идентификатор ("sec_hero_1"), по нему адресуются правки.
 ```
 
+Реализация (шаг 3.1): 13 типов секций — hero, features, about, services, pricing, testimonials, gallery, projects, team, faq, cta, contact, footer; у каждой 1–3 варианта (`SECTION_VARIANTS`). `slug` страницы — латиница/цифры/дефис, первая страница — главная. Тексты `uz-Cyrl` агенты не пишут: `fillUzCyrl()` транслитерирует их из `uz` перед проверкой Reviewer.
+
 Ограничения схемы: длина текстов, количество элементов в списках, `href` только `#anchor`, `https://`, `mailto:`, `tel:`; изображения — только URL из разрешённых источников (Unsplash / наш бакет Neon Object Storage); иконки — имена из lucide; никаких HTML-строк.
 
 ---
