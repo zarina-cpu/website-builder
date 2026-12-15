@@ -11,6 +11,7 @@ export const coffeeShopSite = {
   type: "landing",
   locales: ["ru", "en", "uz", "uz-Cyrl"],
   defaultLocale: "ru",
+  brand: { name: { ru: "Тонг", en: "Tong", uz: "Tong" } },
   meta: {
     title: {
       ru: "Кофейня «Тонг» — Ташкент",
@@ -35,7 +36,7 @@ export const coffeeShopSite = {
       mutedForeground: "#6B5B50",
       border: "#E7DCCF",
     },
-    fonts: { heading: "Playfair Display", body: "Manrope" },
+    fonts: { heading: "Lora", body: "Manrope" },
     radius: "lg",
     spacing: "airy",
     shadow: "soft",

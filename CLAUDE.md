@@ -234,7 +234,11 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `src/lib/site-schema/` — `siteSchema`, 13 типов секций с вариантами (`SECTION_VARIANTS`), дизайн-токены (шрифты с кириллицей — `FONT_NAMES`), белые списки иконок lucide и хостов картинок, безопасные ссылки, запрет HTML.
   - `fillUzCyrl()` — тексты uz-Cyrl только транслитерацией из uz (`uzLatinToCyrillic`); `findMissingTranslations()` — проверка полноты для Reviewer; `pickText()` — текст с запасным языком.
   - Тестовый сайт — `examples/coffee-shop.ts`. Тесты: `npm test` (Vitest).
-- [ ] 3.2 Компоненты секций (по 1–2 варианта каждой) и рендерер JSON → React
+- [x] 3.2 Компоненты секций (по 1–2 варианта каждой) и рендерер JSON → React
+  - `src/components/site-sections/`: `SiteRenderer` (сайт + язык → React), шапка сайта, 13 секций со всеми вариантами (`sections/`), общие блоки (`primitives.tsx`). Секции — серверные компоненты без JS (аккордеон и мобильное меню на `<details>`), чтобы тот же код годился для экспорта.
+  - Вид сайта — только через CSS-переменные `--site-*` из дизайн-токенов (`theme.ts`); шрифты — `fonts.ts` (next/font, `preload: false`, литеральные параметры — иначе next/font не собирается). Иконки — `icons.ts`; брендовых иконок соцсетей в lucide нет — показываем подписи.
+  - В схему добавлено `brand.name` (название в шапке). Playfair Display без узбекской кириллицы — `FONTS_WITHOUT_UZ_CYRL`.
+  - Второй пример — `examples/portfolio.ts`. Dev-превью: `/ru/dev/site-preview?site=coffee|portfolio&lang=…` (в production — 404).
 - [ ] 3.3 Рабочая область: живое превью (десктоп/телефон, выбор языка сайта) на тестовом JSON
 
 ### Этап 4. AI-агенты

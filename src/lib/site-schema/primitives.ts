@@ -99,6 +99,8 @@ export const imageSchema = z.object({
   alt: localizedText(TEXT.medium),
 });
 
+export type SiteImageData = z.infer<typeof imageSchema>;
+
 // ---------- Кнопки ----------
 
 export const ctaSchema = z.object({

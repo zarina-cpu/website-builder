@@ -31,6 +31,12 @@ export const FONT_NAMES = [
 ] as const;
 export type FontName = (typeof FONT_NAMES)[number];
 
+/**
+ * Шрифты без узбекских кириллических букв (қ, ғ, ҳ — набор cyrillic-ext).
+ * Для сайтов с uz-Cyrl их не выбираем (проверяет Reviewer).
+ */
+export const FONTS_WITHOUT_UZ_CYRL: readonly FontName[] = ["Playfair Display"];
+
 export const designTokensSchema = z.object({
   colors: z.object({
     primary: hexColorSchema,

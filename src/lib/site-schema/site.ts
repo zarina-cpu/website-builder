@@ -24,6 +24,8 @@ export const siteSchema = z
     type: z.enum(["landing", "business", "portfolio"]),
     locales: z.array(siteLocaleSchema).min(1).max(4),
     defaultLocale: siteLocaleSchema,
+    /** Название бизнеса — в шапке сайта. */
+    brand: z.object({ name: localizedText(60) }),
     meta: z.object({
       title: localizedText(70),
       description: localizedText(160),
