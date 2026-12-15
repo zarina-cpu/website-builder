@@ -134,15 +134,11 @@
     },
     "integrations": {
       "title": "Integrations",
-      "description": "GitHub and website code download",
-      "emptyTitle": "Coming soon",
-      "emptyText": "Here you'll be able to connect GitHub and download your website as a ZIP archive."
+      "description": "GitHub and website code download"
     },
     "billing": {
       "title": "Billing",
-      "description": "Plan, generations and payment history",
-      "emptyTitle": "Coming soon",
-      "emptyText": "Your plan, remaining generations and Pro or pack purchases will appear here."
+      "description": "Plan, generations and payment history"
     }
   },
   "Projects": {
@@ -207,6 +203,80 @@
       "tooMany": "Project limit reached (100). Delete the ones you don't need",
       "notFound": "Project not found",
       "generic": "Something went wrong. Please try again"
+    }
+  },
+  "Billing": {
+    "current": {
+      "title": "Current plan",
+      "active": "Active",
+      "balance": "Generations left",
+      "balanceHint": "1 generation = 1 new website",
+      "breakdown": "Plan + bonus",
+      "breakdownHint": "Plan generations are used first",
+      "chatEdits": "Chat edits per day",
+      "chatEditsHint": "Edits via AI chat are free"
+    },
+    "pricing": {
+      "title": "Plans and packs",
+      "soon": "Payments coming soon",
+      "perMonth": "/ mo",
+      "oneTime": "one-time",
+      "chatEdits": "{count, plural, one {# chat edit} other {# chat edits}} per day",
+      "free": {
+        "name": "Free",
+        "description": "To try it out",
+        "f1": "{count, plural, one {# generation} other {# generations}} on sign-up",
+        "f3": "All website types and 4 languages"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For people who build websites regularly",
+        "f1": "{count, plural, one {# generation} other {# generations}} every month",
+        "f3": "Unused generations don't carry over",
+        "cta": "Upgrade to Pro"
+      },
+      "pack": {
+        "name": "Generation pack",
+        "description": "One-time purchase, no subscription",
+        "f1": "{count, plural, one {# generation} other {# generations}}",
+        "f2": "Never expire — use them anytime",
+        "f3": "Buy as many times as you like",
+        "cta": "Buy pack"
+      }
+    },
+    "history": {
+      "title": "Generation history",
+      "emptyTitle": "Nothing yet",
+      "emptyText": "Generations added and spent will appear here.",
+      "paymentsSoon": "Payment history will appear once payments are connected.",
+      "reasons": {
+        "signup_bonus": "Sign-up bonus",
+        "generation": "Website generation",
+        "refund": "Refund for a failed generation",
+        "pack_purchase": "Pack purchase",
+        "subscription_renewal": "Pro renewal",
+        "subscription_reset": "Pro generations reset"
+      }
+    }
+  },
+  "Integrations": {
+    "soon": "Coming soon",
+    "github": {
+      "title": "GitHub",
+      "description": "Push your website to your own repository",
+      "status": "Not connected",
+      "f1": "Sign in with GitHub once",
+      "f2": "A new repository with the website code in your account",
+      "f3": "You can also ask in chat: “upload to GitHub”",
+      "cta": "Connect GitHub"
+    },
+    "zip": {
+      "title": "Download ZIP",
+      "description": "A ready-to-run Next.js + Tailwind project",
+      "f1": "The full source code of your website",
+      "f2": "Run it locally or deploy it to any hosting",
+      "f3": "The button will also be in the project workspace",
+      "cta": "Download ZIP"
     }
   }
 }

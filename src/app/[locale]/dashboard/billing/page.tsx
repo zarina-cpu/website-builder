@@ -1,8 +1,10 @@
-import { CreditCard } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
-import { ComingSoon } from "@/components/dashboard/coming-soon";
+import { CreditHistory, CreditHistorySkeleton } from "@/components/billing/credit-history";
+import { CurrentPlan, CurrentPlanSkeleton } from "@/components/billing/current-plan";
+import { PricingCards } from "@/components/billing/pricing-cards";
 import { PageHeader } from "@/components/dashboard/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +17,13 @@ export default async function BillingPage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <ComingSoon icon={CreditCard} title={t("emptyTitle")} text={t("emptyText")} />
+      <Suspense fallback={<CurrentPlanSkeleton />}>
+        <CurrentPlan />
+      </Suspense>
+      <PricingCards />
+      <Suspense fallback={<CreditHistorySkeleton />}>
+        <CreditHistory />
+      </Suspense>
     </>
   );
 }

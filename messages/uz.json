@@ -134,15 +134,11 @@
     },
     "integrations": {
       "title": "Integratsiyalar",
-      "description": "GitHub va sayt kodini yuklab olish",
-      "emptyTitle": "Tez orada",
-      "emptyText": "Bu yerda GitHubʼni ulash va saytni ZIP-arxiv sifatida yuklab olish mumkin boʻladi."
+      "description": "GitHub va sayt kodini yuklab olish"
     },
     "billing": {
       "title": "Toʻlov",
-      "description": "Tarif, yaratishlar va toʻlovlar tarixi",
-      "emptyTitle": "Tez orada",
-      "emptyText": "Bu yerda tarifingiz, qolgan yaratishlar va Pro yoki paket xaridi paydo boʻladi."
+      "description": "Tarif, yaratishlar va toʻlovlar tarixi"
     }
   },
   "Projects": {
@@ -207,6 +203,80 @@
       "tooMany": "Loyihalar chegarasiga yetildi (100). Keraksizlarini oʻchiring",
       "notFound": "Loyiha topilmadi",
       "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring"
+    }
+  },
+  "Billing": {
+    "current": {
+      "title": "Joriy tarif",
+      "active": "Faol",
+      "balance": "Qolgan yaratishlar",
+      "balanceHint": "1 yaratish = 1 yangi sayt",
+      "breakdown": "Tarif + bonus",
+      "breakdownHint": "Avval tarif yaratishlari sarflanadi",
+      "chatEdits": "Kunlik chat tahrirlari",
+      "chatEditsHint": "AI-chat orqali tahrirlash bepul"
+    },
+    "pricing": {
+      "title": "Tariflar va paketlar",
+      "soon": "Toʻlov tez orada",
+      "perMonth": "/ oy",
+      "oneTime": "bir martalik",
+      "chatEdits": "Kuniga chatda {count} ta tahrir",
+      "free": {
+        "name": "Free",
+        "description": "Sinab koʻrish uchun",
+        "f1": "Roʻyxatdan oʻtganda {count} ta yaratish",
+        "f3": "Barcha sayt turlari va 4 ta til"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Muntazam sayt yaratadiganlar uchun",
+        "f1": "Har oy {count} ta yaratish",
+        "f3": "Ishlatilmagan yaratishlar keyingi oyga oʻtmaydi",
+        "cta": "Pro’ga oʻtish"
+      },
+      "pack": {
+        "name": "Yaratishlar paketi",
+        "description": "Obunasiz bir martalik xarid",
+        "f1": "{count} ta yaratish",
+        "f2": "Kuyib ketmaydi — xohlagan vaqtda foydalaning",
+        "f3": "Istalgancha marta sotib olish mumkin",
+        "cta": "Paket sotib olish"
+      }
+    },
+    "history": {
+      "title": "Yaratishlar tarixi",
+      "emptyTitle": "Hozircha boʻsh",
+      "emptyText": "Bu yerda yaratishlar qoʻshilishi va sarflanishi koʻrinadi.",
+      "paymentsSoon": "Toʻlovlar tarixi toʻlov ulangandan keyin paydo boʻladi.",
+      "reasons": {
+        "signup_bonus": "Roʻyxatdan oʻtish bonusi",
+        "generation": "Sayt yaratish",
+        "refund": "Muvaffaqiyatsiz yaratish uchun qaytarish",
+        "pack_purchase": "Paket xaridi",
+        "subscription_renewal": "Pro uzaytirilishi",
+        "subscription_reset": "Pro yaratishlari yangilanishi"
+      }
+    }
+  },
+  "Integrations": {
+    "soon": "Tez orada",
+    "github": {
+      "title": "GitHub",
+      "description": "Saytni repozitoriyingizga yuklash",
+      "status": "Ulanmagan",
+      "f1": "GitHub orqali bir marta kirish",
+      "f2": "Akkauntingizda sayt kodi bilan yangi repozitoriy",
+      "f3": "Chatda ham soʻrash mumkin: «GitHub’ga yukla»",
+      "cta": "GitHub’ni ulash"
+    },
+    "zip": {
+      "title": "ZIP yuklab olish",
+      "description": "Tayyor Next.js + Tailwind loyihasi",
+      "f1": "Saytning toʻliq manba kodi",
+      "f2": "Oʻzingizda ishga tushirish yoki xostingga joylash mumkin",
+      "f3": "Tugma loyiha ish maydonida ham boʻladi",
+      "cta": "ZIP yuklab olish"
     }
   }
 }

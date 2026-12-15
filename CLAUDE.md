@@ -223,7 +223,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - ⚠️ В Server Actions нельзя читать язык из URL (`next/root-params`, `getLocale`) — используйте `getSessionUser()`, а не `getCurrentUser()`.
   - ⚠️ На страницах с параметрами (`[projectId]`) клиентские хуки адреса (`usePathname`) — только внутри `<Suspense>`, иначе сборка падает. `SidebarNav`, `SectionTitle`, `LanguageSwitcher` уже обёрнуты.
   - `/dashboard/workspace/[projectId]` — пока заглушка с названием проекта (чужой/удалённый → 404).
-- [ ] 2.3 Заглушки «Интеграции» и «Оплата»
+- [x] 2.3 Заглушки «Интеграции» и «Оплата»
+  - «Оплата»: текущий тариф и баланс из базы, карточки Free / Pro / Пакет (кнопки неактивны до этапа 7), история кредитов из `credit_transactions`. Компоненты — `src/components/billing/`.
+  - Цены и лимиты — только в `src/lib/billing/plans.ts` (Pro $19 / 50, пакет $9 / 20, правки 30 / 300 в день).
+  - «Интеграции»: карточки GitHub и ZIP с неактивными кнопками (шаги 6.2–6.4).
 
 ### Этап 3. Модель сайта и рендер
 - [ ] 3.1 Zod-схема сайта (секции, дизайн-токены, LocalizedText) + типы
