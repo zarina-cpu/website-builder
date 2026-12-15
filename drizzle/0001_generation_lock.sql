@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "generations_project_running_uq" ON "generations" USING btree ("project_id") WHERE "generations"."status" = 'running';

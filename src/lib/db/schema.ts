@@ -188,7 +188,13 @@ export const generations = pgTable(
     startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp({ withTimezone: true }),
   },
-  (t) => [index("generations_project_idx").on(t.projectId, t.startedAt.desc())],
+  (t) => [
+    index("generations_project_idx").on(t.projectId, t.startedAt.desc()),
+    // У проекта не может быть двух генераций одновременно (двойной клик, две вкладки).
+    uniqueIndex("generations_project_running_uq")
+      .on(t.projectId)
+      .where(sql`${t.status} = 'running'`),
+  ],
 );
 
 // ---------- 1.6 Кредиты и платежи ----------

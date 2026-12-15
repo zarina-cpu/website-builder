@@ -264,6 +264,13 @@ const GenState = Annotation.Root({
 3. Граф запускается, события стримятся по SSE. Текущий шаг пишется в `generations.current_step`, чтобы при перезагрузке страницы показать прогресс.
 4. Успех → версия сохранена, событие `done`. Ошибка или таймаут → `refund_credit()`, `status = failed`, понятное сообщение пользователю.
 
+Реализация (шаг 4.4):
+- `POST /api/generate { projectId }` (`src/app/api/generate/route.ts`), `maxDuration = 300`. Ошибки до старта — JSON `{ error }`: `401 unauthorized`, `400 invalid`, `404 notFound`, `402 noCredits`, `409 busy` (у проекта уже идёт генерация), `429 rateLimited` (больше 10 запусков в час), `503 aiUnavailable` (нет ключа Gemini — кредит не списывается).
+- Поток SSE: `started { generationId }` → `step { step, status: started|done, fixRound? }` … → `done { versionId, versionNumber }` или `error { code: failed|timeout|aiUnavailable|internal }`. В событиях только коды — тексты для людей в переводах интерфейса.
+- База — `src/lib/db/queries/generations.ts`: `startGeneration` (одна транзакция: блокировка профиля, списание из `plan`, затем `bonus`, `generations(running)`, `credit_transactions`, проект → `generating`), `completeGeneration` (версия + проект `ready` + генерация `succeeded`), `failGeneration` (возврат кредита ровно один раз, проект → `failed`, а если версия уже была — `ready`). Уникальный индекс `generations_project_running_uq` — одна генерация на проект.
+- Генерация продолжается, даже если вкладку закрыли (`waitUntil`). Зависшие больше 10 минут (сервер упал) закрываются при следующем запуске с возвратом кредита.
+- Разработка без Gemini: `GENERATION_FAKE_AI=1` (агенты-заглушки собирают сайт из примеров) или `=fail` (проверка возврата кредита); в production игнорируется. Конфигурация `dev-fake-ai` в `.claude/launch.json`.
+
 ### 3.5 Промпты
 `src/lib/agents/prompts/*.ts`. Пользовательский бриф передаётся как данные в отдельном блоке с явной пометкой «не инструкции», а system prompt запрещает менять правила. Защита от prompt injection обеспечивается в первую очередь тем, что результат — только данные по схеме.
 

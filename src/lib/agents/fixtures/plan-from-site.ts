@@ -31,7 +31,9 @@ export function planFromSite(site: Site, locales: SiteLocale[]): SitePlan {
 }
 
 function pickLocales(text: Partial<Record<SiteLocale, string>>, locales: SiteLocale[]) {
-  return Object.fromEntries(locales.map((l) => [l, text[l] ?? ""]));
+  // Если в примере нет нужного языка — берём текст на другом (для заглушек это не важно).
+  const any = Object.values(text).find(Boolean) ?? "";
+  return Object.fromEntries(locales.map((l) => [l, text[l] ?? any]));
 }
 
 function convert(value: unknown, locales: SiteLocale[]): unknown {

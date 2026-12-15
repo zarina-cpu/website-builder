@@ -179,6 +179,7 @@ NEON_AUTH_COOKIE_SECRET=                # генерируется вручну�
 GOOGLE_API_KEY=
 GEMINI_MODEL_SMART=                     # необязательно, по умолчанию — models.json
 GEMINI_MODEL_FAST=
+GENERATION_FAKE_AI=                     # только разработка: 1 — генерация без Gemini
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
@@ -263,7 +264,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `src/lib/agents/graph.ts` — `createGenerationGraph(deps)`: planner → designer → builder → reviewer → finalize/failed, до 2 кругов исправлений (`MAX_FIX_ROUNDS`). Агенты — зависимости (`generate.ts` — настоящие, в тестах — заглушки).
   - Builder: первая сборка — кодом (`assemble.ts`), LLM (`builder.ts`) — только исправления по замечаниям. Reviewer: проверки кодом (`review.ts`) + вычитка моделью (`reviewer.ts`, быстрая модель).
   - Фото пока не подключены (`images.ts`, `noImages`): нужен источник (например, ключ Unsplash API) — решить до запуска.
-- [ ] 4.4 API генерации со стримингом прогресса, списание кредита, сохранение версии
+- [x] 4.4 API генерации со стримингом прогресса, списание кредита, сохранение версии
+  - `POST /api/generate { projectId }` → поток SSE (`started` → `step` … → `done` | `error`), коды ошибок до старта: 401/400/404/402/409/429/503 — SPEC §3.4. Прогон графа и события — `src/lib/generation/run.ts`.
+  - Кредиты и версии — `src/lib/db/queries/generations.ts`: списание, сохранение версии и возврат кредита при ошибке — каждое одной транзакцией. Одна генерация на проект (уникальный индекс, миграция `0001_generation_lock`), не больше 10 в час (`src/lib/generation/limits.ts`).
+  - Без ключа Gemini кредит не списывается (503). Для разработки без Gemini — `GENERATION_FAKE_AI=1` (или `fail`), конфигурация `dev-fake-ai` в `.claude/launch.json`.
 - [ ] 4.5 Форма «опишите идею» (выбор типа сайта и языков) → генерация → открытие в рабочей области
 
 ### Этап 5. AI-чат для правок
