@@ -1,29 +1,30 @@
-import { ArrowLeft, LayoutTemplate } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { ComingSoon } from "@/components/dashboard/coming-soon";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SitePreview } from "@/components/workspace/site-preview";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProject } from "@/lib/db/queries/projects";
 import { projectIdSchema } from "@/lib/projects/schema";
+import { getProjectSite } from "@/lib/projects/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Dashboard.nav");
   return { title: t("workspace") };
 }
 
-/** Рабочая область проекта. Пока — заголовок проекта; превью и чат — шаги 3.3 и 5.2. */
+/** Рабочая область проекта: живое превью сайта. AI-чат для правок — шаг 5.2. */
 export default function ProjectWorkspacePage({
   params,
 }: PageProps<"/[locale]/dashboard/workspace/[projectId]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <ProjectWorkspace params={params} />
     </Suspense>
   );
@@ -43,23 +44,50 @@ async function ProjectWorkspace({
   const project = id.success ? await getProject(current.user.id, id.data) : undefined;
   if (!project) notFound();
 
-  const t = await getTranslations("Projects");
+  const [{ site, isSample }, t, tw] = await Promise.all([
+    getProjectSite(current.user.id, project),
+    getTranslations("Projects"),
+    getTranslations("Workspace"),
+  ]);
+
   return (
     <>
-      <div>
+      <div className="space-y-3">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link href="/dashboard/projects">
             <ArrowLeft />
             {t("backToList")}
           </Link>
         </Button>
+        <PageHeader title={project.name} description={project.brief} />
       </div>
-      <PageHeader title={project.name} description={project.brief} />
-      <ComingSoon
-        icon={LayoutTemplate}
-        title={t("workspaceSoon.title")}
-        text={t("workspaceSoon.text")}
+      {isSample && (
+        <div className="border-primary/20 bg-primary/5 flex gap-3 rounded-xl border p-4 text-sm">
+          <Info className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
+          <div className="space-y-0.5">
+            <p className="font-medium">{tw("sample.title")}</p>
+            <p className="text-muted-foreground">{tw("sample.text")}</p>
+          </div>
+        </div>
+      )}
+      <SitePreview
+        projectId={project.id}
+        locales={site.locales}
+        defaultLocale={site.defaultLocale}
       />
+    </>
+  );
+}
+
+function WorkspaceSkeleton() {
+  return (
+    <>
+      <div className="space-y-3">
+        <Skeleton className="h-8 w-32" />
+        <Skeleton className="h-9 w-72" />
+        <Skeleton className="h-5 w-full max-w-xl" />
+      </div>
+      <Skeleton className="h-[calc(100svh-16rem)] min-h-[560px] w-full rounded-xl" />
     </>
   );
 }

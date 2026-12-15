@@ -7,7 +7,7 @@ import { auth } from "./lib/auth/server";
 
 // Next.js 16: proxy.ts — бывший middleware.ts. Здесь две задачи:
 //  1. next-intl — язык в URL (/ → /ru, /en, ...);
-//  2. Neon Auth — закрывает /{locale}/dashboard/** для неавторизованных
+//  2. Neon Auth — закрывает /{locale}/dashboard/** и /{locale}/preview/** для неавторизованных
 //     (редирект на /{locale}/sign-in) и обновляет сессию.
 // Это только первая линия защиты: серверный код всё равно проверяет
 // auth.getSession() перед любым доступом к данным.
@@ -15,7 +15,7 @@ import { auth } from "./lib/auth/server";
 const intlMiddleware = createIntlMiddleware(routing);
 
 /** Разделы, доступные только после входа (путь после /{locale}). */
-const PROTECTED_SECTIONS = ["dashboard"];
+const PROTECTED_SECTIONS = ["dashboard", "preview"];
 
 const authMiddlewareByLocale = new Map<AppLocale, ReturnType<typeof auth.middleware>>();
 function authMiddlewareFor(locale: AppLocale) {

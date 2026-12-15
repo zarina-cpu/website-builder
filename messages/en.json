@@ -187,10 +187,6 @@
       "title": "Delete “{name}”?",
       "text": "The project will be removed from the list along with its website versions and chat history."
     },
-    "workspaceSoon": {
-      "title": "Preview coming soon",
-      "text": "A live website preview and AI chat for edits will be here."
-    },
     "errors": {
       "nameRequired": "Enter a project name",
       "nameTooLong": "The name is too long (up to 80 characters)",
@@ -277,6 +273,21 @@
       "f2": "Run it locally or deploy it to any hosting",
       "f3": "The button will also be in the project workspace",
       "cta": "Download ZIP"
+    }
+  },
+  "Workspace": {
+    "preview": {
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "language": "Site language",
+      "reload": "Reload preview",
+      "openInNewTab": "Open in a new tab",
+      "frameTitle": "Site preview",
+      "loading": "Loading preview…"
+    },
+    "sample": {
+      "title": "This is a sample site",
+      "text": "This is how a site of this type looks. Your own site, based on the project description, will appear here after generation."
     }
   }
 }

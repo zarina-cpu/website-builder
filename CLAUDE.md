@@ -239,7 +239,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Вид сайта — только через CSS-переменные `--site-*` из дизайн-токенов (`theme.ts`); шрифты — `fonts.ts` (next/font, `preload: false`, литеральные параметры — иначе next/font не собирается). Иконки — `icons.ts`; брендовых иконок соцсетей в lucide нет — показываем подписи.
   - В схему добавлено `brand.name` (название в шапке). Playfair Display без узбекской кириллицы — `FONTS_WITHOUT_UZ_CYRL`.
   - Второй пример — `examples/portfolio.ts`. Dev-превью: `/ru/dev/site-preview?site=coffee|portfolio&lang=…` (в production — 404).
-- [ ] 3.3 Рабочая область: живое превью (десктоп/телефон, выбор языка сайта) на тестовом JSON
+- [x] 3.3 Рабочая область: живое превью (десктоп/телефон, выбор языка сайта) на тестовом JSON
+  - `/dashboard/workspace/[projectId]` — превью во фрейме (`src/components/workspace/site-preview.tsx`): фрейм рендерится в ширине устройства (1280 / 390 px) и уменьшается под панель — видна настоящая десктопная или мобильная вёрстка. Язык сайта, обновить, открыть в новой вкладке.
+  - Сам сайт — `/[locale]/preview/[projectId]?lang=…` (без интерфейса дашборда, `noindex`, только владелец; `preview` добавлен в `PROTECTED_SECTIONS` в `src/proxy.ts`).
+  - `getProjectSite()` (`src/lib/projects/site.ts`) — текущая версия из `site_versions` (с проверкой `siteSchema`), а пока её нет — пример по типу проекта на его языках (`sample-site.ts`) с плашкой «Это пример сайта».
 
 ### Этап 4. AI-агенты
 - [ ] 4.1 Подключить Gemini через LangChain, конфиг моделей, тестовый вызов

@@ -187,10 +187,6 @@
       "title": "«{name}» oʻchirilsinmi?",
       "text": "Loyiha sayt versiyalari va chat tarixi bilan birga roʻyxatdan oʻchadi."
     },
-    "workspaceSoon": {
-      "title": "Koʻrinish tez orada",
-      "text": "Bu yerda saytning jonli koʻrinishi va tahrirlash uchun AI-chat boʻladi."
-    },
     "errors": {
       "nameRequired": "Loyiha nomini kiriting",
       "nameTooLong": "Nom juda uzun (80 belgigacha)",
@@ -277,6 +273,21 @@
       "f2": "Oʻzingizda ishga tushirish yoki xostingga joylash mumkin",
       "f3": "Tugma loyiha ish maydonida ham boʻladi",
       "cta": "ZIP yuklab olish"
+    }
+  },
+  "Workspace": {
+    "preview": {
+      "desktop": "Kompyuter",
+      "phone": "Telefon",
+      "language": "Sayt tili",
+      "reload": "Koʻrinishni yangilash",
+      "openInNewTab": "Yangi oynada ochish",
+      "frameTitle": "Sayt koʻrinishi",
+      "loading": "Koʻrinish yuklanmoqda…"
+    },
+    "sample": {
+      "title": "Bu namunaviy sayt",
+      "text": "Bu turdagi sayt shunday koʻrinadi. Loyiha tavsifi asosidagi oʻz saytingiz generatsiyadan soʻng shu yerda paydo boʻladi."
     }
   }
 }
