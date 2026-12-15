@@ -34,7 +34,7 @@ npm run i18n:check   # одинаковые ключи во всех messages/*.
 npm test             # юнит-тесты (Vitest), npm run test:watch — в режиме наблюдения
 npm run db:check     # проверить подключение к Neon (Postgres + Auth)
 npm run ai:check     # проверить ключ Gemini: по запросу к каждой модели
-npm run ai:try       # живой прогон агентов Planner → Designer (тратит запросы Gemini)
+npm run ai:try       # живая генерация сайта всеми агентами (тратит запросы Gemini)
 npm run db:generate  # создать SQL-миграцию из src/lib/db/schema.ts
 npm run db:migrate   # применить миграции к текущей ветке Neon
 npm run db:studio    # просмотр базы в браузере (Drizzle Studio)
@@ -259,7 +259,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `invokeAgent()` (`llm.ts`): Gemini `responseSchema` + повторная проверка Zod и правил (`validate.ts`: hero первым, footer последним, уникальные id, якоря, контраст WCAG — `site-schema/contrast.ts`); при ошибках — до 3 попыток со списком проблем.
   - Planner не выдумывает факты: контакты, цены, цифры, отзывы и команду — только из описания.
   - Сайт пока одностраничный (см. SPEC §3.1).
-- [ ] 4.3 Агенты Builder и Reviewer, граф LangGraph с циклом исправлений
+- [x] 4.3 Агенты Builder и Reviewer, граф LangGraph с циклом исправлений
+  - `src/lib/agents/graph.ts` — `createGenerationGraph(deps)`: planner → designer → builder → reviewer → finalize/failed, до 2 кругов исправлений (`MAX_FIX_ROUNDS`). Агенты — зависимости (`generate.ts` — настоящие, в тестах — заглушки).
+  - Builder: первая сборка — кодом (`assemble.ts`), LLM (`builder.ts`) — только исправления по замечаниям. Reviewer: проверки кодом (`review.ts`) + вычитка моделью (`reviewer.ts`, быстрая модель).
+  - Фото пока не подключены (`images.ts`, `noImages`): нужен источник (например, ключ Unsplash API) — решить до запуска.
 - [ ] 4.4 API генерации со стримингом прогресса, списание кредита, сохранение версии
 - [ ] 4.5 Форма «опишите идею» (выбор типа сайта и языков) → генерация → открытие в рабочей области
 

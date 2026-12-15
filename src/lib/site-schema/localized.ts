@@ -55,6 +55,21 @@ export function fillUzCyrl(site: Site): Site {
   return copy;
 }
 
+/**
+ * Убирает из текстов языки, которых нет среди языков сайта (например, uz у сайта
+ * только на uz-Cyrl — uz нужен был лишь как источник транслитерации).
+ */
+export function keepSiteLocales(site: Site): Site {
+  const allowed = new Set<string>(site.locales);
+  const copy = structuredClone(site);
+  walk(copy, [], (text) => {
+    for (const key of Object.keys(text)) {
+      if (!allowed.has(key)) delete text[key as SiteLocale];
+    }
+  });
+  return copy;
+}
+
 /** Текст на нужном языке с запасным вариантом (язык сайта по умолчанию, затем любой). */
 export function pickText(
   text: LocalizedText | undefined,

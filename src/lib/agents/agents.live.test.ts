@@ -4,17 +4,14 @@ import { join } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { contrastIssues } from "@/lib/site-schema";
-
 vi.mock("server-only", () => ({}));
 
-const { runPlanner } = await import("./planner");
-const { runDesigner } = await import("./designer");
-const { validatePlan } = await import("./validate");
+const { createDefaultGenerationGraph } = await import("./generate");
+const { checkSite } = await import("./review");
 
 /**
- * Настоящий прогон Planner → Designer (npm run ai:try). Тратит несколько запросов к Gemini.
- * Полный результат сохраняется во временный файл — путь печатается в конце.
+ * Настоящая генерация сайта всеми агентами (npm run ai:try). Тратит несколько
+ * запросов к Gemini. Готовый сайт сохраняется во временный файл — путь печатается.
  */
 const input = {
   name: "Кофейня «Тонг»",
@@ -22,41 +19,32 @@ const input = {
     "Небольшая кофейня в центре Ташкента. Своя обжарка зёрен, домашняя выпечка, завтраки весь день. " +
     "Работаем с 8:00 до 22:00. Телефон +998 90 123 45 67, Instagram https://instagram.com/tong.coffee.",
   siteType: "landing" as const,
-  locales: ["ru", "en", "uz-Cyrl"] as const,
+  locales: ["ru", "en", "uz-Cyrl"] as ("ru" | "en" | "uz-Cyrl")[],
+  defaultLocale: "ru" as const,
 };
 
-describe.skipIf(!process.env.GOOGLE_API_KEY)("live agents (Gemini)", () => {
-  it("planner and designer produce a valid plan and design", async () => {
-    const locales = [...input.locales];
+describe.skipIf(!process.env.GOOGLE_API_KEY)("live generation (Gemini)", () => {
+  it("planner → designer → builder → reviewer produce a valid site", async () => {
+    const graph = createDefaultGenerationGraph();
+    const lines: string[] = [];
     let started = Date.now();
-    const plan = await runPlanner({ ...input, locales });
-    const plannerMs = Date.now() - started;
+    let final: Record<string, unknown> = {};
 
-    expect(validatePlan(plan, input.siteType)).toEqual([]);
-
-    started = Date.now();
-    const design = await runDesigner({ ...input, locales, plan });
-    const designerMs = Date.now() - started;
-
-    expect(contrastIssues(design.theme.colors)).toEqual([]);
-    for (const s of plan.sections) expect(design.variants[s.id]).toBeDefined();
+    for await (const update of await graph.stream({ input }, { streamMode: "updates" })) {
+      for (const [node, patch] of Object.entries(update)) {
+        lines.push(`${node}: ${((Date.now() - started) / 1000).toFixed(1)} с`);
+        started = Date.now();
+        final = { ...final, ...(patch as Record<string, unknown>) };
+      }
+    }
 
     const file = join(tmpdir(), "ai-website-builder-try.json");
-    writeFileSync(file, JSON.stringify({ input, plan, design }, null, 2));
+    writeFileSync(file, JSON.stringify(final, null, 2));
+    console.log([...lines, `Статус: ${final.status}`, `Результат: ${file}`].join("\n"));
 
-    const hero = plan.sections[0]!;
-    console.log(
-      [
-        `Planner: ${(plannerMs / 1000).toFixed(1)} с, секций: ${plan.sections.length}`,
-        `  ${plan.sections.map((s) => `${s.id}:${s.type}`).join(", ")}`,
-        `  Бренд: ${JSON.stringify(plan.brand.name)}`,
-        hero.type === "hero" ? `  Заголовок: ${JSON.stringify(hero.props.title)}` : "",
-        `Designer: ${(designerMs / 1000).toFixed(1)} с — ${design.rationale}`,
-        `  Шрифты: ${design.theme.fonts.heading} / ${design.theme.fonts.body}, стиль: ${design.theme.style}`,
-        `  Цвета: ${design.theme.colors.primary} на ${design.theme.colors.background}`,
-        `Полный ответ: ${file}`,
-      ].join("\n"),
-    );
+    expect(final.status, String(final.error)).toBe("succeeded");
+    const site = final.site as Parameters<typeof checkSite>[0];
+    expect(checkSite(site).issues).toEqual([]);
   });
 });
 

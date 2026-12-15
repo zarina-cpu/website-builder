@@ -89,7 +89,8 @@ export type SitePlan = {
   sections: PlanSection[];
 };
 
-export function sitePlanSchema(locales: readonly SiteLocale[], siteType: SiteType) {
+/** Одна секция плана любого типа (discriminated union по type). */
+export function planSectionSchema(locales: readonly SiteLocale[]) {
   const text = requiredText(locales);
   const kit = planSectionsKit(locales);
   const options = SECTION_TYPES.map((type) =>
@@ -103,6 +104,14 @@ export function sitePlanSchema(locales: readonly SiteLocale[], siteType: SiteTyp
       props: kit[type].props,
     }),
   );
+  return z.discriminatedUnion(
+    "type",
+    options as unknown as [(typeof options)[number], ...(typeof options)[number][]],
+  ) as unknown as z.ZodType<PlanSection, PlanSection>;
+}
+
+export function sitePlanSchema(locales: readonly SiteLocale[], siteType: SiteType) {
+  const text = requiredText(locales);
   const { min, max } = SECTION_COUNT[siteType];
 
   return z.object({
@@ -110,16 +119,63 @@ export function sitePlanSchema(locales: readonly SiteLocale[], siteType: SiteTyp
     audience: z.string().trim().min(3).max(300).describe("Target audience (English)"),
     tone: z.string().trim().min(3).max(120).describe("Tone of voice (English)"),
     meta: z.object({ title: text(70), description: text(160) }),
-    sections: z
-      .array(
-        z.discriminatedUnion(
-          "type",
-          options as unknown as [(typeof options)[number], ...(typeof options)[number][]],
-        ),
-      )
-      .min(min)
-      .max(max),
+    sections: z.array(planSectionSchema(locales)).min(min).max(max),
   }) as unknown as z.ZodType<SitePlan, SitePlan>;
+}
+
+// ---------- Builder (исправления) ----------
+
+/** Замечание Reviewer-а. target — id секции, "brand", "meta" или "site". */
+export type ReviewIssue = {
+  target: string;
+  message: string;
+  /** error — нужно исправить; warning — только для журнала. */
+  severity: "error" | "warning";
+  /** check — проверка кодом, ai — проверка моделью. */
+  source: "check" | "ai";
+};
+
+export type PlanFix = {
+  sections: PlanSection[];
+  brand?: SitePlan["brand"];
+  meta?: SitePlan["meta"];
+};
+
+/** Ответ Builder-а при исправлении: только исправленные части плана. */
+export function planFixSchema(locales: readonly SiteLocale[]) {
+  const text = requiredText(locales);
+  return z.object({
+    sections: z.array(planSectionSchema(locales)).max(12),
+    brand: z.object({ name: text(60) }).optional(),
+    meta: z.object({ title: text(70), description: text(160) }).optional(),
+  }) as unknown as z.ZodType<PlanFix, PlanFix>;
+}
+
+// ---------- Reviewer (проверка моделью) ----------
+
+export type AiReview = {
+  issues: { target: string; problem: string; severity: "major" | "minor" }[];
+};
+
+export function aiReviewSchema(targets: string[]) {
+  return z.object({
+    issues: z
+      .array(
+        z.object({
+          target: z
+            .enum(targets as [string, ...string[]])
+            .describe("Section id, 'brand' or 'meta'"),
+          problem: z
+            .string()
+            .trim()
+            .min(3)
+            .max(300)
+            .describe("What is wrong and how to fix it (English)"),
+          severity: z.enum(["major", "minor"]),
+        }),
+      )
+      .max(12),
+  }) as unknown as z.ZodType<AiReview, AiReview>;
 }
 
 // ---------- Designer ----------
