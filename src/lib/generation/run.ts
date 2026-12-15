@@ -5,15 +5,10 @@ import {
   type GenerationInput,
   type GenerationStateType,
 } from "@/lib/agents/graph";
-import type { GenerationStep } from "@/lib/db/queries/generations";
-import type { Site } from "@/lib/site-schema";
+import type { GenerationEvent, GenerationStep } from "./events";
 
-/** События для браузера (SSE). Тексты для людей — в переводах интерфейса, тут только коды. */
-export type GenerationEvent =
-  | { type: "started"; generationId: string }
-  | { type: "step"; step: GenerationStep; status: "started" | "done"; fixRound?: number }
-  | { type: "done"; versionId: string; versionNumber: number }
-  | { type: "error"; code: "failed" | "timeout" | "aiUnavailable" | "internal" };
+export type { GenerationEvent } from "./events";
+import type { Site } from "@/lib/site-schema";
 
 /** Операции с базой — зависимость, чтобы тестировать без базы. */
 export type GenerationStore = {

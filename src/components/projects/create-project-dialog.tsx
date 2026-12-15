@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Plus, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing, type AppLocale } from "@/i18n/routing";
 import {
   createProjectSchema,
@@ -38,6 +39,7 @@ type FieldErrors = Partial<Record<"name" | "siteType" | "brief" | "locales", str
 export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
   const t = useTranslations("Projects");
   const uiLocale = useLocale() as AppLocale;
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -94,8 +96,8 @@ export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
         return;
       }
       toast.success(t("created"));
-      setOpen(false);
-      reset();
+      // Сразу в рабочую область — там запустится генерация и будет виден прогресс.
+      router.push(`/dashboard/workspace/${result.data.id}?generate=1`);
     });
   }
 
@@ -241,7 +243,7 @@ export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
             {t("form.cancel")}
           </Button>
           <Button type="submit" form="create-project" disabled={pending}>
-            {pending && <Loader2 className="animate-spin" />}
+            {pending ? <Loader2 className="animate-spin" /> : <Sparkles />}
             {t("form.submit")}
           </Button>
         </DialogFooter>

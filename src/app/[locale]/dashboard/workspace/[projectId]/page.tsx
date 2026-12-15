@@ -1,4 +1,4 @@
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -7,9 +7,11 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { GenerationPanel } from "@/components/workspace/generation-panel";
 import { SitePreview } from "@/components/workspace/site-preview";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getLatestGeneration } from "@/lib/db/queries/generations";
 import { getProject } from "@/lib/db/queries/projects";
 import { projectIdSchema } from "@/lib/projects/schema";
 import { getProjectSite } from "@/lib/projects/site";
@@ -19,21 +21,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("workspace") };
 }
 
-/** Рабочая область проекта: живое превью сайта. AI-чат для правок — шаг 5.2. */
+/**
+ * Рабочая область проекта: генерация сайта с прогрессом и живое превью.
+ * ?generate=1 — сразу запустить генерацию (после создания проекта). AI-чат — шаг 5.2.
+ */
 export default function ProjectWorkspacePage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/dashboard/workspace/[projectId]">) {
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>
-      <ProjectWorkspace params={params} />
+      <ProjectWorkspace params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function ProjectWorkspace({
   params,
-}: Pick<PageProps<"/[locale]/dashboard/workspace/[projectId]">, "params">) {
-  const { projectId } = await params;
+  searchParams,
+}: Pick<PageProps<"/[locale]/dashboard/workspace/[projectId]">, "params" | "searchParams">) {
+  const [{ projectId }, query] = await Promise.all([params, searchParams]);
   const current = await getCurrentUser();
   if (!current) {
     return redirect({ href: "/sign-in", locale: await getLocale() });
@@ -44,11 +51,12 @@ async function ProjectWorkspace({
   const project = id.success ? await getProject(current.user.id, id.data) : undefined;
   if (!project) notFound();
 
-  const [{ site, isSample }, t, tw] = await Promise.all([
+  const [{ site, isSample }, latest, t] = await Promise.all([
     getProjectSite(current.user.id, project),
+    getLatestGeneration(current.user.id, project.id),
     getTranslations("Projects"),
-    getTranslations("Workspace"),
   ]);
+  const { planCredits, bonusCredits } = current.profile;
 
   return (
     <>
@@ -61,16 +69,16 @@ async function ProjectWorkspace({
         </Button>
         <PageHeader title={project.name} description={project.brief} />
       </div>
-      {isSample && (
-        <div className="border-primary/20 bg-primary/5 flex gap-3 rounded-xl border p-4 text-sm">
-          <Info className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
-          <div className="space-y-0.5">
-            <p className="font-medium">{tw("sample.title")}</p>
-            <p className="text-muted-foreground">{tw("sample.text")}</p>
-          </div>
-        </div>
-      )}
+      <GenerationPanel
+        projectId={project.id}
+        hasSite={!isSample}
+        credits={planCredits + bonusCredits}
+        latest={latest ? { status: latest.status, currentStep: latest.currentStep } : null}
+        autoStart={query.generate === "1"}
+      />
       <SitePreview
+        // Новая версия — заново загружаем фрейм превью.
+        key={project.currentVersionId ?? "sample"}
         projectId={project.id}
         locales={site.locales}
         defaultLocale={site.defaultLocale}

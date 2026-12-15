@@ -181,7 +181,7 @@
       "extraLocales": "Additional languages",
       "extraLocalesHint": "Optional. The website will also be translated into these languages.",
       "cancel": "Cancel",
-      "submit": "Create project"
+      "submit": "Create and generate"
     },
     "confirmDelete": {
       "title": "Delete “{name}”?",
@@ -285,9 +285,59 @@
       "frameTitle": "Site preview",
       "loading": "Loading preview…"
     },
-    "sample": {
-      "title": "This is a sample site",
-      "text": "This is how a site of this type looks. Your own site, based on the project description, will appear here after generation."
+    "generation": {
+      "idle": {
+        "title": "The website hasn't been created yet",
+        "text": "The preview shows a sample website of this type. AI agents will build your website from the project description in about 1–2 minutes."
+      },
+      "start": "Generate website",
+      "cost": "Uses 1 generation. Left: {credits}",
+      "noCreditsHint": "You're out of generations",
+      "buyCredits": "Buy generations",
+      "runningTitle": "Building your website…",
+      "runningText": "This usually takes 1–2 minutes. You can close the page — generation will continue.",
+      "doneTitle": "Your website is ready!",
+      "doneToast": "Your website is ready — check the preview",
+      "fixing": "Fixing review notes (round {round})",
+      "steps": {
+        "planner": {
+          "title": "Structure & copy",
+          "text": "Planning sections and writing copy"
+        },
+        "designer": {
+          "title": "Design",
+          "text": "Choosing colors, fonts and style"
+        },
+        "builder": {
+          "title": "Build",
+          "text": "Putting the page together"
+        },
+        "reviewer": {
+          "title": "Review",
+          "text": "Checking copy, translations and contrast"
+        }
+      },
+      "stepState": {
+        "done": "done",
+        "active": "in progress",
+        "todo": "up next"
+      },
+      "errorTitle": "Couldn't create the website",
+      "refunded": "The generation has been returned to your balance.",
+      "retry": "Try again",
+      "errors": {
+        "unauthorized": "Your session has expired. Please sign in again.",
+        "invalid": "Invalid request.",
+        "notFound": "Project not found.",
+        "noCredits": "You're out of generations. Top up your balance to create a website.",
+        "busy": "This project's website is already being generated.",
+        "rateLimited": "Too many generations this hour. Please try again a bit later.",
+        "aiUnavailable": "AI is temporarily unavailable. No generation was used — please try later.",
+        "failed": "AI couldn't build the website without errors. Try again or refine the description.",
+        "timeout": "Generation took too long.",
+        "internal": "Something went wrong.",
+        "network": "Can't reach the server. Check your connection and try again."
+      }
     }
   }
 }

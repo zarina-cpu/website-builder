@@ -181,7 +181,7 @@
       "extraLocales": "Qoʻshimcha tillar",
       "extraLocalesHint": "Ixtiyoriy. Sayt bu tillarga ham tarjima qilinadi.",
       "cancel": "Bekor qilish",
-      "submit": "Loyiha yaratish"
+      "submit": "Yaratish va generatsiya qilish"
     },
     "confirmDelete": {
       "title": "«{name}» oʻchirilsinmi?",
@@ -285,9 +285,59 @@
       "frameTitle": "Sayt koʻrinishi",
       "loading": "Koʻrinish yuklanmoqda…"
     },
-    "sample": {
-      "title": "Bu namunaviy sayt",
-      "text": "Bu turdagi sayt shunday koʻrinadi. Loyiha tavsifi asosidagi oʻz saytingiz generatsiyadan soʻng shu yerda paydo boʻladi."
+    "generation": {
+      "idle": {
+        "title": "Sayt hali yaratilmagan",
+        "text": "Hozir koʻrinishda shu turdagi sayt namunasi. AI-agentlar loyiha tavsifi boʻyicha saytingizni taxminan 1–2 daqiqada yaratadi."
+      },
+      "start": "Sayt yaratish",
+      "cost": "1 ta generatsiya sarflanadi. Qoldi: {credits}",
+      "noCreditsHint": "Generatsiyalar tugadi",
+      "buyCredits": "Generatsiya sotib olish",
+      "runningTitle": "Saytingiz yaratilmoqda…",
+      "runningText": "Odatda 1–2 daqiqa davom etadi. Sahifani yopishingiz mumkin — generatsiya davom etadi.",
+      "doneTitle": "Sayt tayyor!",
+      "doneToast": "Sayt tayyor — koʻrinishni tekshiring",
+      "fixing": "Kamchiliklarni tuzatyapmiz ({round}-bosqich)",
+      "steps": {
+        "planner": {
+          "title": "Tuzilma va matnlar",
+          "text": "Boʻlimlarni oʻylab, matnlarni yozyapmiz"
+        },
+        "designer": {
+          "title": "Dizayn",
+          "text": "Ranglar, shriftlar va uslubni tanlayapmiz"
+        },
+        "builder": {
+          "title": "Yigʻish",
+          "text": "Sahifani boʻlimlardan yigʻyapmiz"
+        },
+        "reviewer": {
+          "title": "Tekshiruv",
+          "text": "Matnlar, tarjimalar va kontrastni tekshiryapmiz"
+        }
+      },
+      "stepState": {
+        "done": "tayyor",
+        "active": "bajarilmoqda",
+        "todo": "navbatda"
+      },
+      "errorTitle": "Saytni yaratib boʻlmadi",
+      "refunded": "Generatsiya balansingizga qaytarildi.",
+      "retry": "Qayta urinish",
+      "errors": {
+        "unauthorized": "Sessiya tugadi. Qaytadan kiring.",
+        "invalid": "Notoʻgʻri soʻrov.",
+        "notFound": "Loyiha topilmadi.",
+        "noCredits": "Generatsiyalar tugadi. Sayt yaratish uchun balansni toʻldiring.",
+        "busy": "Bu loyiha sayti allaqachon yaratilmoqda.",
+        "rateLimited": "Bir soatda juda koʻp generatsiya. Birozdan soʻng urinib koʻring.",
+        "aiUnavailable": "AI vaqtincha ishlamayapti. Generatsiya sarflanmadi — keyinroq urinib koʻring.",
+        "failed": "AI saytni xatosiz yigʻa olmadi. Qayta urinib koʻring yoki tavsifni aniqlashtiring.",
+        "timeout": "Generatsiya juda uzoq davom etdi.",
+        "internal": "Nimadir xato ketdi.",
+        "network": "Server bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring."
+      }
     }
   }
 }

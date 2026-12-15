@@ -8,10 +8,12 @@ import { portfolioSite } from "@/lib/site-schema/examples/portfolio";
 /**
  * Только для разработки (GENERATION_FAKE_AI=1, не в production): агенты-заглушки
  * собирают сайт из примеров без запросов к Gemini — чтобы проверять API, кредиты и
- * интерфейс бесплатно. GENERATION_FAKE_AI=fail — генерация падает (проверка возврата кредита).
+ * интерфейс бесплатно. GENERATION_FAKE_AI=fail — генерация падает (проверка возврата кредита),
+ * slow — медленная генерация (проверка прогресса).
  */
 export function fakeGenerationDeps(mode: string): GenerationDeps {
-  const pause = () => new Promise((r) => setTimeout(r, 800));
+  // slow — по 5 секунд на шаг, чтобы успеть посмотреть прогресс и перезагрузить страницу.
+  const pause = () => new Promise((r) => setTimeout(r, mode === "slow" ? 5000 : 800));
   return {
     planner: async (input) => {
       await pause();

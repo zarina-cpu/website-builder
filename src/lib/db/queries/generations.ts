@@ -10,7 +10,7 @@ import type { Site } from "@/lib/site-schema";
 type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-export type GenerationStep = "planner" | "designer" | "builder" | "reviewer";
+import type { GenerationStep } from "@/lib/generation/events";
 
 export type StartGenerationResult =
   { ok: true; generationId: string } | { ok: false; error: "noCredits" | "busy" | "rateLimited" };
