@@ -218,7 +218,7 @@ START → planner → designer → builder → reviewer ──ok──→ finali
                                 ↑          │
                                 └─ fix ────┘   (≤ 2 повторов, затем fail)
 ```
-- Библиотеки: `@langchain/langgraph`, `@langchain/google-genai` (`ChatGoogleGenerativeAI`).
+- Библиотеки: `@langchain/langgraph`, `@langchain/google` (`ChatGoogle` из `@langchain/google/node`; `@langchain/google-genai` устарел). Модели — `src/lib/agents/models.json` (`smart`: gemini-4-hydrogen, `fast`: gemini-3.5-flash-lite), переопределяются `GEMINI_MODEL_SMART` / `GEMINI_MODEL_FAST`.
 - Модели задаются в `src/lib/agents/models.ts`: «сильная» для planner/builder, «быстрая» для designer/reviewer/чата. Конкретные ID Gemini выбираются на этапе 4.1 по актуальной документации.
 - Каждый агент возвращает **structured output** (`.withStructuredOutput(zodSchema)`). При невалидном ответе — до 2 ретраев с текстом ошибки валидации.
 - Прогресс: `graph.stream(input, { streamMode: "updates" })` → события SSE `{ step, status, message }` → UI.

@@ -1,0 +1,4 @@
+{
+  "smart": "gemini-4-hydrogen",
+  "fast": "gemini-3.5-flash-lite"
+}

@@ -33,6 +33,7 @@ npm run format:check # проверить форматирование
 npm run i18n:check   # одинаковые ключи во всех messages/*.json
 npm test             # юнит-тесты (Vitest), npm run test:watch — в режиме наблюдения
 npm run db:check     # проверить подключение к Neon (Postgres + Auth)
+npm run ai:check     # проверить ключ Gemini: по запросу к каждой модели
 npm run db:generate  # создать SQL-миграцию из src/lib/db/schema.ts
 npm run db:migrate   # применить миграции к текущей ветке Neon
 npm run db:studio    # просмотр базы в браузере (Drizzle Studio)
@@ -55,7 +56,7 @@ neon checkout dev-<задача> --create   # отдельная ветка ба
 | База | **Neon** (Lakebase Postgres 18, регион Франкфурт `aws-eu-central-1`), драйвер `pg` + `attachDatabasePool` (Vercel Fluid), **Drizzle ORM** + drizzle-kit (миграции) |
 | Вход | **Neon Auth** (Managed Better Auth, `@neon/auth`): email/пароль, Google; пользователи и сессии в схеме `neon_auth` |
 | Файлы | Neon Object Storage (S3-совместимое, бакеты в `neon.ts`) — подключим, когда понадобятся миниатюры |
-| AI | LangGraph.js (`@langchain/langgraph`) + Google Gemini (`@langchain/google-genai`) |
+| AI | LangGraph.js (`@langchain/langgraph`) + Google Gemini (`@langchain/google`, `ChatGoogle`) |
 | Валидация | Zod (схемы сайта, ответы агентов, формы) |
 | GitHub | MCP-сервер GitHub (создание репозитория и загрузка файлов от имени пользователя) |
 | ZIP | `jszip` |
@@ -175,6 +176,8 @@ NEON_AUTH_BASE_URL=
 NEON_AUTH_JWKS_URL=
 NEON_AUTH_COOKIE_SECRET=                # генерируется вручную, 32+ символа
 GOOGLE_API_KEY=
+GEMINI_MODEL_SMART=                     # необязательно, по умолчанию — models.json
+GEMINI_MODEL_FAST=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
@@ -245,7 +248,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `getProjectSite()` (`src/lib/projects/site.ts`) — текущая версия из `site_versions` (с проверкой `siteSchema`), а пока её нет — пример по типу проекта на его языках (`sample-site.ts`) с плашкой «Это пример сайта».
 
 ### Этап 4. AI-агенты
-- [ ] 4.1 Подключить Gemini через LangChain, конфиг моделей, тестовый вызов
+- [x] 4.1 Подключить Gemini через LangChain, конфиг моделей, тестовый вызов
+  - `@langchain/google` (`ChatGoogle` из `@langchain/google/node`) — `@langchain/google-genai` устарел. Модели — `src/lib/agents/models.json` (smart: `gemini-4-hydrogen`, fast: `gemini-3.5-flash-lite`, проверено по aistudio.google.com/docs/models, дек. 2026); роль агента → модель и `reasoningEffort` — `models.ts`; замена без правки кода — `GEMINI_MODEL_SMART` / `GEMINI_MODEL_FAST`.
+  - `src/lib/agents/llm.ts` (server-only): `getChatModel(role)`, `invokeStructured(role, zodSchema, input)` — structured output + повторная проверка Zod (`AiOutputError`); нет ключа → `AiConfigError`.
+  - Проверка ключа: `npm run ai:check`.
 - [ ] 4.2 Агенты Planner и Designer (structured output + Zod)
 - [ ] 4.3 Агенты Builder и Reviewer, граф LangGraph с циклом исправлений
 - [ ] 4.4 API генерации со стримингом прогресса, списание кредита, сохранение версии
