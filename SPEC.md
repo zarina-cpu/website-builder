@@ -219,8 +219,10 @@ START → planner → designer → builder → reviewer ──ok──→ finali
                                 └─ fix ────┘   (≤ 2 повторов, затем fail)
 ```
 - Библиотеки: `@langchain/langgraph`, `@langchain/google` (`ChatGoogle` из `@langchain/google/node`; `@langchain/google-genai` устарел). Модели — `src/lib/agents/models.json` (`smart`: gemini-4-hydrogen, `fast`: gemini-3.5-flash-lite), переопределяются `GEMINI_MODEL_SMART` / `GEMINI_MODEL_FAST`.
-- Модели задаются в `src/lib/agents/models.ts`: «сильная» для planner/builder, «быстрая» для designer/reviewer/чата. Конкретные ID Gemini выбираются на этапе 4.1 по актуальной документации.
-- Каждый агент возвращает **structured output** (`.withStructuredOutput(zodSchema)`). При невалидном ответе — до 2 ретраев с текстом ошибки валидации.
+- Роль → модель — `src/lib/agents/models.ts`: «сильная» для planner/designer/builder/editor, «быстрая» для reviewer.
+- Каждый агент возвращает **structured output** (`.withStructuredOutput(zodSchema, { method: "jsonSchema" })` — родной `responseSchema` Gemini). При невалидном ответе — до 2 ретраев с текстом ошибки валидации (`invokeAgent` в `src/lib/agents/llm.ts`).
+- Схемы ответов строятся под запрос (`src/lib/agents/schemas.ts`): тексты **обязательны** на каждом языке авторинга (uz-Cyrl заменяется на uz), поля секций — из той же фабрики `defineSections()`, что и схема сайта; картинки в плане — поисковые запросы для фотостока.
+- Сайт пока одностраничный: Planner возвращает список секций главной страницы (навигация — якоря `#id`). Многостраничные бизнес-сайты — отдельное решение (нужны ссылки между страницами в `hrefSchema` и рендере).
 - Прогресс: `graph.stream(input, { streamMode: "updates" })` → события SSE `{ step, status, message }` → UI.
 
 ### 3.2 Состояние графа

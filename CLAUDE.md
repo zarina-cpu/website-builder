@@ -34,6 +34,7 @@ npm run i18n:check   # одинаковые ключи во всех messages/*.
 npm test             # юнит-тесты (Vitest), npm run test:watch — в режиме наблюдения
 npm run db:check     # проверить подключение к Neon (Postgres + Auth)
 npm run ai:check     # проверить ключ Gemini: по запросу к каждой модели
+npm run ai:try       # живой прогон агентов Planner → Designer (тратит запросы Gemini)
 npm run db:generate  # создать SQL-миграцию из src/lib/db/schema.ts
 npm run db:migrate   # применить миграции к текущей ветке Neon
 npm run db:studio    # просмотр базы в браузере (Drizzle Studio)
@@ -252,7 +253,12 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `@langchain/google` (`ChatGoogle` из `@langchain/google/node`) — `@langchain/google-genai` устарел. Модели — `src/lib/agents/models.json` (smart: `gemini-4-hydrogen`, fast: `gemini-3.5-flash-lite`, проверено по aistudio.google.com/docs/models, дек. 2026); роль агента → модель и `reasoningEffort` — `models.ts`; замена без правки кода — `GEMINI_MODEL_SMART` / `GEMINI_MODEL_FAST`.
   - `src/lib/agents/llm.ts` (server-only): `getChatModel(role)`, `invokeStructured(role, zodSchema, input)` — structured output + повторная проверка Zod (`AiOutputError`); нет ключа → `AiConfigError`.
   - Проверка ключа: `npm run ai:check`.
-- [ ] 4.2 Агенты Planner и Designer (structured output + Zod)
+- [x] 4.2 Агенты Planner и Designer (structured output + Zod)
+  - `planner.ts` (`runPlanner`) и `designer.ts` (`runDesigner`) в `src/lib/agents/`; промпты — `prompts/`; описание бизнеса передаётся блоком `<brief>` как данные, не инструкции.
+  - Схемы ответов (`schemas.ts`) строятся под запрос: тексты обязательны на каждом языке (uz-Cyrl → пишем uz), поля секций — из общей фабрики `defineSections()` в `site-schema/sections.ts`; у Designer — варианты только допустимые для типа каждой секции, шрифты без Playfair для uz-Cyrl.
+  - `invokeAgent()` (`llm.ts`): Gemini `responseSchema` + повторная проверка Zod и правил (`validate.ts`: hero первым, footer последним, уникальные id, якоря, контраст WCAG — `site-schema/contrast.ts`); при ошибках — до 3 попыток со списком проблем.
+  - Planner не выдумывает факты: контакты, цены, цифры, отзывы и команду — только из описания.
+  - Сайт пока одностраничный (см. SPEC §3.1).
 - [ ] 4.3 Агенты Builder и Reviewer, граф LangGraph с циклом исправлений
 - [ ] 4.4 API генерации со стримингом прогресса, списание кредита, сохранение версии
 - [ ] 4.5 Форма «опишите идею» (выбор типа сайта и языков) → генерация → открытие в рабочей области

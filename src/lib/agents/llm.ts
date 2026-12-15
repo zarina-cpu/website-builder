@@ -1,7 +1,6 @@
 import "server-only";
 
 import { ChatGoogle } from "@langchain/google/node";
-import type { BaseLanguageModelInput } from "@langchain/core/language_models/base";
 import type { z } from "zod";
 
 import { AGENT_MODEL_CONFIG, modelName, type AgentRole } from "./models";
@@ -18,7 +17,7 @@ export class AiConfigError extends Error {
 export class AiOutputError extends Error {
   constructor(
     message: string,
-    readonly issues: z.core.$ZodIssue[],
+    readonly problems: string[],
   ) {
     super(message);
     this.name = "AiOutputError";
@@ -47,21 +46,85 @@ export function getChatModel(
   });
 }
 
+export type AgentMessage = ["system" | "human" | "ai", string];
+
 /**
- * Вызов агента со structured output: модель отвечает JSON по Zod-схеме, а мы
- * ещё раз проверяем ответ той же схемой (ответам AI не доверяем на слово).
+ * Вызов агента со structured output и повторными попытками (SPEC §3.1):
+ *  1. модель отвечает JSON по Zod-схеме;
+ *  2. ответ ещё раз проверяется той же схемой и функцией validate (правила,
+ *     которые схема не выражает: уникальность id, контраст цветов…);
+ *  3. если есть ошибки — модель получает свой ответ и список проблем и исправляет его.
+ * После maxAttempts неудачных попыток — AiOutputError.
  */
-export async function invokeStructured<S extends z.ZodType<Record<string, unknown>>>(
-  role: AgentRole,
-  schema: S,
-  input: BaseLanguageModelInput,
-  options: { signal?: AbortSignal; env?: Record<string, string | undefined> } = {},
-): Promise<z.infer<S>> {
-  const model = getChatModel(role, options.env).withStructuredOutput(schema, { name: role });
-  const raw = await model.invoke(input, { signal: options.signal });
-  const parsed = schema.safeParse(raw);
-  if (!parsed.success) {
-    throw new AiOutputError(`${role}: response does not match the schema`, parsed.error.issues);
+export async function invokeAgent<T>({
+  role,
+  schema,
+  messages,
+  validate,
+  maxAttempts = 3,
+  signal,
+  env,
+}: {
+  role: AgentRole;
+  schema: z.ZodType<T>;
+  messages: AgentMessage[];
+  validate?: (data: T) => string[];
+  maxAttempts?: number;
+  signal?: AbortSignal;
+  env?: Record<string, string | undefined>;
+}): Promise<T> {
+  const model = getChatModel(role, env).withStructuredOutput(
+    schema as z.ZodType<Record<string, unknown>>,
+    // jsonSchema — родной responseSchema Gemini: модель генерирует строго по схеме.
+    { name: role, method: "jsonSchema" },
+  );
+  const history: AgentMessage[] = [...messages];
+  let problems: string[] = [];
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let raw: unknown;
+    try {
+      raw = await model.invoke(history, { signal });
+    } catch (error) {
+      // Повторяем только «модель вернула не тот JSON»; сеть и квоты повторяет сам клиент.
+      if (!isOutputParsingError(error)) throw error;
+      problems = [`The answer was not valid JSON for the schema: ${errorMessage(error)}`];
+      history.push(["human", retryPrompt(problems)]);
+      continue;
+    }
+
+    const parsed = schema.safeParse(raw);
+    problems = parsed.success ? (validate?.(parsed.data) ?? []) : formatIssues(parsed.error.issues);
+    if (parsed.success && problems.length === 0) return parsed.data;
+
+    history.push(["ai", JSON.stringify(raw)], ["human", retryPrompt(problems)]);
   }
-  return parsed.data;
+
+  throw new AiOutputError(`${role}: no valid answer after ${maxAttempts} attempts`, problems);
+}
+
+function retryPrompt(problems: string[]) {
+  return [
+    "Your previous answer has these problems:",
+    ...problems.map((p) => `- ${p}`),
+    "Fix them and return the complete corrected answer. Keep everything else unchanged.",
+  ].join("\n");
+}
+
+function formatIssues(issues: z.core.$ZodIssue[]) {
+  return issues
+    .slice(0, 20)
+    .map((i) => `${i.path.length ? i.path.join(".") : "(root)"}: ${i.message}`);
+}
+
+function isOutputParsingError(error: unknown) {
+  return (
+    error instanceof SyntaxError ||
+    (error instanceof Error &&
+      /OutputParser|MalformedOutput/i.test(`${error.name} ${error.constructor.name}`))
+  );
+}
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message.slice(0, 300) : String(error);
 }

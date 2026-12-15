@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { AGENT_MODEL_CONFIG, AGENT_ROLES, modelName } from "./models";
@@ -6,18 +6,22 @@ import { AGENT_MODEL_CONFIG, AGENT_ROLES, modelName } from "./models";
 vi.mock("server-only", () => ({}));
 
 const invoke = vi.fn();
+const withStructuredOutput = vi.fn((schema: unknown, options: unknown) => ({
+  invoke,
+  schema,
+  options,
+}));
 vi.mock("@langchain/google/node", () => ({
   ChatGoogle: class {
     constructor(readonly fields: Record<string, unknown>) {}
-    withStructuredOutput() {
-      return { invoke };
-    }
+    withStructuredOutput = withStructuredOutput;
   },
 }));
 
-const { AiConfigError, AiOutputError, getChatModel, invokeStructured } = await import("./llm");
+const { AiConfigError, AiOutputError, getChatModel, invokeAgent } = await import("./llm");
 
 const env = { GOOGLE_API_KEY: "test-key" };
+beforeEach(() => invoke.mockReset());
 
 describe("model config", () => {
   it("has a config for every role", () => {
@@ -47,20 +51,70 @@ describe("getChatModel", () => {
   });
 });
 
-describe("invokeStructured", () => {
+describe("invokeAgent", () => {
   const schema = z.object({ title: z.string().min(1) });
+  const messages = [["human", "hi"]] as ["human", string][];
+
+  it("uses Gemini's native JSON schema mode", async () => {
+    invoke.mockResolvedValueOnce({ title: "Tong" });
+    await invokeAgent({ role: "planner", schema, messages, env });
+    expect(withStructuredOutput).toHaveBeenLastCalledWith(schema, {
+      name: "planner",
+      method: "jsonSchema",
+    });
+  });
 
   it("returns data that matches the schema", async () => {
     invoke.mockResolvedValueOnce({ title: "Tong" });
-    await expect(invokeStructured("planner", schema, "hi", { env })).resolves.toEqual({
+    await expect(invokeAgent({ role: "planner", schema, messages, env })).resolves.toEqual({
       title: "Tong",
     });
   });
 
-  it("rejects a response that does not match the schema", async () => {
-    invoke.mockResolvedValueOnce({ title: "" });
-    await expect(invokeStructured("planner", schema, "hi", { env })).rejects.toBeInstanceOf(
-      AiOutputError,
+  it("sends the problems back to the model and retries", async () => {
+    invoke.mockResolvedValueOnce({ title: "" }).mockResolvedValueOnce({ title: "Bad" });
+    invoke.mockResolvedValueOnce({ title: "Good" });
+    const result = await invokeAgent({
+      role: "planner",
+      schema,
+      messages,
+      env,
+      validate: (d) => (d.title === "Bad" ? ["Title is bad."] : []),
+    });
+    expect(result).toEqual({ title: "Good" });
+    expect(invoke).toHaveBeenCalledTimes(3);
+    const lastHistory = invoke.mock.calls[2]![0] as [string, string][];
+    expect(lastHistory.at(-1)![1]).toContain("Title is bad.");
+    expect(lastHistory.at(-2)).toEqual(["ai", JSON.stringify({ title: "Bad" })]);
+  });
+
+  it("retries when the model output cannot be parsed", async () => {
+    const parseError = Object.assign(new Error("bad json"), { name: "MalformedOutputError" });
+    invoke.mockRejectedValueOnce(parseError).mockResolvedValueOnce({ title: "Ok" });
+    await expect(invokeAgent({ role: "planner", schema, messages, env })).resolves.toEqual({
+      title: "Ok",
+    });
+  });
+
+  it("does not retry other errors", async () => {
+    invoke.mockRejectedValueOnce(new Error("quota exceeded"));
+    await expect(invokeAgent({ role: "planner", schema, messages, env })).rejects.toThrow(
+      "quota exceeded",
     );
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up after maxAttempts", async () => {
+    invoke.mockResolvedValue({ title: "" });
+    const error = await invokeAgent({
+      role: "planner",
+      schema,
+      messages,
+      env,
+      maxAttempts: 2,
+    }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AiOutputError);
+    expect((error as InstanceType<typeof AiOutputError>).problems[0]).toContain("title");
+    expect(invoke).toHaveBeenCalledTimes(2);
   });
 });

@@ -8,6 +8,8 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    // Живые вызовы Gemini — только по команде npm run ai:try.
+    exclude: ["src/**/*.live.test.ts"],
     environment: "node",
   },
 });
