@@ -291,7 +291,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `buildExportProject({ site, name })` (`src/lib/export/`) → `{ slug, files }`: сгенерированные настройки и страницы (`project.ts`) + исходники секций и схемы, скопированные как есть по тем же путям (`sources.ts`, обход импортов; тесты/примеры не копируются, пакеты — по белому списку). Подробно — SPEC §5.2.
   - ⚠️ Секции и схема сайта (`src/components/site-sections`, `src/lib/site-schema`) попадают в проекты пользователей: импортировать в них можно только `next`, `react`, `lucide-react`, `zod`, `cn` и друг друга; никаких `server-only`, `process.env`, `@/i18n` и т. п. Это проверяет тест `src/lib/export/export.test.ts`.
   - Проверено: экспорт примера кофейни собирается `npm run build` (4 языка — статические страницы) и выглядит как превью; переключатель языков в шапке — только в экспорте.
-- [ ] 6.2 Кнопка «Скачать ZIP»
+- [x] 6.2 Кнопка «Скачать ZIP»
+  - `GET /api/export/zip?projectId=` → архив `<slug>.zip` с папкой проекта (`src/lib/export/zip.ts`, `jszip`); только владелец, пока сайта нет — 409 `noSite`. Подробно — SPEC §5.2.
+  - Кнопка `DownloadZipButton` (`src/components/integrations/`) — в шапке рабочей области и в «Интеграциях» (выбор среди проектов с готовым сайтом, `listProjects().hasSite`). Ошибки — тостом на языке интерфейса (`Integrations.zip.errors.*`).
 - [ ] 6.3 Подключение GitHub (OAuth), безопасное хранение токена
 - [ ] 6.4 Агент с GitHub MCP: создание репозитория и загрузка файлов по кнопке и по команде в чате
 

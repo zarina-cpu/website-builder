@@ -12,7 +12,8 @@ import type { ExportFile } from "./types";
  *
  * Файлы собираются обходом импортов от точек входа: попадает ровно то, что нужно
  * рендеру. Тесты и примеры не копируются. На Vercel эти файлы добавлены в функцию
- * через outputFileTracingIncludes (next.config.ts).
+ * через outputFileTracingIncludes (next.config.ts), поэтому автоматическое отслеживание
+ * путей для чтения отключено (turbopackIgnore) — иначе в функцию попал бы весь проект.
  */
 export const SOURCE_ENTRIES = [
   "src/components/site-sections/index.ts",
@@ -41,7 +42,7 @@ async function resolveFile(spec: string, fromFile: string): Promise<string | nul
   for (const candidate of [base, ...EXTENSIONS.map((ext) => base + ext)]) {
     if (!/\.(ts|tsx)$/.test(candidate)) continue;
     try {
-      await readFile(path.join(rootDir(), candidate));
+      await readFile(path.join(/*turbopackIgnore: true*/ rootDir(), candidate));
       return candidate;
     } catch {
       // пробуем следующее расширение
@@ -67,7 +68,7 @@ export async function collectSourceFiles(
     if (/\.test\.tsx?$|\/examples\//.test(file)) {
       throw new ExportSourceError(`Export must not include ${file}`);
     }
-    const content = await readFile(path.join(rootDir(), file), "utf8");
+    const content = await readFile(path.join(/*turbopackIgnore: true*/ rootDir(), file), "utf8");
     files.set(file, content);
     for (const match of content.matchAll(IMPORT_RE)) {
       const spec = match[1] ?? match[2]!;

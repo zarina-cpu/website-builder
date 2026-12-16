@@ -271,8 +271,21 @@
       "description": "Tayyor Next.js + Tailwind loyihasi",
       "f1": "Saytning toʻliq manba kodi",
       "f2": "Oʻzingizda ishga tushirish yoki xostingga joylash mumkin",
-      "f3": "Tugma loyiha ish maydonida ham boʻladi",
-      "cta": "ZIP yuklab olish"
+      "f3": "«ZIP yuklab olish» tugmasi loyiha ish maydonida ham bor",
+      "cta": "ZIP yuklab olish",
+      "preparing": "Arxiv tayyorlanmoqda…",
+      "downloaded": "{name} arxivi yuklab olindi",
+      "project": "Loyiha",
+      "noProjects": "Hozircha tayyor saytlar yoʻq.",
+      "toProjects": "Loyihalarga",
+      "errors": {
+        "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+        "invalid": "Notoʻgʻri loyiha.",
+        "notFound": "Loyiha topilmadi.",
+        "noSite": "Avval saytni yarating.",
+        "internal": "Arxivni tayyorlab boʻlmadi. Yana urinib koʻring.",
+        "network": "Server bilan aloqa yoʻq. Internetni tekshiring."
+      }
     }
   },
   "Workspace": {

@@ -351,6 +351,8 @@ README.md                   ← как запустить и задеплоит�
 - В шапке экспортированного сайта — переключатель языков (`SiteRenderer languages`); в превью его нет.
 - Имя проекта → slug (`slug.ts`, кириллица → латиница): «Кофейня Тонг» → `kofeynya-tong`.
 
+ZIP (шаг 6.2): `GET /api/export/zip?projectId=` (`src/app/api/export/zip/route.ts`) — сессия → владелец → текущая версия (пример сайта → 409 `noSite`) → `buildExportProject` → `zipProject` (`src/lib/export/zip.ts`, `jszip`: всё в папке `<slug>/`, фиксированная дата — одинаковый сайт даёт одинаковый архив). Ответ — `application/zip`, `Content-Disposition: attachment; filename="<slug>.zip"`, `no-store`; ошибки — JSON `{ error }` (401/400/404/409/500). Кнопка `DownloadZipButton` (`src/components/integrations/`) скачивает через fetch, чтобы показать ошибку тостом; есть в шапке рабочей области (когда сайт готов) и в «Интеграциях» с выбором проекта.
+
 ### 5.3 Агент с GitHub MCP
 - Используется официальный **GitHub MCP Server** (удалённый HTTP-эндпоинт) с токеном пользователя в заголовке `Authorization`. Подключение к LangGraph через `@langchain/mcp-adapters` (`MultiServerMCPClient`) — инструменты MCP становятся инструментами агента.
 - **Белый список инструментов:** только `get_me`, `create_repository`, `push_files` (и при необходимости чтение для проверки имени). Остальные инструменты MCP агенту не передаются.

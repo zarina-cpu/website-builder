@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
@@ -21,6 +21,8 @@ export function listProjects(userId: string) {
       locales: projects.locales,
       defaultLocale: projects.defaultLocale,
       updatedAt: projects.updatedAt,
+      /** Сайт уже сгенерирован (есть текущая версия). */
+      hasSite: sql<boolean>`${projects.currentVersionId} is not null`,
     })
     .from(projects)
     .where(and(eq(projects.userId, userId), notDeleted))

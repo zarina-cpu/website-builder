@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GenerationPanel } from "@/components/workspace/generation-panel";
+import { DownloadZipButton } from "@/components/integrations/download-zip-button";
 import { WorkspaceView } from "@/components/workspace/workspace-view";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -73,7 +74,11 @@ async function ProjectWorkspace({
             {t("backToList")}
           </Link>
         </Button>
-        <PageHeader title={project.name} description={project.brief} />
+        <PageHeader
+          title={project.name}
+          description={project.brief}
+          actions={!isSample && <DownloadZipButton projectId={project.id} variant="outline" />}
+        />
       </div>
       <GenerationPanel
         projectId={project.id}

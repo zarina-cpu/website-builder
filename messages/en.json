@@ -271,8 +271,21 @@
       "description": "A ready-to-run Next.js + Tailwind project",
       "f1": "The full source code of your website",
       "f2": "Run it locally or deploy it to any hosting",
-      "f3": "The button will also be in the project workspace",
-      "cta": "Download ZIP"
+      "f3": "The Download ZIP button is also in the project workspace",
+      "cta": "Download ZIP",
+      "preparing": "Preparing the archive…",
+      "downloaded": "{name} downloaded",
+      "project": "Project",
+      "noProjects": "No ready websites yet.",
+      "toProjects": "Go to projects",
+      "errors": {
+        "unauthorized": "Your session has ended — please sign in again.",
+        "invalid": "Invalid project.",
+        "notFound": "Project not found.",
+        "noSite": "Generate the website first.",
+        "internal": "Could not build the archive. Please try again.",
+        "network": "No connection to the server. Check your internet."
+      }
     }
   },
   "Workspace": {

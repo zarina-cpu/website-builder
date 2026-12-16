@@ -110,3 +110,25 @@ describe("buildExportProject", () => {
     expect(cyr).toMatch(/[ўқғҳ]/);
   });
 });
+
+describe("zipProject", () => {
+  it("puts every file into one folder and unpacks byte for byte", async () => {
+    const { default: JSZip } = await import("jszip");
+    const { zipProject } = await import("./zip");
+    const { slug, files } = await buildExportProject({ site: coffee, name: "Кофейня Тонг" });
+    const bytes = await zipProject(slug, files);
+    expect([...bytes.slice(0, 2)]).toEqual([0x50, 0x4b]); // «PK»
+
+    const zip = await JSZip.loadAsync(bytes);
+    const names = Object.values(zip.files)
+      .filter((f) => !f.dir)
+      .map((f) => f.name);
+    expect(names).toHaveLength(files.length);
+    expect(names.every((n) => n.startsWith(`${slug}/`))).toBe(true);
+    for (const file of files) {
+      expect(await zip.file(`${slug}/${file.path}`)!.async("string")).toBe(file.content);
+    }
+    // Одинаковый сайт — одинаковый архив.
+    expect(await zipProject(slug, files)).toEqual(bytes);
+  });
+});
