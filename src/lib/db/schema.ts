@@ -142,6 +142,8 @@ export const siteVersions = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     summary: text(),
+    /** Для source = restore: номер версии, к которой вернулись. */
+    restoredFromNumber: integer(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("site_versions_project_version_uq").on(t.projectId, t.versionNumber)],

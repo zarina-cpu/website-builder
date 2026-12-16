@@ -377,6 +377,39 @@
         "githubSoon": "Uploading to GitHub is coming soon — in the Integrations section.",
         "regenerate": "To build the website again, create a new project — generation uses 1 credit. Here I can change texts, sections and colors.",
         "emptyAnswer": "I can change the website's texts, sections, colors and fonts. Tell me what to change."
+      },
+      "undo": "Undo",
+      "undone": "Edit undone",
+      "undoErrors": {
+        "unauthorized": "Your session has ended — please sign in again.",
+        "notFound": "Edit not found.",
+        "current": "This is already the current version.",
+        "conflict": "The site has changed since this edit. You can restore the version you need in the Versions tab.",
+        "noPrevious": "This is the first version — nothing to undo.",
+        "generic": "Could not undo the edit. Please try again."
+      }
+    },
+    "versions": {
+      "title": "Versions",
+      "version": "Version {number}",
+      "current": "Current",
+      "empty": "No versions yet — generate the site first.",
+      "view": "View",
+      "restore": "Restore",
+      "restored": "Version {number} restored",
+      "viewingOld": "This is an earlier version of the site. You can restore it in the Versions tab.",
+      "source": {
+        "generation": "generation",
+        "chat_edit": "chat edit",
+        "restore": "restored version {number}"
+      },
+      "errors": {
+        "unauthorized": "Your session has ended — please sign in again.",
+        "notFound": "Version not found.",
+        "current": "This is already the current version.",
+        "conflict": "The site has just changed — refresh the page.",
+        "noPrevious": "This is the first version — nothing to restore.",
+        "generic": "Could not restore the version. Please try again."
       }
     }
   }

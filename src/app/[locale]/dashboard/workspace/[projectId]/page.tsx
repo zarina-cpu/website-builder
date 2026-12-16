@@ -15,6 +15,7 @@ import { listChatMessages } from "@/lib/db/queries/chat";
 import { getChatEditUsage } from "@/lib/db/queries/edits";
 import { getLatestGeneration } from "@/lib/db/queries/generations";
 import { getProject } from "@/lib/db/queries/projects";
+import { listSiteVersions } from "@/lib/db/queries/site-versions";
 import { projectIdSchema } from "@/lib/projects/schema";
 import { getProjectSite } from "@/lib/projects/site";
 
@@ -53,11 +54,12 @@ async function ProjectWorkspace({
   const project = id.success ? await getProject(current.user.id, id.data) : undefined;
   if (!project) notFound();
 
-  const [{ site, isSample }, latest, messages, usage, t] = await Promise.all([
+  const [{ site, isSample }, latest, messages, usage, versions, t] = await Promise.all([
     getProjectSite(current.user.id, project),
     getLatestGeneration(current.user.id, project.id),
     listChatMessages(current.user.id, project.id),
     getChatEditUsage(current.user.id),
+    listSiteVersions(current.user.id, project.id),
     getTranslations("Projects"),
   ]);
   const { planCredits, bonusCredits } = current.profile;
@@ -88,6 +90,7 @@ async function ProjectWorkspace({
         hasSite={!isSample}
         messages={messages}
         usage={usage}
+        versions={versions}
       />
     </>
   );

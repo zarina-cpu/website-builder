@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { z } from "zod";
 import { Suspense } from "react";
 
 import { SiteRenderer } from "@/components/site-sections";
@@ -9,7 +10,7 @@ import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProject } from "@/lib/db/queries/projects";
 import { projectIdSchema } from "@/lib/projects/schema";
-import { getProjectSite } from "@/lib/projects/site";
+import { getProjectSite, getVersionSite } from "@/lib/projects/site";
 import { siteLocaleSchema } from "@/lib/site-schema";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -17,7 +18,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 /**
  * Сайт проекта целиком, без интерфейса дашборда. Открывается во фрейме рабочей
  * области (Компьютер / Телефон) и в новой вкладке. Только для владельца проекта.
- * ?lang=<язык сайта>. Подсветка секций после правки из чата — сообщением от рабочей области.
+ * ?lang=<язык сайта>, ?version=<id> — прошлая версия из истории (с плашкой сверху). Подсветка секций после правки из чата — сообщением от рабочей области.
  */
 export default function ProjectPreviewPage({
   params,
@@ -41,11 +42,23 @@ async function Preview({ params, searchParams }: PageProps<"/[locale]/preview/[p
   const project = id.success ? await getProject(current.user.id, id.data) : undefined;
   if (!project) notFound();
 
-  const { site } = await getProjectSite(current.user.id, project);
+  const versionId = z.uuid().safeParse(query.version);
+  const viewingVersion =
+    versionId.success && versionId.data !== project.currentVersionId ? versionId.data : null;
+  const site = viewingVersion
+    ? await getVersionSite(current.user.id, project, viewingVersion)
+    : (await getProjectSite(current.user.id, project)).site;
+  if (!site) notFound();
   const lang = siteLocaleSchema.safeParse(query.lang);
+  const t = viewingVersion ? await getTranslations("Workspace.versions") : null;
 
   return (
     <>
+      {t && (
+        <p className="sticky top-0 z-50 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+          {t("viewingOld")}
+        </p>
+      )}
       <SiteRenderer site={site} locale={lang.success ? lang.data : undefined} />
       <SectionHighlight />
     </>

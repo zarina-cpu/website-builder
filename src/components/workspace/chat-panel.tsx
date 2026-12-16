@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUp, Bot, Check, Loader2, MessageSquare, Sparkles } from "lucide-react";
+import { ArrowUp, Bot, Check, Loader2, Sparkles, Undo2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { undoEditAction } from "@/app/[locale]/dashboard/workspace/[projectId]/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
@@ -31,6 +32,7 @@ const SUGGESTIONS = ["warmer", "shorter", "pricing"] as const;
  */
 export function ChatPanel({
   projectId,
+  currentVersionId,
   initialMessages,
   initialUsage,
   hasSite,
@@ -38,6 +40,8 @@ export function ChatPanel({
   className,
 }: {
   projectId: string;
+  /** Текущая версия сайта: «Отменить» есть только у правки, которая её создала. */
+  currentVersionId: string | null;
   initialMessages: ChatMessage[];
   initialUsage: { used: number; limit: number };
   hasSite: boolean;
@@ -55,6 +59,19 @@ export function ChatPanel({
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const busy = step !== null;
+  const [undoing, startUndo] = useTransition();
+
+  function undo(versionId: string) {
+    startUndo(async () => {
+      const result = await undoEditAction(projectId, versionId);
+      if (!result.ok) {
+        toast.error(t(`undoErrors.${result.error}`));
+        return;
+      }
+      toast.success(t("undone"));
+      onEdited(result.data);
+    });
+  }
 
   // Новые сообщения и статус — прокручиваем вниз.
   useEffect(() => {
@@ -176,17 +193,11 @@ export function ChatPanel({
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
-        <h2 className="flex items-center gap-2 font-medium">
-          <MessageSquare className="text-primary size-4" aria-hidden />
-          {t("title")}
-        </h2>
-        {hasSite && (
-          <span className="text-muted-foreground text-xs" title={t("usageHint")}>
-            {t("usage", { left, limit: usage.limit })}
-          </span>
-        )}
-      </header>
+      {hasSite && (
+        <p className="text-muted-foreground border-b px-4 py-2 text-xs" title={t("usageHint")}>
+          {t("usage", { left, limit: usage.limit })}
+        </p>
+      )}
 
       <div
         ref={listRef}
@@ -233,9 +244,26 @@ export function ChatPanel({
               >
                 {m.content}
                 {m.role === "assistant" && m.action === "edit" && (
-                  <span className="text-primary mt-1.5 flex items-center gap-1 text-xs font-medium">
-                    <Check className="size-3.5" aria-hidden />
-                    {t("applied")}
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span className="text-primary flex items-center gap-1 font-medium">
+                      <Check className="size-3.5" aria-hidden />
+                      {t("applied")}
+                    </span>
+                    {m.resultVersionId && m.resultVersionId === currentVersionId && (
+                      <button
+                        type="button"
+                        onClick={() => undo(m.resultVersionId!)}
+                        disabled={undoing || busy}
+                        className="text-muted-foreground hover:text-foreground flex items-center gap-1 underline-offset-2 hover:underline disabled:opacity-50"
+                      >
+                        {undoing ? (
+                          <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                        ) : (
+                          <Undo2 className="size-3.5" aria-hidden />
+                        )}
+                        {t("undo")}
+                      </button>
+                    )}
                   </span>
                 )}
               </div>

@@ -282,7 +282,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `POST /api/chat` → поток SSE (`started` → `step` … → `reply` | `error`), прогон — `src/lib/chat/run.ts`, сообщения — `src/lib/db/queries/chat.ts`. Лимит правок проверяется в графе до Editor (`editsLeft`). Подробно — SPEC §4.1.
   - UI: `chat-panel.tsx` + `workspace-view.tsx` (превью и чат рядом, на телефоне — друг под другом); после правки превью перезагружается без сброса режима/языка, изменённые секции подсвечиваются один раз (фрейм → `preview-ready`, ответ — `postMessage` с id секций).
   - В режиме `GENERATION_FAKE_AI` чат тоже работает без Gemini: вопрос с «?» — ответ, «github» — выгрузка, иначе текст становится заголовком первого экрана.
-- [ ] 5.3 История версий и откат
+- [x] 5.3 История версий и откат
+  - Вкладка «Версии» рядом с чатом (`src/components/workspace/version-history.tsx`): номер, откуда версия (генерация / правка в чате / возврат), когда, «Посмотреть» (новая вкладка, `/preview/[id]?version=…` с плашкой) и «Вернуть». У последней правки в чате — кнопка «Отменить».
+  - Откат — новая версия `source = restore` (история не теряется), `restoreSiteVersion()` в `src/lib/db/queries/site-versions.ts`, Server Actions — `dashboard/workspace/[projectId]/actions.ts`. Колонка `restored_from_number` — миграция `0002_version_restore`. Откат бесплатный и не тратит дневной лимит правок.
 
 ### Этап 6. Экспорт и GitHub
 - [ ] 6.1 Генератор проекта: JSON → самостоятельный Next.js + Tailwind проект

@@ -377,6 +377,39 @@
         "githubSoon": "GitHub-ga yuklash tez orada «Integratsiyalar» boʻlimida paydo boʻladi.",
         "regenerate": "Saytni qaytadan yaratish uchun yangi loyiha oching — generatsiya 1 kredit sarflaydi. Bu yerda esa matnlar, bloklar va ranglarni oʻzgartira olaman.",
         "emptyAnswer": "Men sayt matnlari, bloklari, ranglari va shriftlarini oʻzgartira olaman. Nimani oʻzgartirishni yozing."
+      },
+      "undo": "Bekor qilish",
+      "undone": "Tahrir bekor qilindi",
+      "undoErrors": {
+        "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+        "notFound": "Tahrir topilmadi.",
+        "current": "Bu allaqachon joriy versiya.",
+        "conflict": "Bu tahrirdan keyin sayt yana oʻzgargan. Kerakli versiyani «Versiyalar» boʻlimida qaytarish mumkin.",
+        "noPrevious": "Bu birinchi versiya — bekor qiladigan narsa yoʻq.",
+        "generic": "Tahrirni bekor qilib boʻlmadi. Yana urinib koʻring."
+      }
+    },
+    "versions": {
+      "title": "Versiyalar",
+      "version": "{number}-versiya",
+      "current": "Joriy",
+      "empty": "Hozircha versiyalar yoʻq — avval saytni yarating.",
+      "view": "Koʻrish",
+      "restore": "Qaytarish",
+      "restored": "{number}-versiya qaytarildi",
+      "viewingOld": "Bu saytning oldingi versiyasi. Uni «Versiyalar» boʻlimida qaytarish mumkin.",
+      "source": {
+        "generation": "generatsiya",
+        "chat_edit": "chatdagi tahrir",
+        "restore": "{number}-versiyaga qaytish"
+      },
+      "errors": {
+        "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+        "notFound": "Versiya topilmadi.",
+        "current": "Bu allaqachon joriy versiya.",
+        "conflict": "Sayt hozirgina oʻzgardi — sahifani yangilang.",
+        "noPrevious": "Bu birinchi versiya — qaytaradigan narsa yoʻq.",
+        "generic": "Versiyani qaytarib boʻlmadi. Yana urinib koʻring."
       }
     }
   }
