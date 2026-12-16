@@ -6,6 +6,11 @@ import { routing } from "./src/i18n/routing";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Экспорт сайта (src/lib/export) копирует исходники секций и схемы в проект пользователя —
+  // на Vercel они должны лежать рядом с функциями экспорта.
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./src/components/site-sections/**/*", "./src/lib/site-schema/**/*"],
+  },
   async redirects() {
     // /{locale}/dashboard → первый раздел «Мои проекты» (до proxy.ts, без лишнего рендера).
     return [

@@ -287,7 +287,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Откат — новая версия `source = restore` (история не теряется), `restoreSiteVersion()` в `src/lib/db/queries/site-versions.ts`, Server Actions — `dashboard/workspace/[projectId]/actions.ts`. Колонка `restored_from_number` — миграция `0002_version_restore`. Откат бесплатный и не тратит дневной лимит правок.
 
 ### Этап 6. Экспорт и GitHub
-- [ ] 6.1 Генератор проекта: JSON → самостоятельный Next.js + Tailwind проект
+- [x] 6.1 Генератор проекта: JSON → самостоятельный Next.js + Tailwind проект
+  - `buildExportProject({ site, name })` (`src/lib/export/`) → `{ slug, files }`: сгенерированные настройки и страницы (`project.ts`) + исходники секций и схемы, скопированные как есть по тем же путям (`sources.ts`, обход импортов; тесты/примеры не копируются, пакеты — по белому списку). Подробно — SPEC §5.2.
+  - ⚠️ Секции и схема сайта (`src/components/site-sections`, `src/lib/site-schema`) попадают в проекты пользователей: импортировать в них можно только `next`, `react`, `lucide-react`, `zod`, `cn` и друг друга; никаких `server-only`, `process.env`, `@/i18n` и т. п. Это проверяет тест `src/lib/export/export.test.ts`.
+  - Проверено: экспорт примера кофейни собирается `npm run build` (4 языка — статические страницы) и выглядит как превью; переключатель языков в шапке — только в экспорте.
 - [ ] 6.2 Кнопка «Скачать ZIP»
 - [ ] 6.3 Подключение GitHub (OAuth), безопасное хранение токена
 - [ ] 6.4 Агент с GitHub MCP: создание репозитория и загрузка файлов по кнопке и по команде в чате

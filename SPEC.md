@@ -345,6 +345,12 @@ README.md                   ← как запустить и задеплоит�
 ```
 Тот же набор файлов используется и для ZIP (`jszip`, стрим в ответ), и для GitHub.
 
+Реализация (шаг 6.1): `buildExportProject({ site, name })` в `src/lib/export/` → `{ slug, files }`.
+- Исходники секций и схемы **копируются как есть** по тем же путям (`src/components/site-sections/**`, `src/lib/site-schema/**`, `src/lib/utils.ts`) с тем же алиасом `@/*` — импорты не переписываются, превью и экспорт рендерит один код. Файлы собираются обходом импортов от точек входа (`sources.ts`); тесты и примеры не попадают, пакеты — только из белого списка (`next`, `react`, `lucide-react`, `zod`, `cn`). Копируются все секции, а не только используемые: сайт можно дополнять после экспорта. На Vercel исходники добавлены к функциям через `outputFileTracingIncludes` (`next.config.ts`).
+- Сгенерированные файлы (`project.ts`): `package.json` (версии — из нашего package.json), `tsconfig.json`, `next.config.ts` (редирект `/` → `/<основной язык>`), `postcss.config.mjs` (`@tailwindcss/postcss`), `src/app/[locale]/layout.tsx` + `page.tsx` (статические страницы на каждый язык, `generateStaticParams`), `src/site.ts` (проверка `site.json` схемой при сборке), `src/content/site.json`, `README.md` на основном языке сайта, `.gitignore`.
+- В шапке экспортированного сайта — переключатель языков (`SiteRenderer languages`); в превью его нет.
+- Имя проекта → slug (`slug.ts`, кириллица → латиница): «Кофейня Тонг» → `kofeynya-tong`.
+
 ### 5.3 Агент с GitHub MCP
 - Используется официальный **GitHub MCP Server** (удалённый HTTP-эндпоинт) с токеном пользователя в заголовке `Authorization`. Подключение к LangGraph через `@langchain/mcp-adapters` (`MultiServerMCPClient`) — инструменты MCP становятся инструментами агента.
 - **Белый список инструментов:** только `get_me`, `create_repository`, `push_files` (и при необходимости чтение для проверки имени). Остальные инструменты MCP агенту не передаются.

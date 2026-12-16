@@ -17,7 +17,7 @@ import { ProjectsSection } from "./sections/projects";
 import { ServicesSection } from "./sections/services";
 import { TeamSection } from "./sections/team";
 import { TestimonialsSection } from "./sections/testimonials";
-import { SiteHeader } from "./site-header";
+import { SiteHeader, type SiteLanguageLink } from "./site-header";
 import { themeFontClasses, themeVars } from "./theme";
 
 /** Подписи интерфейса самого сайта (не из JSON). */
@@ -66,7 +66,7 @@ function renderSection(section: Section, t: Translate, brand: string): ReactNode
 
 /**
  * Рендер сайта из JSON (уже проверенного siteSchema). Один и тот же компонент
- * используется для живого превью и (на шаге 6.1) для экспорта.
+ * используется для живого превью и в экспортированном проекте (src/lib/export).
  * Цвета/шрифты задаются CSS-переменными из дизайн-токенов — это единственный
  * inline-style: значения приходят из данных сайта.
  */
@@ -74,6 +74,7 @@ export function SiteRenderer({
   site,
   locale,
   pageSlug,
+  languages,
   className,
 }: {
   site: Site;
@@ -81,6 +82,8 @@ export function SiteRenderer({
   locale?: SiteLocale;
   /** Страница; по умолчанию — первая (главная). */
   pageSlug?: string;
+  /** Переключатель языков в шапке — только в экспортированном сайте. */
+  languages?: SiteLanguageLink[];
   className?: string;
 }) {
   const lang = locale && site.locales.includes(locale) ? locale : site.defaultLocale;
@@ -98,7 +101,7 @@ export function SiteRenderer({
         className,
       )}
     >
-      <SiteHeader site={site} t={t} menuLabel={MENU_LABEL[lang]} />
+      <SiteHeader site={site} t={t} menuLabel={MENU_LABEL[lang]} languages={languages} />
       <main>
         {page.sections
           .filter((section) => section.type !== "footer")
