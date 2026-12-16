@@ -294,7 +294,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 6.2 Кнопка «Скачать ZIP»
   - `GET /api/export/zip?projectId=` → архив `<slug>.zip` с папкой проекта (`src/lib/export/zip.ts`, `jszip`); только владелец, пока сайта нет — 409 `noSite`. Подробно — SPEC §5.2.
   - Кнопка `DownloadZipButton` (`src/components/integrations/`) — в шапке рабочей области и в «Интеграциях» (выбор среди проектов с готовым сайтом, `listProjects().hasSite`). Ошибки — тостом на языке интерфейса (`Integrations.zip.errors.*`).
-- [ ] 6.3 Подключение GitHub (OAuth), безопасное хранение токена
+- [x] 6.3 Подключение GitHub (OAuth), безопасное хранение токена
+  - `/api/github/connect` → GitHub (scope `repo read:user`) → `/api/github/callback`: `state` в httpOnly-cookie + проверка пользователя сессии (`src/lib/github/state.ts`), обмен кода — `src/lib/github/oauth.ts`. Токен — AES-256-GCM (`src/lib/crypto/token.ts`, ключ `TOKEN_ENCRYPTION_KEY`) в `integrations`; запросы — `src/lib/db/queries/integrations.ts` (`getGitHubToken()` — только сервер, для шага 6.4). Подробно — SPEC §5.1.
+  - «Интеграции»: карточка GitHub (`src/components/integrations/github-connect.tsx`) — подключить / аккаунт / отключить с подтверждением (отзыв доступа в GitHub); результат возврата — тостом по `?github=…`. Без ключей OAuth App кнопка неактивна («сервис не настроен»).
+  - Нужны ключи OAuth App в `.env.local`: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (Callback URL — `http://localhost:3000/api/github/callback`). `TOKEN_ENCRYPTION_KEY` уже сгенерирован в `.env.local`.
 - [ ] 6.4 Агент с GitHub MCP: создание репозитория и загрузка файлов по кнопке и по команде в чате
 
 ### Этап 7. Оплата

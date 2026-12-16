@@ -260,11 +260,32 @@
     "github": {
       "title": "GitHub",
       "description": "Saytni repozitoriyingizga yuklash",
-      "status": "Ulanmagan",
       "f1": "GitHub orqali bir marta kirish",
       "f2": "Akkauntingizda sayt kodi bilan yangi repozitoriy",
       "f3": "Chatda ham soʻrash mumkin: «GitHub’ga yukla»",
-      "cta": "GitHub’ni ulash"
+      "cta": "GitHub’ni ulash",
+      "connectedAt": "{date} da ulangan",
+      "disconnect": "Uzish",
+      "disconnectTitle": "GitHub uzilsinmi?",
+      "disconnectText": "GitHub hisobingizga kirish huquqini oʻchiramiz va ilova ruxsatini bekor qilamiz. Yaratilgan repozitoriylar sizda qoladi.",
+      "cancel": "Bekor qilish",
+      "disconnected": "GitHub uzildi",
+      "disconnectedNotRevoked": "GitHub bizda uzildi. Ruxsatni qoʻlda bekor qiling: GitHub → Settings → Applications.",
+      "notConfigured": "GitHub’ni ulash hozircha mavjud emas: xizmat sozlanmagan.",
+      "results": {
+        "connected": "GitHub ulandi",
+        "denied": "Siz GitHub’da ruxsat bermadingiz.",
+        "notConfigured": "GitHub’ni ulash hozircha mavjud emas.",
+        "state": "Ulash havolasi eskirgan. Yana urinib koʻring.",
+        "exchange": "GitHub kirishni tasdiqlamadi. Yana urinib koʻring.",
+        "scope": "Saytni yuklash uchun repozitoriylarga (repo) ruxsat kerak.",
+        "user": "GitHub hisobi maʼlumotlarini olib boʻlmadi.",
+        "error": "GitHub’ni ulab boʻlmadi. Yana urinib koʻring."
+      },
+      "errors": {
+        "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+        "generic": "GitHub’ni uzib boʻlmadi. Yana urinib koʻring."
+      }
     },
     "zip": {
       "title": "ZIP yuklab olish",

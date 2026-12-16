@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
 import { PageHeader } from "@/components/dashboard/page-header";
+import { GitHubConnectPanel } from "@/components/integrations/github-connect";
 import { ZipExportPicker } from "@/components/integrations/zip-export-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,15 +19,19 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { getGitHubConnection } from "@/lib/db/queries/integrations";
 import { listProjects } from "@/lib/db/queries/projects";
+import { gitHubConfig } from "@/lib/github/oauth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Dashboard.nav");
   return { title: t("integrations") };
 }
 
-/** GitHub — заглушка до шагов 6.3–6.4; скачивание ZIP работает (шаг 6.2). */
-export default async function IntegrationsPage() {
+/** GitHub — подключение аккаунта (шаг 6.3; выгрузка — 6.4) и скачивание ZIP (шаг 6.2). */
+export default async function IntegrationsPage({
+  searchParams,
+}: PageProps<"/[locale]/dashboard/integrations">) {
   const [t, ti] = await Promise.all([
     getTranslations("Dashboard.integrations"),
     getTranslations("Integrations"),
@@ -40,10 +45,12 @@ export default async function IntegrationsPage() {
           icon={FolderGit2}
           title={ti("github.title")}
           description={ti("github.description")}
-          status={ti("github.status")}
           features={[ti("github.f1"), ti("github.f2"), ti("github.f3")]}
-          cta={ti("github.cta")}
-          soon={ti("soon")}
+          footer={
+            <Suspense fallback={<Skeleton className="h-9 w-full" />}>
+              <GitHubSection searchParams={searchParams} />
+            </Suspense>
+          }
         />
         <IntegrationCard
           icon={FileArchive}
@@ -125,6 +132,24 @@ async function ZipProjects() {
   return (
     <ZipExportPicker
       projects={projects.filter((p) => p.hasSite).map((p) => ({ id: p.id, name: p.name }))}
+    />
+  );
+}
+
+/** Состояние подключения GitHub (данные пользователя и ?github= — в Suspense). */
+async function GitHubSection({
+  searchParams,
+}: {
+  searchParams: PageProps<"/[locale]/dashboard/integrations">["searchParams"];
+}) {
+  const [user, query] = await Promise.all([getSessionUser(), searchParams]);
+  const connection = user ? await getGitHubConnection(user.id) : null;
+  const result = typeof query.github === "string" ? query.github : null;
+  return (
+    <GitHubConnectPanel
+      connection={connection}
+      configured={gitHubConfig() !== null}
+      result={result}
     />
   );
 }

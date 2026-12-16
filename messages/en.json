@@ -260,11 +260,32 @@
     "github": {
       "title": "GitHub",
       "description": "Push your website to your own repository",
-      "status": "Not connected",
       "f1": "Sign in with GitHub once",
       "f2": "A new repository with the website code in your account",
       "f3": "You can also ask in chat: “upload to GitHub”",
-      "cta": "Connect GitHub"
+      "cta": "Connect GitHub",
+      "connectedAt": "Connected on {date}",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect GitHub?",
+      "disconnectText": "We will remove access to your GitHub account and revoke the app permission. Repositories already created stay with you.",
+      "cancel": "Cancel",
+      "disconnected": "GitHub disconnected",
+      "disconnectedNotRevoked": "GitHub is disconnected here. Revoke the access manually: GitHub → Settings → Applications.",
+      "notConfigured": "Connecting GitHub is not available yet: the service is not configured.",
+      "results": {
+        "connected": "GitHub connected",
+        "denied": "You did not allow access on GitHub.",
+        "notConfigured": "Connecting GitHub is not available yet.",
+        "state": "The connect link has expired. Please try again.",
+        "exchange": "GitHub did not confirm the sign-in. Please try again.",
+        "scope": "Access to repositories (repo) is required to publish the website.",
+        "user": "Could not read your GitHub account.",
+        "error": "Could not connect GitHub. Please try again."
+      },
+      "errors": {
+        "unauthorized": "Your session has ended — please sign in again.",
+        "generic": "Could not disconnect GitHub. Please try again."
+      }
     },
     "zip": {
       "title": "Download ZIP",

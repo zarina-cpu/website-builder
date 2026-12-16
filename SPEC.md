@@ -115,7 +115,7 @@
 
 **`daily_usage`**: `user_id`, `date`, `chat_edits` (int). PK (`user_id`, `date`).
 
-**`integrations`**: `id`, `user_id`, `provider` (`github`), `account_login`, `access_token_encrypted` (AES-256-GCM, ключ `TOKEN_ENCRYPTION_KEY`), `scopes`, `created_at`. Клиенту токен никогда не отдаётся: выборка идёт через view без этой колонки.
+**`integrations`**: `id`, `user_id`, `provider` (`github`), `account_login`, `access_token_encrypted` (AES-256-GCM, ключ `TOKEN_ENCRYPTION_KEY`), `scopes`, `created_at`. Клиенту токен никогда не отдаётся: запросы для UI выбирают колонки явно, без токена (`src/lib/db/queries/integrations.ts`), расшифровка — только `getGitHubToken()` на сервере.
 
 ### 1.7 Атомарные операции (серверные транзакции)
 Реализуются в `src/lib/db/credits.ts` через `db.transaction()` (или как SQL-функции в миграции — решим на шаге 7):
@@ -332,6 +332,12 @@ START → router ─┬─ edit ──→ editor → validate → reviewer ─�
 - GitHub OAuth App: scope `repo` (для приватных репозиториев) или `public_repo`, плюс `read:user`.
 - `/api/github/connect` → GitHub → `/api/github/callback` (проверка `state`), токен шифруется и сохраняется в `integrations`.
 - Отключение удаляет токен и отзывает его через GitHub API.
+
+Реализация (шаг 6.3):
+- `GET /api/github/connect?locale=` — нужен вход; если не настроено (нет `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` / `TOKEN_ENCRYPTION_KEY`) — назад с `?github=notConfigured`. Иначе случайный `state` + id пользователя + язык — в httpOnly-cookie `gh_oauth` (path `/api/github`, 10 мин, SameSite=Lax), редирект на GitHub со scope `repo read:user`.
+- `GET /api/github/callback` — cookie сразу удаляется; `state` сравнивается за постоянное время и должен принадлежать тому же пользователю сессии; `code` → токен (`exchangeCode`, без `repo` — ошибка `scope`) → `GET /user` → `saveGitHubConnection` (upsert по пользователю, токен шифруется AES-256-GCM, `src/lib/crypto/token.ts`, формат `v1.<iv>.<tag>.<data>`). Итог — редирект в «Интеграции» с `?github=connected|denied|state|exchange|scope|user|notConfigured|error`, страница показывает тост и убирает параметр.
+- Callback URL = `NEXT_PUBLIC_APP_URL` + `/api/github/callback` (должен совпадать с настройкой OAuth App).
+- Отключение — Server Action `disconnectGitHubAction` (`dashboard/integrations/actions.ts`): запись удаляется, доступ отзывается `DELETE /applications/{client_id}/grant`; если GitHub недоступен — запись всё равно удалена, пользователю подсказка отозвать вручную.
 
 ### 5.2 Экспорт кода
 **Генератор проекта** (`src/lib/export/`) превращает `Site` в набор файлов самостоятельного проекта:
