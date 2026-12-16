@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SiteRenderer } from "@/components/site-sections";
+import { SectionHighlight } from "@/components/workspace/section-highlight";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProject } from "@/lib/db/queries/projects";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 /**
  * Сайт проекта целиком, без интерфейса дашборда. Открывается во фрейме рабочей
  * области (Компьютер / Телефон) и в новой вкладке. Только для владельца проекта.
- * ?lang=<язык сайта>
+ * ?lang=<язык сайта>. Подсветка секций после правки из чата — сообщением от рабочей области.
  */
 export default function ProjectPreviewPage({
   params,
@@ -43,5 +44,10 @@ async function Preview({ params, searchParams }: PageProps<"/[locale]/preview/[p
   const { site } = await getProjectSite(current.user.id, project);
   const lang = siteLocaleSchema.safeParse(query.lang);
 
-  return <SiteRenderer site={site} locale={lang.success ? lang.data : undefined} />;
+  return (
+    <>
+      <SiteRenderer site={site} locale={lang.success ? lang.data : undefined} />
+      <SectionHighlight />
+    </>
+  );
 }

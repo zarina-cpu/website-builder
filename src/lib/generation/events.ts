@@ -37,10 +37,10 @@ export function toGenerationError(code: unknown): GenerationError {
  * Разбор потока text/event-stream: кусок текста → готовые события + незаконченный хвост.
  * Сеть может разрезать событие где угодно, поэтому хвост переносится в следующий вызов.
  */
-export function parseSseChunk(buffer: string): { events: GenerationEvent[]; rest: string } {
+export function parseSseChunk<E = GenerationEvent>(buffer: string): { events: E[]; rest: string } {
   const parts = buffer.replace(/\r\n/g, "\n").split("\n\n");
   const rest = parts.pop() ?? "";
-  const events: GenerationEvent[] = [];
+  const events: E[] = [];
   for (const part of parts) {
     const data = part
       .split("\n")
@@ -49,7 +49,7 @@ export function parseSseChunk(buffer: string): { events: GenerationEvent[]; rest
       .join("\n");
     if (!data) continue;
     try {
-      events.push(JSON.parse(data) as GenerationEvent);
+      events.push(JSON.parse(data) as E);
     } catch {
       // повреждённое событие пропускаем
     }

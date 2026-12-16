@@ -8,9 +8,11 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GenerationPanel } from "@/components/workspace/generation-panel";
-import { SitePreview } from "@/components/workspace/site-preview";
+import { WorkspaceView } from "@/components/workspace/workspace-view";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { listChatMessages } from "@/lib/db/queries/chat";
+import { getChatEditUsage } from "@/lib/db/queries/edits";
 import { getLatestGeneration } from "@/lib/db/queries/generations";
 import { getProject } from "@/lib/db/queries/projects";
 import { projectIdSchema } from "@/lib/projects/schema";
@@ -22,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Рабочая область проекта: генерация сайта с прогрессом и живое превью.
- * ?generate=1 — сразу запустить генерацию (после создания проекта). AI-чат — шаг 5.2.
+ * Рабочая область проекта: генерация сайта с прогрессом, живое превью и AI-чат правок.
+ * ?generate=1 — сразу запустить генерацию (после создания проекта).
  */
 export default function ProjectWorkspacePage({
   params,
@@ -51,9 +53,11 @@ async function ProjectWorkspace({
   const project = id.success ? await getProject(current.user.id, id.data) : undefined;
   if (!project) notFound();
 
-  const [{ site, isSample }, latest, t] = await Promise.all([
+  const [{ site, isSample }, latest, messages, usage, t] = await Promise.all([
     getProjectSite(current.user.id, project),
     getLatestGeneration(current.user.id, project.id),
+    listChatMessages(current.user.id, project.id),
+    getChatEditUsage(current.user.id),
     getTranslations("Projects"),
   ]);
   const { planCredits, bonusCredits } = current.profile;
@@ -76,12 +80,14 @@ async function ProjectWorkspace({
         latest={latest ? { status: latest.status, currentStep: latest.currentStep } : null}
         autoStart={query.generate === "1"}
       />
-      <SitePreview
-        // Новая версия — заново загружаем фрейм превью.
-        key={project.currentVersionId ?? "sample"}
+      <WorkspaceView
         projectId={project.id}
+        versionId={project.currentVersionId}
         locales={site.locales}
         defaultLocale={site.defaultLocale}
+        hasSite={!isSample}
+        messages={messages}
+        usage={usage}
       />
     </>
   );
@@ -95,7 +101,10 @@ function WorkspaceSkeleton() {
         <Skeleton className="h-9 w-72" />
         <Skeleton className="h-5 w-full max-w-xl" />
       </div>
-      <Skeleton className="h-[calc(100svh-16rem)] min-h-[560px] w-full rounded-xl" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Skeleton className="h-[calc(100svh-16rem)] min-h-[560px] w-full rounded-xl" />
+        <Skeleton className="hidden h-[calc(100svh-16rem)] min-h-[560px] rounded-xl lg:block" />
+      </div>
     </>
   );
 }

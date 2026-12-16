@@ -10,6 +10,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LOCALE_NAMES } from "@/i18n/routing";
 import type { SiteLocale } from "@/lib/site-schema";
+
+import { PREVIEW_READY, type HighlightMessage } from "./section-highlight";
 import { cn } from "@/lib/utils";
 
 type Device = "desktop" | "phone";
@@ -26,12 +28,18 @@ const PHONE_BORDER = 8;
  */
 export function SitePreview({
   projectId,
+  versionId,
   locales,
   defaultLocale,
+  highlight = null,
 }: {
   projectId: string;
+  /** Текущая версия сайта: сменилась — фрейм перезагружается (режим и язык сохраняются). */
+  versionId: string | null;
   locales: SiteLocale[];
   defaultLocale: SiteLocale;
+  /** Секции, изменённые правкой из чата: подсвечиваются один раз, когда загрузится эта версия. */
+  highlight?: { versionId: string; ids: string[] } | null;
 }) {
   const t = useTranslations("Workspace.preview");
   const appLocale = useLocale();
@@ -41,7 +49,11 @@ export function SitePreview({
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   const src = `/${appLocale}/preview/${projectId}?lang=${encodeURIComponent(lang)}`;
-  const loading = loadedSrc !== `${src}#${reloadKey}`;
+  const frameSrc = `${src}&v=${versionId ?? "sample"}`;
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useHighlightOnReady(frameRef, versionId, highlight);
+  const frameKey = `${frameSrc}#${reloadKey}`;
+  const loading = loadedSrc !== frameKey;
 
   const { ref, width: boxWidth, height: boxHeight } = useElementSize<HTMLDivElement>();
   const phone = device === "phone";
@@ -53,7 +65,7 @@ export function SitePreview({
   const frameHeight = phone ? PHONE_HEIGHT : Math.max(boxHeight, 320) / scale;
 
   return (
-    <div className="bg-muted/40 flex h-[calc(100svh-16rem)] min-h-[560px] flex-col overflow-hidden rounded-xl border">
+    <div className="bg-muted/40 flex h-[calc(100svh-16rem)] min-h-[560px] min-w-0 flex-col overflow-hidden rounded-xl border">
       <div className="bg-background flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
         <Tabs value={device} onValueChange={(v) => setDevice(v as Device)}>
           <TabsList>
@@ -119,10 +131,11 @@ export function SitePreview({
           style={{ width: deviceWidth * scale + chrome, height: frameHeight * scale + chrome }}
         >
           <iframe
-            key={`${src}#${reloadKey}`}
-            src={src}
+            key={frameKey}
+            src={frameSrc}
             title={t("frameTitle")}
-            onLoad={() => setLoadedSrc(`${src}#${reloadKey}`)}
+            ref={frameRef}
+            onLoad={() => setLoadedSrc(frameKey)}
             className="origin-top-left border-0"
             style={{ width: deviceWidth, height: frameHeight, transform: `scale(${scale})` }}
           />
@@ -146,6 +159,34 @@ const SHORT_NAMES: Record<SiteLocale, string> = {
   uz: "UZ",
   "uz-Cyrl": "ЎЗ",
 };
+
+/**
+ * Подсветка после правки: когда фрейм с нужной версией сообщает, что готов, отправляем
+ * ему id изменённых секций — один раз на версию.
+ */
+function useHighlightOnReady(
+  frameRef: React.RefObject<HTMLIFrameElement | null>,
+  versionId: string | null,
+  highlight: { versionId: string; ids: string[] } | null,
+) {
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (!highlight || highlight.versionId !== versionId || shown.current === versionId) return;
+    const onMessage = (event: MessageEvent) => {
+      const frame = frameRef.current?.contentWindow;
+      if (!frame || event.origin !== window.location.origin || event.source !== frame) return;
+      if ((event.data as { type?: string } | null)?.type !== PREVIEW_READY) return;
+      shown.current = versionId;
+      frame.postMessage(
+        { type: "highlight-sections", ids: highlight.ids } satisfies HighlightMessage,
+        window.location.origin,
+      );
+      window.removeEventListener("message", onMessage);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [frameRef, versionId, highlight]);
+}
 
 /** Размер элемента (ResizeObserver) — чтобы уменьшать фрейм под размер панели. */
 function useElementSize<T extends HTMLElement>() {

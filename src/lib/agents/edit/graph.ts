@@ -14,6 +14,7 @@ import type { EditOutput, EditReview, RouteResult } from "./schemas";
  *   START → router ─┬─ edit ──→ editor ─ok→ reviewer ─ok→ done → END
  *                   │             ↑  │fail       │problems
  *                   │             └──┴───────────┘  (≤ 2 попыток, затем rejected)
+ *                   ├─ edit, но лимит правок исчерпан → END (limited)
  *                   └─ answer / github_export / regenerate → END (ответ текстом)
  *
  * Граф не трогает базу: сохранение версии и дневной лимит — снаружи (saveChatEdit).
@@ -25,6 +26,8 @@ export type EditInput = {
   history: ChatTurn[];
   /** Секция, выбранная кликом в превью. */
   focusSectionId?: string;
+  /** Сколько правок осталось на сегодня; 0 — правка не выполняется (status limited). */
+  editsLeft?: number;
 };
 
 type Ctx = { signal?: AbortSignal };
@@ -56,7 +59,7 @@ export type EditCandidate = {
 };
 
 export type EditStatus =
-  "running" | "edited" | "answered" | "github_export" | "regenerate" | "rejected";
+  "running" | "edited" | "limited" | "answered" | "github_export" | "regenerate" | "rejected";
 
 const last = <T>(initial: () => T) =>
   Annotation<T>({ reducer: (_, next) => next, default: initial });
@@ -85,7 +88,11 @@ export function createEditGraph(deps: EditDeps) {
   const graph = new StateGraph(EditState)
     .addNode("router", async (state, config) => {
       const route = await deps.route(state.input, ctx(config));
-      if (route.intent === "edit") return { route };
+      if (route.intent === "edit") {
+        // Лимит правок проверяем до Editor — дорогие вызовы не тратятся впустую.
+        const left = state.input.editsLeft ?? Infinity;
+        return left > 0 ? { route } : { route, status: "limited" as const };
+      }
       const status: EditStatus = route.intent === "answer" ? "answered" : route.intent;
       return { route, status, reply: route.answer };
     })

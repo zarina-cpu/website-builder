@@ -338,6 +338,46 @@
         "internal": "Nimadir xato ketdi.",
         "network": "Server bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring."
       }
+    },
+    "chat": {
+      "title": "AI-chat",
+      "usage": "Bugungi tahrirlar: {left} / {limit}",
+      "usageHint": "Chat orqali tahrirlar bepul, lekin kunlik cheklangan. Savollar hisoblanmaydi.",
+      "empty": "Saytda nimani oʻzgartirish kerakligini yozing — masalan, matn, ranglar yoki bloklar tartibi. Savol ham berishingiz mumkin.",
+      "noSite": "Sayt yaratilgach, chat ishlaydi.",
+      "noSiteShort": "Avval sayt yarating",
+      "placeholder": "Saytda nimani oʻzgartiray?",
+      "send": "Yuborish",
+      "applied": "Oʻzgarishlar kiritildi",
+      "suggestions": {
+        "warmer": "Sayt ranglarini iliqroq qil",
+        "shorter": "Birinchi ekrandagi matnlarni qisqartir",
+        "pricing": "Narxlar blokini qoʻsh"
+      },
+      "steps": {
+        "router": "Soʻrovni tushunyapman…",
+        "editor": "Oʻzgartiryapman…",
+        "reviewer": "Natijani tekshiryapman…"
+      },
+      "errors": {
+        "unauthorized": "Sessiya tugadi. Qaytadan kiring.",
+        "invalid": "Xabar boʻsh yoki juda uzun.",
+        "notFound": "Loyiha topilmadi.",
+        "noSite": "Avval sayt yarating.",
+        "rateLimited": "Xabarlar juda koʻp. Bir daqiqa kuting.",
+        "aiUnavailable": "AI vaqtincha ishlamayapti. Keyinroq urinib koʻring.",
+        "timeout": "Soʻrovni ulgurmadim. Qayta urinib koʻring yoki soddaroq yozing.",
+        "internal": "Nimadir xato ketdi. Qayta urinib koʻring.",
+        "network": "Server bilan aloqa yoʻq. Internetni tekshiring."
+      },
+      "server": {
+        "limit": "Bugungi tahrirlar tugadi (kuniga {limit} ta). Ertaga limit yangilanadi, Pro tarifida esa tahrirlar 10 baravar koʻp.",
+        "rejected": "Bu oʻzgarishni sayt toʻgʻri qoladigan qilib bajara olmadim. Boshqacha yoki qismlarga boʻlib yozib koʻring.",
+        "conflict": "Men ishlayotganimda sayt oʻzgardi. Iltimos, soʻrovni takrorlang.",
+        "githubSoon": "GitHub-ga yuklash tez orada «Integratsiyalar» boʻlimida paydo boʻladi.",
+        "regenerate": "Saytni qaytadan yaratish uchun yangi loyiha oching — generatsiya 1 kredit sarflaydi. Bu yerda esa matnlar, bloklar va ranglarni oʻzgartira olaman.",
+        "emptyAnswer": "Men sayt matnlari, bloklari, ranglari va shriftlarini oʻzgartira olaman. Nimani oʻzgartirishni yozing."
+      }
     }
   }
 }

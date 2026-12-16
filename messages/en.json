@@ -338,6 +338,46 @@
         "internal": "Something went wrong.",
         "network": "Can't reach the server. Check your connection and try again."
       }
+    },
+    "chat": {
+      "title": "AI chat",
+      "usage": "Edits today: {left} of {limit}",
+      "usageHint": "Chat edits are free but limited per day. Questions don't count.",
+      "empty": "Tell me what to change on the website — for example texts, colors or the order of sections. You can also ask a question.",
+      "noSite": "The chat will work once the website is created.",
+      "noSiteShort": "Create the website first",
+      "placeholder": "What should I change?",
+      "send": "Send",
+      "applied": "Changes applied",
+      "suggestions": {
+        "warmer": "Make the website colors warmer",
+        "shorter": "Shorten the texts in the first screen",
+        "pricing": "Add a pricing section"
+      },
+      "steps": {
+        "router": "Understanding the request…",
+        "editor": "Making changes…",
+        "reviewer": "Checking the result…"
+      },
+      "errors": {
+        "unauthorized": "Your session has expired. Please sign in again.",
+        "invalid": "The message is empty or too long.",
+        "notFound": "Project not found.",
+        "noSite": "Create the website first.",
+        "rateLimited": "Too many messages. Please wait a minute.",
+        "aiUnavailable": "AI is temporarily unavailable. Please try later.",
+        "timeout": "Couldn't finish in time. Try again or simplify the request.",
+        "internal": "Something went wrong. Please try again.",
+        "network": "Can't reach the server. Check your connection."
+      },
+      "server": {
+        "limit": "You've used all edits for today ({limit} per day). The limit resets tomorrow, and Pro has 10 times more edits.",
+        "rejected": "I couldn't make this change while keeping the website correct. Try wording it differently or in smaller steps.",
+        "conflict": "The website changed while I was working. Please repeat the request.",
+        "githubSoon": "Uploading to GitHub is coming soon — in the Integrations section.",
+        "regenerate": "To build the website again, create a new project — generation uses 1 credit. Here I can change texts, sections and colors.",
+        "emptyAnswer": "I can change the website's texts, sections, colors and fonts. Tell me what to change."
+      }
     }
   }
 }
