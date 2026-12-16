@@ -308,6 +308,15 @@ START → router ─┬─ edit ──→ editor → validate → reviewer ─�
 
 Если правка затрагивает тексты, Editor обновляет **все** локали сайта (или Reviewer возвращает ошибку «нет перевода»).
 
+Реализация (шаг 5.1, `src/lib/agents/edit/`):
+- `graph.ts` — `createEditGraph(deps)`: router → editor → reviewer → done; ошибка проверки кодом или замечание модели → editor ещё раз (всего `MAX_EDIT_ATTEMPTS = 2`), затем `rejected`. Если после 2-й попытки остались только замечания модели, а проверки кодом прошли — правка сохраняется, замечания в `warnings`. Интенты router: `edit` | `answer` | `github_export` | `regenerate` (последние два граф только возвращает — обрабатывает API).
+- Editor отвечает `{ ops, summary }`, где `value` каждой операции — JSON-текст (Gemini не поддерживает «любой JSON» в responseSchema); `summary` — обычный текст на языке пользователя (router определяет `replyLocale`).
+- JSON Patch — своя реализация `json-patch.ts` (add/remove/replace/move, защита от `__proto__`) вместо `fast-json-patch`.
+- `apply.ts`: разрешённые пути — `/pages/N/sections/…`, `/theme`, `/meta`, `/nav`, `/brand`; нельзя менять `id`/`type` секции, `locales`, `schemaVersion`, писать `uz-Cyrl` (после правки он заново получается из `uz`); ≤ 40 операций. Затем `siteSchema` + проверки `checkSite` (новые ошибки относительно исходного сайта), hero остаётся первым, footer — последним. Изменённые секции вычисляются сравнением, а не со слов модели.
+- Контекст Editor (`context.ts`): оглавление с путями, полный JSON только целевых секций, theme/meta/brand/nav, допустимые варианты; для новых секций — их JSON Schema и список иконок. Последние 10 сообщений чата.
+- База (`src/lib/db/queries/edits.ts`): `saveChatEdit` — одна транзакция: блокировка проекта, проверка, что текущая версия не сменилась (`conflict`), атомарный счётчик `daily_usage` с лимитом тарифа (`limit`), новая версия `chat_edit` с `patch`, `changed_section_ids`, `summary`. Счётчик увеличивается только при сохранённой правке; ответы на вопросы бесплатны. `getChatEditUsage` — для предварительной проверки и UI.
+- `POST /api/chat` и UI чата — шаг 5.2.
+
 ### 4.2 Особые команды
 - «Добавь английский язык» → отдельная операция `add_locale`: Planner дописывает тексты для новой локали, `locales` обновляется.
 - «Сделай всё заново» → предлагается новая генерация за кредит, подтверждение пользователя.

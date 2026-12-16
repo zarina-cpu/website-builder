@@ -48,6 +48,32 @@ describe.skipIf(!process.env.GOOGLE_API_KEY)("live generation (Gemini)", () => {
   });
 });
 
+describe.skipIf(!process.env.GOOGLE_API_KEY)("live chat edit (Gemini)", () => {
+  it("changes the call-to-action title in all languages", async () => {
+    const { createDefaultEditGraph } = await import("./edit/agents");
+    const { fillUzCyrl, siteSchema } = await import("@/lib/site-schema");
+    const { coffeeShopSite } = await import("@/lib/site-schema/examples/coffee-shop");
+    const site = fillUzCyrl(siteSchema.parse(coffeeShopSite));
+
+    const state = await createDefaultEditGraph().invoke({
+      input: {
+        site,
+        message: "Поменяй заголовок блока с призывом на «Ждём вас каждое утро»",
+        history: [],
+      },
+    });
+    console.log(
+      [
+        `Статус: ${state.status}`,
+        `Ответ: ${state.reply}`,
+        `Патч: ${JSON.stringify(state.candidate?.patch)}`,
+      ].join("\n"),
+    );
+    expect(state.status, state.problems.join("\n")).toBe("edited");
+    expect(state.candidate?.changedSectionIds).toEqual(["cta"]);
+  });
+});
+
 it.runIf(!process.env.GOOGLE_API_KEY)("needs GOOGLE_API_KEY in .env.local", () => {
   console.log("GOOGLE_API_KEY не задан — живой прогон пропущен.");
 });

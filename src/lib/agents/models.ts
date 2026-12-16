@@ -12,7 +12,14 @@ import DEFAULT_MODELS from "./models.json";
 export type ModelTier = keyof typeof DEFAULT_MODELS;
 
 /** Роли агентов (CLAUDE.md → «AI-агенты») и чата правок. */
-export const AGENT_ROLES = ["planner", "designer", "builder", "reviewer", "editor"] as const;
+export const AGENT_ROLES = [
+  "planner",
+  "designer",
+  "builder",
+  "reviewer",
+  "router",
+  "editor",
+] as const;
 export type AgentRole = (typeof AGENT_ROLES)[number];
 
 type ReasoningEffort = "minimal" | "low" | "medium" | "high";
@@ -30,6 +37,8 @@ export const AGENT_MODEL_CONFIG: Record<
   builder: { tier: "smart", reasoningEffort: "low" },
   // Проверка и мелкие исправления — быстрая модель.
   reviewer: { tier: "fast", reasoningEffort: "low" },
+  // Чат: понять, чего хочет пользователь (правка, вопрос, выгрузка) — быстро.
+  router: { tier: "fast", reasoningEffort: "minimal" },
   // Правки через чат (JSON Patch).
   editor: { tier: "smart", reasoningEffort: "low" },
 };
