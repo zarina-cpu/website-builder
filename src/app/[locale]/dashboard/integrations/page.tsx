@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 import { GitHubConnectPanel } from "@/components/integrations/github-connect";
+import { GitHubExportPicker } from "@/components/integrations/github-export-picker";
 import { ZipExportPicker } from "@/components/integrations/zip-export-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { getGitHubConnection } from "@/lib/db/queries/integrations";
 import { listProjects } from "@/lib/db/queries/projects";
+import { projectSlug } from "@/lib/export/slug";
 import { gitHubConfig } from "@/lib/github/oauth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -143,13 +145,29 @@ async function GitHubSection({
   searchParams: PageProps<"/[locale]/dashboard/integrations">["searchParams"];
 }) {
   const [user, query] = await Promise.all([getSessionUser(), searchParams]);
-  const connection = user ? await getGitHubConnection(user.id) : null;
+  const [connection, projects] = user
+    ? await Promise.all([getGitHubConnection(user.id), listProjects(user.id)])
+    : [null, []];
   const result = typeof query.github === "string" ? query.github : null;
+  const targets = connection
+    ? projects
+        .filter((p) => p.hasSite)
+        .map((p) => ({
+          projectId: p.id,
+          name: p.name,
+          defaultRepoName: projectSlug(p.name),
+          repoUrl: p.githubRepoUrl,
+          login: connection.login,
+        }))
+    : [];
   return (
-    <GitHubConnectPanel
-      connection={connection}
-      configured={gitHubConfig() !== null}
-      result={result}
-    />
+    <div className="w-full space-y-3">
+      <GitHubConnectPanel
+        connection={connection}
+        configured={gitHubConfig() !== null}
+        result={result}
+      />
+      {targets.length > 0 && <GitHubExportPicker projects={targets} />}
+    </div>
   );
 }

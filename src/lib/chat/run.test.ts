@@ -94,7 +94,7 @@ describe("runChatTurn", () => {
   it("uses a fixed text for GitHub export", async () => {
     const { result } = await run("Загрузи на GitHub");
     expect(result).toMatchObject({
-      message: { action: "github_export", content: "ru:githubSoon" },
+      message: { action: "github_export", content: "ru:githubConfirm" },
     });
   });
 

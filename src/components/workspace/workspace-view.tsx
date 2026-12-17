@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { GitHubExportTarget } from "@/components/integrations/github-export";
 import type { ChatMessage } from "@/lib/chat/events";
 import type { SiteVersionItem } from "@/lib/db/queries/site-versions";
 import type { SiteLocale } from "@/lib/site-schema";
@@ -26,6 +27,7 @@ export function WorkspaceView({
   locales,
   defaultLocale,
   hasSite,
+  github,
   messages,
   usage,
   versions,
@@ -35,6 +37,7 @@ export function WorkspaceView({
   locales: SiteLocale[];
   defaultLocale: SiteLocale;
   hasSite: boolean;
+  github: GitHubExportTarget;
   messages: ChatMessage[];
   usage: { used: number; limit: number };
   versions: SiteVersionItem[];
@@ -78,6 +81,7 @@ export function WorkspaceView({
           initialMessages={messages}
           initialUsage={usage}
           hasSite={hasSite}
+          github={github}
           onEdited={onEdited}
           className={cn("min-h-0 flex-1 rounded-none border-0", panel !== "chat" && "hidden")}
         />

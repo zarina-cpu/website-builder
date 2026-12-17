@@ -285,6 +285,45 @@
       "errors": {
         "unauthorized": "Sessiya tugadi — qaytadan kiring.",
         "generic": "GitHub’ni uzib boʻlmadi. Yana urinib koʻring."
+      },
+      "export": {
+        "cta": "GitHub’ga yuklash",
+        "updateCta": "GitHub’da yangilash",
+        "connectFirst": "GitHub’ni ulash",
+        "title": "GitHub’ga yuklash",
+        "description": "Sayt kodi @{login} hisobiga bitta kommit bilan yuklanadi.",
+        "modeUpdate": "{repo} ni yangilash",
+        "modeUpdateHint": "Saytning joriy versiyasi bilan yangi kommit",
+        "modeCreate": "Yangi repozitoriy yaratish",
+        "repoName": "Repozitoriy nomi",
+        "repoNameHint": "github.com/{login}/… — lotin harflari, raqamlar, «-», «_» va «.»",
+        "repoNameInvalid": "Faqat lotin harflari, raqamlar, «-», «_» va «.» — 100 belgigacha.",
+        "private": "Yopiq repozitoriy",
+        "privateHint": "Kodni faqat siz koʻrasiz.",
+        "publicHint": "Kodni hamma koʻradi — portfolio uchun mos.",
+        "cancel": "Bekor qilish",
+        "confirm": "Yaratish va yuklash",
+        "confirmUpdate": "Yangilash",
+        "pending": "Yuklanmoqda…",
+        "created": "Sayt GitHub’ga yuklandi",
+        "updated": "Repozitoriy yangilandi",
+        "doneText": "Sayt kodi {repo} repozitoriysida. Uni darhol Vercel’da eʼlon qilish mumkin.",
+        "openRepo": "GitHub’da ochish",
+        "deployVercel": "Vercel’da eʼlon qilish",
+        "toIntegrations": "«Integratsiyalar» boʻlimiga oʻtish",
+        "errors": {
+          "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+          "invalid": "Repozitoriy nomini tekshiring.",
+          "notFound": "Loyiha topilmadi.",
+          "noSite": "Avval saytni yarating.",
+          "notConnected": "GitHub ulanmagan yoki ruxsat bekor qilingan — qaytadan ulang.",
+          "nameTaken": "Bunday nomli repozitoriy bor — boshqa nom tanlang.",
+          "repoMissing": "Repozitoriy topilmadi — ehtimol, oʻchirilgan. Yangisini yarating.",
+          "forbidden": "GitHub bu repozitoriyga ruxsat bermadi.",
+          "rateLimited": "GitHub soʻrovlarni vaqtincha chekladi. Bir necha daqiqadan soʻng urinib koʻring.",
+          "unavailable": "GitHub hozir mavjud emas. Yana urinib koʻring.",
+          "failed": "Saytni yuklab boʻlmadi. Yana urinib koʻring."
+        }
       }
     },
     "zip": {
@@ -408,9 +447,9 @@
         "limit": "Bugungi tahrirlar tugadi (kuniga {limit} ta). Ertaga limit yangilanadi, Pro tarifida esa tahrirlar 10 baravar koʻp.",
         "rejected": "Bu oʻzgarishni sayt toʻgʻri qoladigan qilib bajara olmadim. Boshqacha yoki qismlarga boʻlib yozib koʻring.",
         "conflict": "Men ishlayotganimda sayt oʻzgardi. Iltimos, soʻrovni takrorlang.",
-        "githubSoon": "GitHub-ga yuklash tez orada «Integratsiyalar» boʻlimida paydo boʻladi.",
         "regenerate": "Saytni qaytadan yaratish uchun yangi loyiha oching — generatsiya 1 kredit sarflaydi. Bu yerda esa matnlar, bloklar va ranglarni oʻzgartira olaman.",
-        "emptyAnswer": "Men sayt matnlari, bloklari, ranglari va shriftlarini oʻzgartira olaman. Nimani oʻzgartirishni yozing."
+        "emptyAnswer": "Men sayt matnlari, bloklari, ranglari va shriftlarini oʻzgartira olaman. Nimani oʻzgartirishni yozing.",
+        "githubConfirm": "GitHub’ga yuklashga tayyor. Quyidagi tugmani bosing, repozitoriy nomini tekshiring va tasdiqlang."
       },
       "undo": "Bekor qilish",
       "undone": "Tahrir bekor qilindi",

@@ -285,6 +285,45 @@
       "errors": {
         "unauthorized": "Your session has ended — please sign in again.",
         "generic": "Could not disconnect GitHub. Please try again."
+      },
+      "export": {
+        "cta": "Publish to GitHub",
+        "updateCta": "Update on GitHub",
+        "connectFirst": "Connect GitHub",
+        "title": "Publish to GitHub",
+        "description": "The website code will be pushed to @{login} in one commit.",
+        "modeUpdate": "Update {repo}",
+        "modeUpdateHint": "A new commit with the current website version",
+        "modeCreate": "Create a new repository",
+        "repoName": "Repository name",
+        "repoNameHint": "github.com/{login}/… — Latin letters, digits, “-”, “_” and “.”",
+        "repoNameInvalid": "Only Latin letters, digits, “-”, “_” and “.” — up to 100 characters.",
+        "private": "Private repository",
+        "privateHint": "Only you can see the code.",
+        "publicHint": "Everyone can see the code — good for a portfolio.",
+        "cancel": "Cancel",
+        "confirm": "Create and publish",
+        "confirmUpdate": "Update",
+        "pending": "Publishing…",
+        "created": "Website published to GitHub",
+        "updated": "Repository updated",
+        "doneText": "The website code is in {repo}. You can publish it on Vercel right away.",
+        "openRepo": "Open on GitHub",
+        "deployVercel": "Deploy on Vercel",
+        "toIntegrations": "Go to Integrations",
+        "errors": {
+          "unauthorized": "Your session has ended — please sign in again.",
+          "invalid": "Check the repository name.",
+          "notFound": "Project not found.",
+          "noSite": "Generate the website first.",
+          "notConnected": "GitHub is not connected or access was revoked — connect it again.",
+          "nameTaken": "A repository with this name already exists — choose another name.",
+          "repoMissing": "Repository not found — it may have been deleted. Create a new one.",
+          "forbidden": "GitHub denied access to this repository.",
+          "rateLimited": "GitHub is limiting requests. Try again in a few minutes.",
+          "unavailable": "GitHub is unavailable right now. Please try again.",
+          "failed": "Could not publish the website. Please try again."
+        }
       }
     },
     "zip": {
@@ -408,9 +447,9 @@
         "limit": "You've used all edits for today ({limit} per day). The limit resets tomorrow, and Pro has 10 times more edits.",
         "rejected": "I couldn't make this change while keeping the website correct. Try wording it differently or in smaller steps.",
         "conflict": "The website changed while I was working. Please repeat the request.",
-        "githubSoon": "Uploading to GitHub is coming soon — in the Integrations section.",
         "regenerate": "To build the website again, create a new project — generation uses 1 credit. Here I can change texts, sections and colors.",
-        "emptyAnswer": "I can change the website's texts, sections, colors and fonts. Tell me what to change."
+        "emptyAnswer": "I can change the website's texts, sections, colors and fonts. Tell me what to change.",
+        "githubConfirm": "Ready to publish to GitHub. Press the button below, check the repository name and confirm."
       },
       "undo": "Undo",
       "undone": "Edit undone",

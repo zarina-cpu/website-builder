@@ -7,6 +7,10 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { undoEditAction } from "@/app/[locale]/dashboard/workspace/[projectId]/actions";
+import {
+  GitHubExportButton,
+  type GitHubExportTarget,
+} from "@/components/integrations/github-export";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
@@ -36,6 +40,7 @@ export function ChatPanel({
   initialMessages,
   initialUsage,
   hasSite,
+  github,
   onEdited,
   className,
 }: {
@@ -45,6 +50,8 @@ export function ChatPanel({
   initialMessages: ChatMessage[];
   initialUsage: { used: number; limit: number };
   hasSite: boolean;
+  /** Выгрузка в GitHub по команде в чате — кнопка с подтверждением под ответом. */
+  github: GitHubExportTarget;
   onEdited: (edit: EditApplied) => void;
   className?: string;
 }) {
@@ -243,6 +250,9 @@ export function ChatPanel({
                 )}
               >
                 {m.content}
+                {m.role === "assistant" && m.action === "github_export" && hasSite && (
+                  <GitHubExportButton target={github} size="sm" className="mt-2" />
+                )}
                 {m.role === "assistant" && m.action === "edit" && (
                   <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span className="text-primary flex items-center gap-1 font-medium">

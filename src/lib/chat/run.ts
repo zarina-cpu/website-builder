@@ -7,7 +7,7 @@ import type { ChatEvent, ChatMessage } from "./events";
 
 /** Тексты ассистента, которые пишет не модель (лимит, отказ, «скоро»). */
 export type ChatTextKey =
-  "limit" | "rejected" | "conflict" | "githubSoon" | "regenerate" | "emptyAnswer";
+  "limit" | "rejected" | "conflict" | "githubConfirm" | "regenerate" | "emptyAnswer";
 
 export type ChatStore = {
   usage: () => Promise<{ used: number; limit: number }>;
@@ -109,7 +109,7 @@ export async function runChatTurn({
       case "answered":
         return reply(state.reply?.trim() || (await store.text(locale(), "emptyAnswer")), "answer");
       case "github_export":
-        return reply(await store.text(locale(), "githubSoon"), "github_export");
+        return reply(await store.text(locale(), "githubConfirm"), "github_export");
       case "regenerate":
         return reply(await store.text(locale(), "regenerate"), "answer");
       default:

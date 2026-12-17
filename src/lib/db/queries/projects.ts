@@ -21,6 +21,7 @@ export function listProjects(userId: string) {
       locales: projects.locales,
       defaultLocale: projects.defaultLocale,
       updatedAt: projects.updatedAt,
+      githubRepoUrl: projects.githubRepoUrl,
       /** Сайт уже сгенерирован (есть текущая версия). */
       hasSite: sql<boolean>`${projects.currentVersionId} is not null`,
     })
@@ -64,4 +65,12 @@ export async function softDeleteProject(userId: string, projectId: string) {
     .where(and(eq(projects.id, projectId), eq(projects.userId, userId), notDeleted))
     .returning({ id: projects.id });
   return rows.length > 0;
+}
+
+/** Ссылка на репозиторий GitHub, куда выгружен сайт проекта (шаг 6.4). */
+export async function setProjectRepoUrl(userId: string, projectId: string, url: string | null) {
+  await getDb()
+    .update(projects)
+    .set({ githubRepoUrl: url })
+    .where(and(eq(projects.id, projectId), eq(projects.userId, userId), notDeleted));
 }

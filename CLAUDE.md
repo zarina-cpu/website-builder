@@ -298,7 +298,11 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `/api/github/connect` → GitHub (scope `repo read:user`) → `/api/github/callback`: `state` в httpOnly-cookie + проверка пользователя сессии (`src/lib/github/state.ts`), обмен кода — `src/lib/github/oauth.ts`. Токен — AES-256-GCM (`src/lib/crypto/token.ts`, ключ `TOKEN_ENCRYPTION_KEY`) в `integrations`; запросы — `src/lib/db/queries/integrations.ts` (`getGitHubToken()` — только сервер, для шага 6.4). Подробно — SPEC §5.1.
   - «Интеграции»: карточка GitHub (`src/components/integrations/github-connect.tsx`) — подключить / аккаунт / отключить с подтверждением (отзыв доступа в GitHub); результат возврата — тостом по `?github=…`. Без ключей OAuth App кнопка неактивна («сервис не настроен»).
   - Нужны ключи OAuth App в `.env.local`: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (Callback URL — `http://localhost:3000/api/github/callback`). `TOKEN_ENCRYPTION_KEY` уже сгенерирован в `.env.local`.
-- [ ] 6.4 Агент с GitHub MCP: создание репозитория и загрузка файлов по кнопке и по команде в чате
+- [x] 6.4 Агент с GitHub MCP: создание репозитория и загрузка файлов по кнопке и по команде в чате
+  - `src/lib/github/`: `mcp-client.ts` (официальный удалённый GitHub MCP, белый список `get_me` / `create_repository` / `push_files`), `rest-client.ts` (запасной путь через REST API), `github-client.ts` (выбор), `export.ts` (`exportToGitHub` — сценарий задан кодом, модель инструменты не выбирает). Подробно — SPEC §5.3.
+  - `POST /api/github/export` (создать репозиторий или новый коммит в уже выгруженный), ссылка — `projects.github_repo_url` (`setProjectRepoUrl`).
+  - Диалог подтверждения `GitHubExportButton` — в шапке рабочей области, в «Интеграциях» и под ответом чата на «загрузи на GitHub». После выгрузки — ссылки на репозиторий и «Опубликовать на Vercel».
+  - Настоящая выгрузка требует ключей OAuth App (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`) и подключённого GitHub. Если GitHub MCP не примет токен OAuth App — сработает REST.
 
 ### Этап 7. Оплата
 - [ ] 7.1 Продукты и цены в Stripe (Pro + пакет кредитов), Checkout
