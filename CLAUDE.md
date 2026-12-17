@@ -291,7 +291,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 ### Этап 6. Экспорт и GitHub
 - [x] 6.1 Генератор проекта: JSON → самостоятельный Next.js + Tailwind проект
   - `buildExportProject({ site, name })` (`src/lib/export/`) → `{ slug, files }`: сгенерированные настройки и страницы (`project.ts`) + исходники секций и схемы, скопированные как есть по тем же путям (`sources.ts`, обход импортов; тесты/примеры не копируются, пакеты — по белому списку). Подробно — SPEC §5.2.
-  - ⚠️ Секции и схема сайта (`src/components/site-sections`, `src/lib/site-schema`) попадают в проекты пользователей: импортировать в них можно только `next`, `react`, `lucide-react`, `zod`, `cn` и друг друга; никаких `server-only`, `process.env`, `@/i18n` и т. п. Это проверяет тест `src/lib/export/export.test.ts`.
+  - ⚠️ Секции и схема сайта (`src/components/site-sections`, `src/lib/site-schema`) попадают в проекты пользователей: импортировать в них можно только `next`, `react`, `lucide-react`, `zod`, `cn` и друг друга; никаких `server-only`, `process.env`, `@/i18n` и т. п. Это проверяет тест `src/lib/export/export.test.ts`. Экспорт читает эти файлы с диска, поэтому на Vercel они добавлены в функции через `src/lib/export/tracing.ts` (`outputFileTracingIncludes`); новый файл вне этих папок — допишите туда, иначе выгрузка на сайте упадёт (тест это ловит).
   - Проверено: экспорт примера кофейни собирается `npm run build` (4 языка — статические страницы) и выглядит как превью; переключатель языков в шапке — только в экспорте.
 - [x] 6.2 Кнопка «Скачать ZIP»
   - `GET /api/export/zip?projectId=` → архив `<slug>.zip` с папкой проекта (`src/lib/export/zip.ts`, `jszip`); только владелец, пока сайта нет — 409 `noSite`. Подробно — SPEC §5.2.
