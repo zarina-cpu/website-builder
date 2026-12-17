@@ -214,7 +214,6 @@
     },
     "pricing": {
       "title": "Plans and packs",
-      "soon": "Payments coming soon",
       "perMonth": "/ mo",
       "oneTime": "one-time",
       "chatEdits": "{count, plural, one {# chat edit} other {# chat edits}} per day",
@@ -229,7 +228,8 @@
         "description": "For people who build websites regularly",
         "f1": "{count, plural, one {# generation} other {# generations}} every month",
         "f3": "Unused generations don't carry over",
-        "cta": "Upgrade to Pro"
+        "cta": "Upgrade to Pro",
+        "current": "Your plan"
       },
       "pack": {
         "name": "Generation pack",
@@ -238,7 +238,8 @@
         "f2": "Never expire — use them anytime",
         "f3": "Buy as many times as you like",
         "cta": "Buy pack"
-      }
+      },
+      "notConfigured": "Payments are not set up yet"
     },
     "history": {
       "title": "Generation history",
@@ -253,6 +254,31 @@
         "subscription_renewal": "Pro renewal",
         "subscription_reset": "Pro generations reset"
       }
+    },
+    "checkout": {
+      "redirecting": "Redirecting to checkout…",
+      "canceled": "Payment cancelled — you were not charged.",
+      "errors": {
+        "unauthorized": "Your session has ended — please sign in again.",
+        "invalid": "Could not start the payment. Refresh the page.",
+        "notConfigured": "Payments are not set up yet.",
+        "alreadyPro": "You are already on Pro.",
+        "unavailable": "The payment service is unavailable right now. Please try again."
+      }
+    },
+    "success": {
+      "pageTitle": "Payment",
+      "paid": "Payment received",
+      "waiting": "Adding your generations — this usually takes a few seconds.",
+      "donePro": "Pro plan is active",
+      "doneCredits": "Generations added",
+      "balance": "Available now: {count, plural, one {# generation} other {# generations}}.",
+      "open": "Payment not completed",
+      "openText": "You were not charged. Go back to Billing to try again.",
+      "notFound": "Payment not found",
+      "notFoundText": "Check the history in Billing.",
+      "toProjects": "To projects",
+      "toBilling": "To Billing"
     }
   },
   "Integrations": {

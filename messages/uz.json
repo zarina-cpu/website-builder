@@ -214,7 +214,6 @@
     },
     "pricing": {
       "title": "Tariflar va paketlar",
-      "soon": "Toʻlov tez orada",
       "perMonth": "/ oy",
       "oneTime": "bir martalik",
       "chatEdits": "Kuniga chatda {count} ta tahrir",
@@ -229,7 +228,8 @@
         "description": "Muntazam sayt yaratadiganlar uchun",
         "f1": "Har oy {count} ta yaratish",
         "f3": "Ishlatilmagan yaratishlar keyingi oyga oʻtmaydi",
-        "cta": "Pro’ga oʻtish"
+        "cta": "Pro’ga oʻtish",
+        "current": "Sizning tarifingiz"
       },
       "pack": {
         "name": "Yaratishlar paketi",
@@ -238,7 +238,8 @@
         "f2": "Kuyib ketmaydi — xohlagan vaqtda foydalaning",
         "f3": "Istalgancha marta sotib olish mumkin",
         "cta": "Paket sotib olish"
-      }
+      },
+      "notConfigured": "Toʻlov hali sozlanmagan"
     },
     "history": {
       "title": "Yaratishlar tarixi",
@@ -253,6 +254,31 @@
         "subscription_renewal": "Pro uzaytirilishi",
         "subscription_reset": "Pro yaratishlari yangilanishi"
       }
+    },
+    "checkout": {
+      "redirecting": "Toʻlovga oʻtilmoqda…",
+      "canceled": "Toʻlov bekor qilindi — pul yechilmadi.",
+      "errors": {
+        "unauthorized": "Sessiya tugadi — qaytadan kiring.",
+        "invalid": "Toʻlovni boshlab boʻlmadi. Sahifani yangilang.",
+        "notConfigured": "Toʻlov hali sozlanmagan.",
+        "alreadyPro": "Sizda allaqachon Pro tarifi bor.",
+        "unavailable": "Toʻlov xizmati hozir mavjud emas. Yana urinib koʻring."
+      }
+    },
+    "success": {
+      "pageTitle": "Toʻlov",
+      "paid": "Toʻlov qabul qilindi",
+      "waiting": "Yaratishlar qoʻshilmoqda — odatda bir necha soniya ketadi.",
+      "donePro": "Pro tarifi ulandi",
+      "doneCredits": "Yaratishlar qoʻshildi",
+      "balance": "Hozir mavjud: {count} ta yaratish.",
+      "open": "Toʻlov yakunlanmadi",
+      "openText": "Pul yechilmadi. Qayta urinish uchun «Toʻlov» boʻlimiga qayting.",
+      "notFound": "Toʻlov topilmadi",
+      "notFoundText": "«Toʻlov» boʻlimidagi tarixni tekshiring.",
+      "toProjects": "Loyihalarga",
+      "toBilling": "«Toʻlov» boʻlimiga"
     }
   },
   "Integrations": {

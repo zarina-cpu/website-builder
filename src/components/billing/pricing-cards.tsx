@@ -1,8 +1,11 @@
 import { Check } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { CheckoutButton } from "./checkout-button";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -19,10 +22,20 @@ import {
   PRO_PERIOD_CREDITS,
   PRO_PRICE_USD,
 } from "@/lib/billing/plans";
+import type { BillingProduct } from "@/lib/stripe/products";
 import { cn } from "@/lib/utils";
 
-/** Тарифы и пакет. Покупка подключится вместе со Stripe (этап 7) — пока кнопки неактивны. */
-export async function PricingCards() {
+/**
+ * Тарифы и пакет. Покупка — Stripe Checkout (шаг 7.1); без ключей Stripe кнопки неактивны.
+ * `plan` — текущий тариф пользователя: у Pro кнопка подписки заменяется на «Ваш тариф».
+ */
+export async function PricingCards({
+  plan: currentPlan,
+  configured,
+}: {
+  plan: "free" | "pro";
+  configured: boolean;
+}) {
   const t = await getTranslations("Billing.pricing");
   const format = await getFormatter();
   const usd = (value: number) =>
@@ -50,6 +63,7 @@ export async function PricingCards() {
         t("pro.f3"),
       ],
       cta: t("pro.cta"),
+      product: "pro" as BillingProduct,
       highlighted: true,
     },
     {
@@ -58,6 +72,7 @@ export async function PricingCards() {
       period: t("oneTime"),
       features: [t("pack.f1", { count: PACK_CREDITS }), t("pack.f2"), t("pack.f3")],
       cta: t("pack.cta"),
+      product: "credits" as BillingProduct,
     },
   ] as const;
 
@@ -65,7 +80,7 @@ export async function PricingCards() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-heading text-xl font-semibold">{t("title")}</h2>
-        <Badge variant="outline">{t("soon")}</Badge>
+        {!configured && <Badge variant="outline">{t("notConfigured")}</Badge>}
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((plan) => (
@@ -96,21 +111,37 @@ export async function PricingCards() {
                 ))}
               </ul>
             </CardContent>
-            {plan.cta && (
+            {"product" in plan && (
               <CardFooter>
-                {/* Оплата через Stripe Checkout — шаг 7.1 */}
-                <Button
-                  className="w-full"
-                  variant={plan.key === "pro" ? "default" : "outline"}
-                  disabled
-                >
-                  {plan.cta}
-                </Button>
+                {plan.product === "pro" && currentPlan === "pro" ? (
+                  <Button className="w-full" variant="secondary" disabled>
+                    {t("pro.current")}
+                  </Button>
+                ) : (
+                  <CheckoutButton
+                    product={plan.product}
+                    className="w-full"
+                    variant={plan.key === "pro" ? "default" : "outline"}
+                    disabled={!configured}
+                  >
+                    {plan.cta}
+                  </CheckoutButton>
+                )}
               </CardFooter>
             )}
           </Card>
         ))}
       </div>
     </section>
+  );
+}
+
+export function PricingCardsSkeleton() {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      {[0, 1, 2].map((i) => (
+        <Skeleton key={i} className="h-80" />
+      ))}
+    </div>
   );
 }

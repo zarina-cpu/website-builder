@@ -393,6 +393,11 @@ ZIP (шаг 6.2): `GET /api/export/zip?projectId=` (`src/app/api/export/zip/rout
 
 Success-страница **ничего не начисляет**, а только ждёт обновления баланса.
 
+**Реализация (шаг 7.1).**
+- Товары и цены — `BILLING_PRODUCTS` (`src/lib/stripe/products.ts`, суммы из `plans.ts`, lookup_key `aiwb_pro_monthly` / `aiwb_credits_20`). `npm run stripe:setup` (`scripts/stripe-setup.mts`) создаёт их в Stripe без дублей (поиск по lookup_key; при смене цены — новая цена, старая архивируется) и пишет `STRIPE_PRICE_PRO` / `STRIPE_PRICE_CREDITS` в `.env.local`. Только `sk_test_…`, если не передать `--live`.
+- `POST /api/stripe/checkout { product: "pro" | "credits", locale }` → `{ url }` | `{ error }` (`unauthorized` 401, `invalid` 400, `notConfigured` 503, `alreadyPro` 409, `unavailable` 502). Логика — `createCheckoutSession()` (`src/lib/stripe/checkout.ts`): клиент Stripe создаётся один раз (idempotency key `customer-<userId>`, сохраняется в `profiles.stripe_customer_id` только если там пусто), `client_reference_id` и `metadata { user_id, product }` — в сессии и в `subscription_data` / `payment_intent_data`. Язык Checkout: `ru` / `en`, для узбекского — `auto`.
+- `/[locale]/dashboard/billing/success?session_id=` — статус сессии из Stripe (`getCheckoutStatus`, чужая сессия → «не найден»): «оплата не завершена» / «начисляем…» (обновление раз в 3 с до минуты) / «готово» — когда webhook записал `payments` по этой сессии или профиль уже Pro. Отмена → `?checkout=canceled` → сообщение.
+
 ### 6.3 Webhook `POST /api/stripe/webhook`
 1. Читаем raw body, `stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET)`. Неверная подпись → `400`.
 2. `INSERT INTO stripe_events(id) ON CONFLICT DO NOTHING`. Если событие уже было → `200` без обработки (идемпотентность).

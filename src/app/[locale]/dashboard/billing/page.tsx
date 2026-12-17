@@ -4,8 +4,11 @@ import { Suspense } from "react";
 
 import { CreditHistory, CreditHistorySkeleton } from "@/components/billing/credit-history";
 import { CurrentPlan, CurrentPlanSkeleton } from "@/components/billing/current-plan";
-import { PricingCards } from "@/components/billing/pricing-cards";
+import { CheckoutResultToast } from "@/components/billing/checkout-result-toast";
+import { PricingCards, PricingCardsSkeleton } from "@/components/billing/pricing-cards";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { stripeConfig } from "@/lib/stripe/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Dashboard.nav");
@@ -20,10 +23,22 @@ export default async function BillingPage() {
       <Suspense fallback={<CurrentPlanSkeleton />}>
         <CurrentPlan />
       </Suspense>
-      <PricingCards />
+      <Suspense fallback={<PricingCardsSkeleton />}>
+        <Pricing />
+      </Suspense>
+      <Suspense>
+        <CheckoutResultToast />
+      </Suspense>
       <Suspense fallback={<CreditHistorySkeleton />}>
         <CreditHistory />
       </Suspense>
     </>
+  );
+}
+
+async function Pricing() {
+  const current = await getCurrentUser();
+  return (
+    <PricingCards plan={current?.profile.plan ?? "free"} configured={stripeConfig() !== null} />
   );
 }

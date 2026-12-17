@@ -35,6 +35,7 @@ npm test             # юнит-тесты (Vitest), npm run test:watch — в �
 npm run db:check     # проверить подключение к Neon (Postgres + Auth)
 npm run ai:check     # проверить ключ Gemini: по запросу к каждой модели
 npm run ai:try       # живая генерация сайта всеми агентами (тратит запросы Gemini)
+npm run stripe:setup # создать товары и цены в Stripe (тестовый ключ) → STRIPE_PRICE_* в .env.local
 npm run db:generate  # создать SQL-миграцию из src/lib/db/schema.ts
 npm run db:migrate   # применить миграции к текущей ветке Neon
 npm run db:studio    # просмотр базы в браузере (Drizzle Studio)
@@ -305,7 +306,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Настоящая выгрузка требует ключей OAuth App (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`) и подключённого GitHub. Если GitHub MCP не примет токен OAuth App — сработает REST.
 
 ### Этап 7. Оплата
-- [ ] 7.1 Продукты и цены в Stripe (Pro + пакет кредитов), Checkout
+- [x] 7.1 Продукты и цены в Stripe (Pro + пакет кредитов), Checkout
+  - Товары — `src/lib/stripe/products.ts` (цены из `plans.ts`); `npm run stripe:setup` создаёт их в Stripe (только тестовый ключ) и записывает `STRIPE_PRICE_*` в `.env.local`. Клиент Stripe — `src/lib/stripe/server.ts` (`stripeConfig()`, `getStripe()`, только сервер).
+  - `POST /api/stripe/checkout` → ссылка на оплату Stripe (`createCheckoutSession`, клиент Stripe — `profiles.stripe_customer_id`). Кнопки «Перейти на Pro» / «Купить пакет» — `CheckoutButton`; без ключей — неактивны с плашкой «Оплата пока не настроена». Подробно — SPEC §6.2.
+  - Страница после оплаты `/dashboard/billing/success` ничего не начисляет — ждёт webhook (шаг 7.2) и обновляется сама.
 - [ ] 7.2 Webhook: проверка подписи, идемпотентность, начисление кредитов/активация Pro
 - [ ] 7.3 Раздел «Оплата»: тариф, кредиты, история; блокировка генерации при 0 кредитов
 
