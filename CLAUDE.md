@@ -339,7 +339,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Переменные Production в Vercel (`vercel env ls`): база, Neon Auth, `TOKEN_ENCRYPTION_KEY` (тот же, что локально — иначе не расшифровать токены GitHub), Gemini, Stripe (тестовый режим), `NEXT_PUBLIC_APP_URL` = адрес сайта, `STRIPE_WEBHOOK_SECRET` — от webhook на `/api/stripe/webhook` (создан через API Stripe, события `HANDLED_EVENTS`). `GENERATION_FAKE_AI` и `E2E_TEST_*` на сайт не переносятся.
   - ⚠️ Значения из `.env.local` переносить **без кавычек**: Next.js убирает их локально, Vercel — нет (из-за `"…"` в `DATABASE_URL` кабинет падал с React #441, `ENOTFOUND base`).
   - Neon Auth: адрес сайта — в доверенных (`neon neon-auth domain list`), localhost тоже разрешён.
-  - Осталось: OAuth App GitHub для адреса сайта (callback `https://website-builder-eight-chi.vercel.app/api/github/callback`, ключи — в Vercel); свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth; источник фото для сайтов.
+  - GitHub: у сайта свой OAuth App «AI Website Builder» (callback `https://website-builder-eight-chi.vercel.app/api/github/callback`, токены без срока действия), ключи — только в Vercel; для localhost — отдельный OAuth App из `.env.local`.
+  - Осталось: свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth; источник фото для сайтов.
 
 ---
 
