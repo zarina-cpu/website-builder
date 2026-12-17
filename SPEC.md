@@ -414,8 +414,13 @@ Success-страница **ничего не начисляет**, а тольк
 
 4. Ответ `200` быстро. Ошибка обработки → `500`, Stripe повторит (строку в `stripe_events` удаляем в той же транзакции при откате).
 
+**Реализация (шаг 7.2).**
+- `POST /api/stripe/webhook` (`src/app/api/stripe/webhook/route.ts`): сырое тело + `stripe.webhooks.constructEvent` (нет / неверная подпись → `400`, нет `STRIPE_WEBHOOK_SECRET` → `503`), необрабатываемые типы → `200 { ignored }`. Обрабатываются `HANDLED_EVENTS`: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`.
+- Решение по событию — `decideBillingAction()` (`src/lib/stripe/webhook.ts`, без базы): `grantPack` (оплаченный Checkout `mode=payment`, `metadata.product=credits`), `syncSubscription` (Checkout подписки, обновление подписки, неудачная оплата — только таблица `subscriptions`), `renewPro` (`invoice.paid` с `billing_reason` `subscription_create` / `subscription_cycle`; подписка — `invoice.parent.subscription_details`), `endPro` (`customer.subscription.deleted`). Период подписки — из `items.data[0].current_period_*`.
+- Выполнение — `processStripeEvent()` (`src/lib/db/queries/stripe-events.ts`): одна транзакция — `INSERT stripe_events ON CONFLICT DO NOTHING` (повтор → `duplicate`), блокировка профиля, действие. Ошибка → откат всего и `500`. Пользователь — `metadata.user_id` (если профиль есть и его клиент Stripe не чужой), иначе по `stripe_customer_id`; не найден → `noOwner` (событие записано, без начислений). Платёж — в `payments` с уникальными `stripe_checkout_session_id` / `stripe_invoice_id`: одна покупка не начисляется дважды даже разными событиями. Продление Pro: остаток тарифа сгорает (`subscription_reset`, без `stripe_event_id` — уникальность по событию у начисления), затем `plan_credits = 50` (`subscription_renewal`). Отмена: если нет другой живой подписки (`active` / `trialing` / `past_due`) — `plan = free`, `plan_credits = 0`.
+
 ### 6.4 Локальная разработка
-`stripe listen --forward-to localhost:3000/api/stripe/webhook` — выдаёт `STRIPE_WEBHOOK_SECRET` для `.env.local`. Тестовые карты Stripe, test-mode ключи.
+`stripe listen --forward-to localhost:3000/api/stripe/webhook` — выдаёт `STRIPE_WEBHOOK_SECRET` для `.env.local`. Тестовые карты Stripe, test-mode ключи. Без Stripe CLI webhook проверяется переотправкой настоящих событий из API Stripe, подписанных локальным секретом (`stripe.webhooks.generateTestHeaderString`). В продакшене — endpoint в Stripe Dashboard → Developers → Webhooks на `https://<домен>/api/stripe/webhook` с событиями из `HANDLED_EVENTS` (шаг 8.4).
 
 ---
 

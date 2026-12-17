@@ -310,7 +310,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Товары — `src/lib/stripe/products.ts` (цены из `plans.ts`); `npm run stripe:setup` создаёт их в Stripe (только тестовый ключ) и записывает `STRIPE_PRICE_*` в `.env.local`. Клиент Stripe — `src/lib/stripe/server.ts` (`stripeConfig()`, `getStripe()`, только сервер).
   - `POST /api/stripe/checkout` → ссылка на оплату Stripe (`createCheckoutSession`, клиент Stripe — `profiles.stripe_customer_id`). Кнопки «Перейти на Pro» / «Купить пакет» — `CheckoutButton`; без ключей — неактивны с плашкой «Оплата пока не настроена». Подробно — SPEC §6.2.
   - Страница после оплаты `/dashboard/billing/success` ничего не начисляет — ждёт webhook (шаг 7.2) и обновляется сама.
-- [ ] 7.2 Webhook: проверка подписи, идемпотентность, начисление кредитов/активация Pro
+- [x] 7.2 Webhook: проверка подписи, идемпотентность, начисление кредитов/активация Pro
+  - `POST /api/stripe/webhook`: подпись по сырому телу; событие → действие (`decideBillingAction`, `src/lib/stripe/webhook.ts`) → одна транзакция с записью в `stripe_events` (`processStripeEvent`, `src/lib/db/queries/stripe-events.ts`). Подробно — SPEC §6.3.
+  - Пакет: +20 бонусных. Pro: `invoice.paid` → `plan = pro`, 50 генераций тарифа (остаток сгорает); отмена подписки → Free. Одна покупка не начисляется дважды (уникальные id сессии / счёта в `payments`).
+  - Локально без Stripe CLI `STRIPE_WEBHOOK_SECRET` сгенерирован в `.env.local`; при `stripe listen` замените его секретом, который выдаст CLI.
 - [ ] 7.3 Раздел «Оплата»: тариф, кредиты, история; блокировка генерации при 0 кредитов
 
 ### Этап 8. Полировка и запуск
