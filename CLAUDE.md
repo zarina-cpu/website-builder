@@ -32,6 +32,7 @@ npm run format       # отформатировать код (Prettier)
 npm run format:check # проверить форматирование
 npm run i18n:check   # одинаковые ключи во всех messages/*.json
 npm test             # юнит-тесты (Vitest), npm run test:watch — в режиме наблюдения
+npm run test:coverage # покрытие тестами (отчёт в coverage/)
 npm run db:check     # проверить подключение к Neon (Postgres + Auth)
 npm run ai:check     # проверить ключ Gemini: по запросу к каждой модели
 npm run ai:try       # живая генерация сайта всеми агентами (тратит запросы Gemini)
@@ -328,7 +329,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Ошибки страниц: `src/app/[locale]/error.tsx`, `dashboard/error.tsx` (общий `ErrorState` в `src/components/common/`, тексты `Errors.*`), `src/app/global-error.tsx` (без next-intl — тексты внутри файла). Загрузка раздела — `dashboard/loading.tsx`.
   - Лимиты API — `src/lib/rate-limit/` (`hitRateLimit(userId, bucket)`, числа — `buckets.ts`), таблица `rate_limits` (миграция `0003_rate_limits`). Подключены к ZIP, GitHub (выгрузка и подключение), Checkout и порталу Stripe; генерация и чат — свои лимиты (шаги 4.4, 5.2). Новый маршрут с внешними вызовами — добавьте ему bucket. Подробно — SPEC §7.
   - Пустые состояния и скелетоны уже были в разделах; кабинет проверен на ширине 375 px (ничего не вылезает).
-- [ ] 8.3 Тесты (схема, агенты на моках, webhook), проверка переводов
+- [x] 8.3 Тесты (схема, агенты на моках, webhook), проверка переводов
+  - Переводы — `src/i18n/messages.test.ts`: одинаковые ключи без пустых строк, одинаковые подстановки ICU (`{count}`, plural), в uz-Cyrl нет латиницы, кроме названий (AI, GitHub, Pro …), uz-Cyrl в основном совпадает с транслитерацией uz. Новое латинское название в uz-Cyrl — добавьте в список разрешённых в тесте.
+  - Маршруты API (`route.test.ts` рядом с маршрутом): generate (поток SSE в режиме заглушек, без ключа Gemini кредит не трогается, 402/409/429), chat, export/zip (настоящий архив), github/export, stripe/checkout, stripe/portal, stripe/webhook. Внешние сервисы и база — заглушки `vi.mock`.
+  - Лимиты частоты проверены на ветке базы: 25 параллельных запросов → ровно 20 разрешено (атомарный UPSERT). Покрытие `src/lib` + `src/app/api` — ~70 % строк (`npm run test:coverage`); непокрыто в основном `db/queries` — они проверяются вживую.
 - [ ] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, доверенный домен в Neon Auth (`neon neon-auth domain add`), миграции на ветку `main`
 
 ---
