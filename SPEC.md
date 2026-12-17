@@ -426,9 +426,15 @@ Success-страница **ничего не начисляет**, а тольк
 - 0 генераций: сервер не запускает генерацию (`402 noCredits`, шаг 4.4); в рабочей области — «Купить»; диалог нового проекта предупреждает и создаёт проект без генерации («Создать проект»).
 
 ### 6.4 Локальная разработка
-`stripe listen --forward-to localhost:3000/api/stripe/webhook` — выдаёт `STRIPE_WEBHOOK_SECRET` для `.env.local`. Тестовые карты Stripe, test-mode ключи. Без Stripe CLI webhook проверяется переотправкой настоящих событий из API Stripe, подписанных локальным секретом (`stripe.webhooks.generateTestHeaderString`). В продакшене — endpoint в Stripe Dashboard → Developers → Webhooks на `https://<домен>/api/stripe/webhook` с событиями из `HANDLED_EVENTS` (шаг 8.4).
+`stripe listen --forward-to localhost:3000/api/stripe/webhook` — выдаёт `STRIPE_WEBHOOK_SECRET` для `.env.local`. Тестовые карты Stripe, test-mode ключи. Без Stripe CLI webhook проверяется переотправкой настоящих событий из API Stripe, подписанных локальным секретом (`stripe.webhooks.generateTestHeaderString`). В продакшене — endpoint в Stripe Dashboard → Developers → Webhooks на `https://<домен>/api/stripe/webhook` с событиями из `HANDLED_EVENTS` (шаг 8.4: создан для `https://website-builder-eight-chi.vercel.app/api/stripe/webhook` в тестовом режиме, секрет — только в Vercel).
 
 ---
+
+## 6.5 Публикация (Vercel)
+
+- Проект Vercel `website-builder` привязан к GitHub `zarina-cpu/website-builder`: push в `main` → production-деплой. Функции — в `fra1` (`vercel.json`), рядом с Neon (Франкфурт).
+- Переменные окружения — только в Vercel (Production), значения без кавычек. `NEXT_PUBLIC_APP_URL` — адрес сайта (ссылки Stripe, GitHub callback, sitemap, canonical).
+- Сервисы, привязанные к адресу: доверенный домен Neon Auth, webhook Stripe, OAuth App GitHub (callback `/api/github/callback`). Новый домен → обновить все три.
 
 ## 7. Безопасность (сводка)
 

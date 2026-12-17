@@ -333,7 +333,13 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Переводы — `src/i18n/messages.test.ts`: одинаковые ключи без пустых строк, одинаковые подстановки ICU (`{count}`, plural), в uz-Cyrl нет латиницы, кроме названий (AI, GitHub, Pro …), uz-Cyrl в основном совпадает с транслитерацией uz. Новое латинское название в uz-Cyrl — добавьте в список разрешённых в тесте.
   - Маршруты API (`route.test.ts` рядом с маршрутом): generate (поток SSE в режиме заглушек, без ключа Gemini кредит не трогается, 402/409/429), chat, export/zip (настоящий архив), github/export, stripe/checkout, stripe/portal, stripe/webhook. Внешние сервисы и база — заглушки `vi.mock`.
   - Лимиты частоты проверены на ветке базы: 25 параллельных запросов → ровно 20 разрешено (атомарный UPSERT). Покрытие `src/lib` + `src/app/api` — ~70 % строк (`npm run test:coverage`); непокрыто в основном `db/queries` — они проверяются вживую.
-- [ ] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, доверенный домен в Neon Auth (`neon neon-auth domain add`), миграции на ветку `main`
+- [x] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, доверенный домен в Neon Auth (`neon neon-auth domain add`), миграции на ветку `main`
+  - Сайт: https://website-builder-eight-chi.vercel.app (проект Vercel `website-builder`, регион `fra1` — `vercel.json`). Код — публичный репозиторий https://github.com/zarina-cpu/website-builder; **каждый push в `main` сам публикует сайт**. Ручная публикация — `vercel deploy --prod`; логи — `vercel logs --since 30m`.
+  - База одна для разработки и сайта — ветка Neon `main` (так решили): миграции применяются `npm run db:migrate` сразу для обоих, локальные проверки меняют настоящие данные.
+  - Переменные Production в Vercel (`vercel env ls`): база, Neon Auth, `TOKEN_ENCRYPTION_KEY` (тот же, что локально — иначе не расшифровать токены GitHub), Gemini, Stripe (тестовый режим), `NEXT_PUBLIC_APP_URL` = адрес сайта, `STRIPE_WEBHOOK_SECRET` — от webhook на `/api/stripe/webhook` (создан через API Stripe, события `HANDLED_EVENTS`). `GENERATION_FAKE_AI` и `E2E_TEST_*` на сайт не переносятся.
+  - ⚠️ Значения из `.env.local` переносить **без кавычек**: Next.js убирает их локально, Vercel — нет (из-за `"…"` в `DATABASE_URL` кабинет падал с React #441, `ENOTFOUND base`).
+  - Neon Auth: адрес сайта — в доверенных (`neon neon-auth domain list`), localhost тоже разрешён.
+  - Осталось: OAuth App GitHub для адреса сайта (callback `https://website-builder-eight-chi.vercel.app/api/github/callback`, ключи — в Vercel); свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth; источник фото для сайтов.
 
 ---
 
