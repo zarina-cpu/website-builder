@@ -1,9 +1,9 @@
 import "server-only";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { payments, profiles } from "@/lib/db/schema";
+import { payments, profiles, subscriptions } from "@/lib/db/schema";
 
 /** Данные профиля для оплаты. */
 export async function getBillingProfile(userId: string) {
@@ -40,4 +40,45 @@ export async function isCheckoutProcessed(userId: string, checkoutSessionId: str
     )
     .limit(1);
   return Boolean(row);
+}
+
+/** Статусы подписки, при которых действует Pro (совпадает с обработкой webhook). */
+export const LIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due"];
+
+/** Текущая подписка Pro пользователя (самая поздняя из действующих) или null. */
+export async function getActiveSubscription(userId: string) {
+  const [row] = await getDb()
+    .select({
+      id: subscriptions.id,
+      status: subscriptions.status,
+      currentPeriodEnd: subscriptions.currentPeriodEnd,
+      cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+    })
+    .from(subscriptions)
+    .where(
+      and(
+        eq(subscriptions.userId, userId),
+        inArray(subscriptions.status, LIVE_SUBSCRIPTION_STATUSES),
+      ),
+    )
+    .orderBy(desc(subscriptions.currentPeriodEnd))
+    .limit(1);
+  return row ?? null;
+}
+
+/** Последние платежи пользователя. */
+export function listPayments(userId: string, limit = 20) {
+  return getDb()
+    .select({
+      id: payments.id,
+      kind: payments.kind,
+      amount: payments.amount,
+      currency: payments.currency,
+      status: payments.status,
+      createdAt: payments.createdAt,
+    })
+    .from(payments)
+    .where(eq(payments.userId, userId))
+    .orderBy(desc(payments.createdAt))
+    .limit(limit);
 }

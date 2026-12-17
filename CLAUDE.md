@@ -314,7 +314,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - `POST /api/stripe/webhook`: подпись по сырому телу; событие → действие (`decideBillingAction`, `src/lib/stripe/webhook.ts`) → одна транзакция с записью в `stripe_events` (`processStripeEvent`, `src/lib/db/queries/stripe-events.ts`). Подробно — SPEC §6.3.
   - Пакет: +20 бонусных. Pro: `invoice.paid` → `plan = pro`, 50 генераций тарифа (остаток сгорает); отмена подписки → Free. Одна покупка не начисляется дважды (уникальные id сессии / счёта в `payments`).
   - Локально без Stripe CLI `STRIPE_WEBHOOK_SECRET` сгенерирован в `.env.local`; при `stripe listen` замените его секретом, который выдаст CLI.
-- [ ] 7.3 Раздел «Оплата»: тариф, кредиты, история; блокировка генерации при 0 кредитов
+- [x] 7.3 Раздел «Оплата»: тариф, кредиты, история; блокировка генерации при 0 кредитов
+  - Подписка: дата продления / «отменена — до …» / «не удалось списать оплату» и «Управлять подпиской» → кабинет Stripe (`POST /api/stripe/portal`, настройку портала создаёт `npm run stripe:setup`). Компоненты — `src/components/billing/` (`current-plan`, `payment-history`, `manage-subscription-button`, `billing-alert`).
+  - История платежей (`listPayments`), плашка `past_due` во всём кабинете. При 0 генераций диалог нового проекта создаёт проект без генерации и ведёт в «Оплату»; сервер в любом случае отвечает `402`. Подробно — SPEC §6.3.
 
 ### Этап 8. Полировка и запуск
 - [ ] 8.1 Публичный лендинг сервиса (все языки)

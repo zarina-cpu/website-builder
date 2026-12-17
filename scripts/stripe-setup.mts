@@ -1,6 +1,7 @@
 /**
  * npm run stripe:setup — создаёт в Stripe товары и цены из src/lib/stripe/products.ts
  * (Pro и пакет кредитов) и записывает их id в .env.local (STRIPE_PRICE_PRO / _CREDITS).
+ * Заодно настраивает кабинет Stripe для управления подпиской (Customer Portal).
  * Повторный запуск ничего не дублирует: цены ищутся по lookup_key. Если цена в plans.ts
  * изменилась — создаётся новая цена, и lookup_key переходит к ней.
  * Работает только с тестовыми ключами (sk_test_…), если не передать --live.
@@ -9,6 +10,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import Stripe from "stripe";
 
+import {
+  findPortalConfiguration,
+  PORTAL_CONFIG_APP,
+  PORTAL_FEATURES,
+} from "../src/lib/stripe/portal";
 import { BILLING_PRODUCTS, CURRENCY } from "../src/lib/stripe/products";
 
 const ENV_FILE = ".env.local";
@@ -59,6 +65,19 @@ for (const def of Object.values(BILLING_PRODUCTS)) {
   if (current) await stripe.prices.update(current.id, { active: false });
   ids[def.envKey] = price.id;
   console.log(`+ ${def.name}: ${current ? "новая цена" : "создан товар и цена"} (${price.id})`);
+}
+
+// Кабинет Stripe для управления подпиской (Customer Portal) — своя настройка, без дублей.
+const portal = await findPortalConfiguration(stripe);
+if (portal) {
+  await stripe.billingPortal.configurations.update(portal, { features: PORTAL_FEATURES });
+  console.log(`✓ Кабинет подписки: настройка обновлена (${portal})`);
+} else {
+  const created = await stripe.billingPortal.configurations.create({
+    features: PORTAL_FEATURES,
+    metadata: { app: PORTAL_CONFIG_APP },
+  });
+  console.log(`+ Кабинет подписки: создана настройка (${created.id})`);
 }
 
 let env = readFileSync(ENV_FILE, "utf8");

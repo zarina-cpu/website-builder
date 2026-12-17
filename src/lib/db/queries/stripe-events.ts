@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
+import { LIVE_SUBSCRIPTION_STATUSES } from "@/lib/db/queries/billing";
 import {
   creditTransactions,
   payments,
@@ -15,9 +16,6 @@ import type { BillingAction, Owner, SubscriptionRow } from "@/lib/stripe/webhook
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
 export type EventResult = "processed" | "duplicate" | "ignored" | "noOwner";
-
-/** Статусы подписки, при которых у пользователя тариф Pro. */
-const LIVE_STATUSES = ["active", "trialing", "past_due"];
 
 /**
  * Выполнить действие по событию Stripe (SPEC §6.3) одной транзакцией вместе с записью
@@ -129,7 +127,7 @@ export async function processStripeEvent(
             and(
               eq(subscriptions.userId, userId),
               ne(subscriptions.id, action.subscription.id),
-              inArray(subscriptions.status, LIVE_STATUSES),
+              inArray(subscriptions.status, LIVE_SUBSCRIPTION_STATUSES),
             ),
           )
           .limit(1);

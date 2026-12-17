@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { CreditHistory, CreditHistorySkeleton } from "@/components/billing/credit-history";
 import { CurrentPlan, CurrentPlanSkeleton } from "@/components/billing/current-plan";
+import { PaymentHistory, PaymentHistorySkeleton } from "@/components/billing/payment-history";
 import { CheckoutResultToast } from "@/components/billing/checkout-result-toast";
 import { PricingCards, PricingCardsSkeleton } from "@/components/billing/pricing-cards";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -31,6 +32,9 @@ export default async function BillingPage() {
       </Suspense>
       <Suspense fallback={<CreditHistorySkeleton />}>
         <CreditHistory />
+      </Suspense>
+      <Suspense fallback={<PaymentHistorySkeleton />}>
+        <PaymentHistory />
       </Suspense>
     </>
   );

@@ -1,5 +1,7 @@
 import { Sparkles } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+
+import { ManageSubscriptionButton } from "./manage-subscription-button";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { DAILY_CHAT_EDITS } from "@/lib/billing/plans";
+import { getActiveSubscription } from "@/lib/db/queries/billing";
 import { creditBalance } from "@/lib/db/queries/profiles";
 
 /** Текущий тариф и остаток генераций. Читает сессию — только внутри Suspense. */
@@ -15,9 +18,24 @@ export async function CurrentPlan() {
   if (!current) {
     return redirect({ href: "/sign-in", locale: await getLocale() });
   }
-  const t = await getTranslations("Billing.current");
+  const [t, ts, format, subscription] = await Promise.all([
+    getTranslations("Billing.current"),
+    getTranslations("Billing.subscription"),
+    getFormatter(),
+    getActiveSubscription(current.user.id),
+  ]);
   const { profile } = current;
   const isPro = profile.plan === "pro";
+  const until = subscription
+    ? format.dateTime(subscription.currentPeriodEnd, { dateStyle: "long" })
+    : null;
+  const subscriptionText = !subscription
+    ? null
+    : subscription.status === "past_due"
+      ? ts("pastDue")
+      : subscription.cancelAtPeriodEnd
+        ? ts("cancels", { date: until! })
+        : ts("renews", { date: until! });
 
   return (
     <Card>
@@ -27,6 +45,20 @@ export async function CurrentPlan() {
           {isPro ? "Pro" : "Free"}
           <Badge variant={isPro ? "default" : "secondary"}>{t("active")}</Badge>
         </CardTitle>
+        {subscription && (
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <p
+              className={
+                subscription.status === "past_due"
+                  ? "text-sm font-medium text-amber-700 dark:text-amber-300"
+                  : "text-muted-foreground text-sm"
+              }
+            >
+              {subscriptionText}
+            </p>
+            <ManageSubscriptionButton size="sm" />
+          </div>
+        )}
       </CardHeader>
       <CardContent className="grid gap-6 sm:grid-cols-3">
         <Stat

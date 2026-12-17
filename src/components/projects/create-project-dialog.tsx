@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing, type AppLocale } from "@/i18n/routing";
 import {
   createProjectSchema,
@@ -36,7 +36,17 @@ import { cn } from "@/lib/utils";
 type FieldErrors = Partial<Record<"name" | "siteType" | "brief" | "locales", string>>;
 
 /** Кнопка «Новый проект» + диалог с формой. */
-export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
+/**
+ * Новый проект. `credits` — остаток генераций: при 0 проект создаётся без генерации
+ * (её всё равно не дал бы сервер — 402), и диалог предлагает пополнить баланс.
+ */
+export function CreateProjectDialog({
+  trigger,
+  credits,
+}: {
+  trigger?: ReactNode;
+  credits?: number;
+}) {
   const t = useTranslations("Projects");
   const uiLocale = useLocale() as AppLocale;
   const router = useRouter();
@@ -49,6 +59,7 @@ export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
   const [defaultLocale, setDefaultLocale] = useState<AppLocale>(uiLocale);
   const [extraLocales, setExtraLocales] = useState<AppLocale[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const noCredits = credits === 0;
 
   function reset() {
     setName("");
@@ -97,7 +108,11 @@ export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
       }
       toast.success(t("created"));
       // Сразу в рабочую область — там запустится генерация и будет виден прогресс.
-      router.push(`/dashboard/workspace/${result.data.id}?generate=1`);
+      router.push(
+        noCredits
+          ? `/dashboard/workspace/${result.data.id}`
+          : `/dashboard/workspace/${result.data.id}?generate=1`,
+      );
     });
   }
 
@@ -130,6 +145,18 @@ export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
           <DialogTitle>{t("form.title")}</DialogTitle>
           <DialogDescription>{t("form.description")}</DialogDescription>
         </DialogHeader>
+
+        {noCredits && (
+          <div
+            role="status"
+            className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+          >
+            {t("form.noCredits")}{" "}
+            <Link href="/dashboard/billing" className="font-medium underline">
+              {t("form.buyCredits")}
+            </Link>
+          </div>
+        )}
 
         <form id="create-project" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
@@ -243,8 +270,8 @@ export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
             {t("form.cancel")}
           </Button>
           <Button type="submit" form="create-project" disabled={pending}>
-            {pending ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            {t("form.submit")}
+            {pending ? <Loader2 className="animate-spin" /> : noCredits ? <Plus /> : <Sparkles />}
+            {noCredits ? t("form.submitNoCredits") : t("form.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

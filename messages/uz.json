@@ -181,7 +181,10 @@
       "extraLocales": "Qoʻshimcha tillar",
       "extraLocalesHint": "Ixtiyoriy. Sayt bu tillarga ham tarjima qilinadi.",
       "cancel": "Bekor qilish",
-      "submit": "Yaratish va generatsiya qilish"
+      "submit": "Yaratish va generatsiya qilish",
+      "noCredits": "Yaratishlar tugadi — loyiha saytsiz yaratiladi.",
+      "buyCredits": "Balansni toʻldirish",
+      "submitNoCredits": "Loyiha yaratish"
     },
     "confirmDelete": {
       "title": "«{name}» oʻchirilsinmi?",
@@ -245,7 +248,6 @@
       "title": "Yaratishlar tarixi",
       "emptyTitle": "Hozircha boʻsh",
       "emptyText": "Bu yerda yaratishlar qoʻshilishi va sarflanishi koʻrinadi.",
-      "paymentsSoon": "Toʻlovlar tarixi toʻlov ulangandan keyin paydo boʻladi.",
       "reasons": {
         "signup_bonus": "Roʻyxatdan oʻtish bonusi",
         "generation": "Sayt yaratish",
@@ -279,6 +281,23 @@
       "notFoundText": "«Toʻlov» boʻlimidagi tarixni tekshiring.",
       "toProjects": "Loyihalarga",
       "toBilling": "«Toʻlov» boʻlimiga"
+    },
+    "subscription": {
+      "manage": "Obunani boshqarish",
+      "portalError": "Obuna sozlamalarini ochib boʻlmadi. Yana urinib koʻring.",
+      "renews": "Obuna {date} kuni uzaytiriladi",
+      "cancels": "Obuna bekor qilingan — Pro {date} gacha amal qiladi",
+      "pastDue": "Pro uchun toʻlovni yechib boʻlmadi. Kartani yangilang, aks holda obuna bekor qilinadi.",
+      "fix": "Kartani yangilash"
+    },
+    "payments": {
+      "title": "Toʻlovlar",
+      "emptyTitle": "Hali toʻlovlar yoʻq",
+      "emptyText": "Bu yerda Pro va yaratishlar paketi uchun toʻlovlar paydo boʻladi.",
+      "kinds": {
+        "pack": "Yaratishlar paketi",
+        "subscription": "Pro obunasi"
+      }
     }
   },
   "Integrations": {

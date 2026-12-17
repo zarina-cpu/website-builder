@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { listProjects } from "@/lib/db/queries/projects";
+import { creditBalance } from "@/lib/db/queries/profiles";
 
 /** Сетка проектов пользователя или пустое состояние. Читает сессию — только внутри Suspense. */
 export async function ProjectList() {
@@ -29,6 +30,7 @@ export async function ProjectList() {
         text={t("empty.text")}
         action={
           <CreateProjectDialog
+            credits={creditBalance(current.profile)}
             trigger={
               <Button className="mt-2">
                 <Plus />
@@ -58,4 +60,10 @@ export function ProjectListSkeleton() {
       ))}
     </div>
   );
+}
+
+/** «Новый проект» в шапке раздела — с остатком генераций (читает сессию, внутри Suspense). */
+export async function NewProjectButton() {
+  const current = await getCurrentUser();
+  return <CreateProjectDialog credits={current ? creditBalance(current.profile) : undefined} />;
 }

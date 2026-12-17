@@ -3,8 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/dashboard/page-header";
-import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
-import { ProjectList, ProjectListSkeleton } from "@/components/projects/project-list";
+import {
+  NewProjectButton,
+  ProjectList,
+  ProjectListSkeleton,
+} from "@/components/projects/project-list";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Dashboard.nav");
@@ -18,7 +22,11 @@ export default async function ProjectsPage() {
       <PageHeader
         title={t("title")}
         description={t("description")}
-        actions={<CreateProjectDialog />}
+        actions={
+          <Suspense fallback={<Skeleton className="h-9 w-36" />}>
+            <NewProjectButton />
+          </Suspense>
+        }
       />
       <Suspense fallback={<ProjectListSkeleton />}>
         <ProjectList />

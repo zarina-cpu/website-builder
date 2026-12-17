@@ -47,7 +47,6 @@ export async function CreditHistory() {
           ))}
         </ul>
       )}
-      <p className="text-muted-foreground text-xs">{t("paymentsSoon")}</p>
     </section>
   );
 }

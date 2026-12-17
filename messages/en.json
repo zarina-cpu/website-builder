@@ -181,7 +181,10 @@
       "extraLocales": "Additional languages",
       "extraLocalesHint": "Optional. The website will also be translated into these languages.",
       "cancel": "Cancel",
-      "submit": "Create and generate"
+      "submit": "Create and generate",
+      "noCredits": "You are out of generations — the project will be created without a site.",
+      "buyCredits": "Top up",
+      "submitNoCredits": "Create project"
     },
     "confirmDelete": {
       "title": "Delete “{name}”?",
@@ -245,7 +248,6 @@
       "title": "Generation history",
       "emptyTitle": "Nothing yet",
       "emptyText": "Generations added and spent will appear here.",
-      "paymentsSoon": "Payment history will appear once payments are connected.",
       "reasons": {
         "signup_bonus": "Sign-up bonus",
         "generation": "Website generation",
@@ -279,6 +281,23 @@
       "notFoundText": "Check the history in Billing.",
       "toProjects": "To projects",
       "toBilling": "To Billing"
+    },
+    "subscription": {
+      "manage": "Manage subscription",
+      "portalError": "Could not open subscription settings. Please try again.",
+      "renews": "Renews on {date}",
+      "cancels": "Subscription cancelled — Pro stays active until {date}",
+      "pastDue": "We could not charge you for Pro. Update your card or the subscription will be cancelled.",
+      "fix": "Update card"
+    },
+    "payments": {
+      "title": "Payments",
+      "emptyTitle": "No payments yet",
+      "emptyText": "Pro and generation pack payments will appear here.",
+      "kinds": {
+        "pack": "Generation pack",
+        "subscription": "Pro subscription"
+      }
     }
   },
   "Integrations": {
