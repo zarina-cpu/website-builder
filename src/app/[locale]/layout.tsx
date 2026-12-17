@@ -6,6 +6,7 @@ import { locale } from "next/root-params";
 
 import { AppProviders } from "@/components/providers/app-providers";
 import { routing } from "@/i18n/routing";
+import { appUrl } from "@/lib/seo";
 
 import "../globals.css";
 
@@ -27,7 +28,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  return { title: t("title"), description: t("description") };
+  return {
+    metadataBase: new URL(appUrl()),
+    title: { default: t("title"), template: `%s — ${t("title")}` },
+    description: t("description"),
+  };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {

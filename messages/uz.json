@@ -13,58 +13,6 @@
     },
     "loading": "Kuting…"
   },
-  "Showcase": {
-    "badge": "Dizayn tizimi",
-    "titleStart": "Biznesingiz uchun sayt —",
-    "titleAccent": "bir necha daqiqada",
-    "subtitle": "Gʻoyangizni oddiy soʻzlar bilan tasvirlab bering, AI esa tayyor lending, biznes-sayt yoki portfolio yaratadi.",
-    "showToast": "Bildirishnomani koʻrsatish",
-    "toastSuccess": "Bildirishnomalar ishlayapti!",
-    "openDialog": "Dialogni ochish",
-    "features": {
-      "generate": {
-        "title": "Tavsif boʻyicha yaratish",
-        "text": "4 ta AI-agent tuzilma, dizayn va matnlarni oʻylab chiqadi."
-      },
-      "chat": {
-        "title": "Chat orqali tahrirlash",
-        "text": "Saytni oddiy soʻzlar bilan oʻzgartiring — aniq va xavfsiz."
-      },
-      "languages": {
-        "title": "3 ta til",
-        "text": "English, русский, oʻzbekcha (lotin va kirill)."
-      }
-    },
-    "form": {
-      "title": "Yangi sayt",
-      "description": "Forma namunasi: maydonlar, yorliqlar, tugmalar.",
-      "projectName": "Loyiha nomi",
-      "projectNamePlaceholder": "«Tong» qahvaxonasi",
-      "idea": "Gʻoyangizni tasvirlab bering",
-      "ideaPlaceholder": "Toshkentda yetkazib berish xizmati bor qahvaxona…",
-      "cancel": "Bekor qilish",
-      "generate": "Yaratish"
-    },
-    "components": {
-      "title": "Komponentlar",
-      "description": "Tablar, tugmalar, belgilar, maslahatlar, yuklanish.",
-      "tabButtons": "Tugmalar",
-      "tabBadges": "Belgilar",
-      "tabLoading": "Yuklanish",
-      "delete": "Oʻchirish",
-      "hover": "Kursorni olib keling",
-      "tooltip": "Maslahat ishlayapti",
-      "badgeFree": "Bepul",
-      "badgeDraft": "Qoralama",
-      "badgeError": "Xato"
-    },
-    "dialog": {
-      "title": "GitHub'ga yuklansinmi?",
-      "description": "Silliq animatsiyali tasdiqlash oynasi namunasi.",
-      "confirm": "Tasdiqlash",
-      "toastInfo": "Bu faqat demo"
-    }
-  },
   "NotFound": {
     "title": "Sahifa topilmadi",
     "description": "Bunday sahifa mavjud emas yoki oʻchirilgan.",
@@ -529,6 +477,119 @@
         "noPrevious": "Bu birinchi versiya — qaytaradigan narsa yoʻq.",
         "generic": "Versiyani qaytarib boʻlmadi. Yana urinib koʻring."
       }
+    }
+  },
+  "Landing": {
+    "hero": {
+      "badge": "AI sayt konstruktori",
+      "title": "Biznesingiz uchun sayt — bitta tavsifdan",
+      "subtitle": "Gʻoyangizni oddiy soʻzlar bilan yozing — AI oʻzbek, rus va ingliz tillarida lending, biznes-sayt yoki portfolio yaratadi. Oʻzgartirishlar — chatdagi oddiy xabar bilan.",
+      "cta": "Saytni bepul yaratish",
+      "secondary": "Qanday ishlaydi",
+      "note": "5 ta bepul yaratish · karta shart emas"
+    },
+    "demo": {
+      "label": "Tayyor sayt namunasi",
+      "prompt": "Toshkentda yetkazib berishli qahvaxona",
+      "chatUser": "Narxlar boʻlimini qoʻsh",
+      "chatAi": "Tayyor — «Narxlar» boʻlimi qoʻshildi"
+    },
+    "how": {
+      "title": "Qanday ishlaydi",
+      "subtitle": "Gʻoyadan tayyor saytgacha — bir necha daqiqada",
+      "s1": {
+        "title": "Gʻoyani yozing",
+        "text": "Biznes haqida bir-ikki gap, sayt turi va tillar. Shablon va sozlamalarsiz."
+      },
+      "s2": {
+        "title": "AI saytni yaratadi",
+        "text": "Toʻrtta AI-agent tuzilma va matnlarni oʻylaydi, dizaynni tanlaydi, saytni yigʻadi va tekshiradi."
+      },
+      "s3": {
+        "title": "Tahrirlang va oling",
+        "text": "Istalgan narsani chatdagi xabar bilan oʻzgartiring, tayyor kodni GitHub’ga yuklang yoki ZIP qilib yuklab oling."
+      }
+    },
+    "features": {
+      "title": "Sayt uchun kerak boʻlgan hamma narsa",
+      "subtitle": "Dizayner, dasturchi va konstruktorlarni oʻrganishsiz",
+      "languages": {
+        "title": "4 ta til",
+        "text": "Oʻzbek (lotin va kirill), rus va ingliz tillari. Matnlar darhol kerakli tillarda yoziladi."
+      },
+      "chat": {
+        "title": "Chat orqali tahrir",
+        "text": "«Tugmani yashil qil», «sharhlar qoʻsh» — oʻzgargan bloklar ajratib koʻrsatiladi."
+      },
+      "preview": {
+        "title": "Kompyuter va telefon",
+        "text": "Ikki koʻrinishdagi jonli koʻrinish: sayt har qanday ekranda qanday koʻrinishi darhol koʻrinadi."
+      },
+      "versions": {
+        "title": "Versiyalar tarixi",
+        "text": "Har bir tahrir saqlanadi. Istalgan oldingi versiyani bitta tugma bilan qaytaring."
+      },
+      "github": {
+        "title": "GitHub’ga yuklash",
+        "text": "Sayt kodi — sizning repozitoriyingizda. U yerdan uni Vercel’da eʼlon qilish mumkin."
+      },
+      "zip": {
+        "title": "ZIP yuklab olish",
+        "text": "Toʻliq Next.js va Tailwind loyihasi: davom ettirish yoki istalgan hostingga joylash mumkin."
+      }
+    },
+    "audience": {
+      "title": "Kimlar uchun",
+      "business": {
+        "title": "Tadbirkorlar",
+        "text": "Kafe, salon, ustaxona va xizmatlar: bugunoq buyurtma qabul qilish uchun sayt-vizitka."
+      },
+      "freelancers": {
+        "title": "Frilanserlar",
+        "text": "Oʻzingiz uchun portfolio va mijozlar uchun tezkor saytlar — toza kod va GitHub’ga eksport bilan."
+      },
+      "startups": {
+        "title": "Startaplar",
+        "text": "Gʻoyani sinash va arizalar yigʻish uchun lending — birdaniga bir necha tilda."
+      }
+    },
+    "pricing": {
+      "title": "Tariflar",
+      "subtitle": "Bepul boshlang — koʻproq sayt kerak boʻlgandagina toʻlang",
+      "cta": "Bepul boshlash"
+    },
+    "faq": {
+      "title": "Savol va javoblar",
+      "q1": {
+        "q": "Dasturlashni bilish kerakmi?",
+        "a": "Yoʻq. Biznesingizni soʻzlar bilan tasvirlaysiz, tahrirlarni esa chatdagi xabarlar bilan qilasiz — xuddi messenjerdagidek."
+      },
+      "q2": {
+        "q": "Yaratish nima?",
+        "a": "Bitta yaratish — bitta yangi sayt. Chatdagi tahrirlar bepul: Free’da kuniga 30 tagacha, Pro’da 300 tagacha. Yaratish muvaffaqiyatsiz boʻlsa, u qaytariladi."
+      },
+      "q3": {
+        "q": "Sayt va kod kimga tegishli?",
+        "a": "Sizga. Kodni oʻz GitHub’ingizga yuklashingiz yoki ZIP arxiv qilib yuklab olib, istalgan joyga joylashingiz mumkin."
+      },
+      "q4": {
+        "q": "Sayt qaysi tillarda boʻlishi mumkin?",
+        "a": "Oʻzbek (lotin va kirill), rus va ingliz tillarida — bittasida yoki birdaniga bir nechtasida."
+      },
+      "q5": {
+        "q": "Pro’ni bekor qilsa boʻladimi?",
+        "a": "Ha, istalgan vaqtda «Toʻlov» boʻlimida. Pro toʻlangan oy oxirigacha ishlaydi."
+      }
+    },
+    "cta": {
+      "title": "Hoziroq sinab koʻring",
+      "text": "Roʻyxatdan oʻtganda 5 ta sayt bepul — karta shart emas.",
+      "button": "Sayt yaratish"
+    },
+    "footer": {
+      "tagline": "Tavsifdan sayt — oʻz tilingizda.",
+      "signIn": "Kirish",
+      "signUp": "Roʻyxatdan oʻtish"
     }
   }
 }

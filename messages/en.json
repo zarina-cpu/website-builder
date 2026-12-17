@@ -13,58 +13,6 @@
     },
     "loading": "Please wait…"
   },
-  "Showcase": {
-    "badge": "Design system",
-    "titleStart": "A website for your business —",
-    "titleAccent": "in minutes",
-    "subtitle": "Describe your idea in plain words and AI will build a ready landing page, business website or portfolio.",
-    "showToast": "Show notification",
-    "toastSuccess": "Notifications work!",
-    "openDialog": "Open dialog",
-    "features": {
-      "generate": {
-        "title": "Generate from a description",
-        "text": "4 AI agents plan the structure, design and copy."
-      },
-      "chat": {
-        "title": "Edit via chat",
-        "text": "Change your site in plain words — precisely and safely."
-      },
-      "languages": {
-        "title": "3 languages",
-        "text": "English, русский, oʻzbekcha (Latin and Cyrillic)."
-      }
-    },
-    "form": {
-      "title": "New website",
-      "description": "Form example: inputs, labels, buttons.",
-      "projectName": "Project name",
-      "projectNamePlaceholder": "Morning Coffee",
-      "idea": "Describe your idea",
-      "ideaPlaceholder": "A coffee shop in Tashkent with delivery…",
-      "cancel": "Cancel",
-      "generate": "Generate"
-    },
-    "components": {
-      "title": "Components",
-      "description": "Tabs, buttons, badges, tooltips, loading states.",
-      "tabButtons": "Buttons",
-      "tabBadges": "Badges",
-      "tabLoading": "Loading",
-      "delete": "Delete",
-      "hover": "Hover me",
-      "tooltip": "Tooltip works",
-      "badgeFree": "Free",
-      "badgeDraft": "Draft",
-      "badgeError": "Error"
-    },
-    "dialog": {
-      "title": "Export to GitHub?",
-      "description": "An example confirmation dialog with a smooth animation.",
-      "confirm": "Confirm",
-      "toastInfo": "This is just a demo"
-    }
-  },
   "NotFound": {
     "title": "Page not found",
     "description": "This page doesn't exist or has been removed.",
@@ -529,6 +477,119 @@
         "noPrevious": "This is the first version — nothing to restore.",
         "generic": "Could not restore the version. Please try again."
       }
+    }
+  },
+  "Landing": {
+    "hero": {
+      "badge": "AI website builder",
+      "title": "A website for your business — from a single description",
+      "subtitle": "Describe your idea in plain words and AI builds a landing page, business site or portfolio in English, Russian and Uzbek. Edits are just a chat message.",
+      "cta": "Create a website for free",
+      "secondary": "How it works",
+      "note": "5 free generations · no card required"
+    },
+    "demo": {
+      "label": "Example of a generated website",
+      "prompt": "Coffee shop in Tashkent with delivery",
+      "chatUser": "Add a pricing section",
+      "chatAi": "Done — added a “Prices” section"
+    },
+    "how": {
+      "title": "How it works",
+      "subtitle": "From idea to a finished website in a couple of minutes",
+      "s1": {
+        "title": "Describe your idea",
+        "text": "A couple of sentences about your business, the site type and languages. No templates or settings."
+      },
+      "s2": {
+        "title": "AI builds the site",
+        "text": "Four AI agents plan the structure and copy, choose the design, assemble the site and check it."
+      },
+      "s3": {
+        "title": "Edit and take it",
+        "text": "Change anything with a chat message, then publish the code to GitHub or download a ZIP."
+      }
+    },
+    "features": {
+      "title": "Everything a website needs",
+      "subtitle": "No designer, no developer, no site builder to learn",
+      "languages": {
+        "title": "4 languages",
+        "text": "English, Russian and Uzbek — Latin and Cyrillic. Copy is written in every language right away."
+      },
+      "chat": {
+        "title": "Edits in chat",
+        "text": "“Make the button green”, “add reviews” — changed blocks are highlighted."
+      },
+      "preview": {
+        "title": "Desktop and phone",
+        "text": "Live preview in both views: see how the site looks on any screen."
+      },
+      "versions": {
+        "title": "Version history",
+        "text": "Every edit is saved. Restore any earlier version with one click."
+      },
+      "github": {
+        "title": "Publish to GitHub",
+        "text": "The website code goes to your repository, ready to deploy on Vercel."
+      },
+      "zip": {
+        "title": "Download a ZIP",
+        "text": "A complete Next.js and Tailwind project to extend or host anywhere."
+      }
+    },
+    "audience": {
+      "title": "Who it’s for",
+      "business": {
+        "title": "Business owners",
+        "text": "Cafés, salons, workshops and services: a site to start taking requests today."
+      },
+      "freelancers": {
+        "title": "Freelancers",
+        "text": "A portfolio for yourself and quick sites for clients — with clean code and GitHub export."
+      },
+      "startups": {
+        "title": "Startups",
+        "text": "A landing page to test an idea and collect sign-ups — in several languages at once."
+      }
+    },
+    "pricing": {
+      "title": "Pricing",
+      "subtitle": "Start for free — pay only when you need more websites",
+      "cta": "Start for free"
+    },
+    "faq": {
+      "title": "Questions and answers",
+      "q1": {
+        "q": "Do I need to know how to code?",
+        "a": "No. You describe your business in words and make edits by chatting — like in a messenger."
+      },
+      "q2": {
+        "q": "What is a generation?",
+        "a": "One generation is one new website. Chat edits are free: up to 30 a day on Free and 300 on Pro. If a generation fails, it is refunded."
+      },
+      "q3": {
+        "q": "Who owns the website and the code?",
+        "a": "You do. Publish the code to your own GitHub or download a ZIP and host it anywhere."
+      },
+      "q4": {
+        "q": "Which languages can the site use?",
+        "a": "English, Russian and Uzbek (Latin and Cyrillic) — one of them or several at once."
+      },
+      "q5": {
+        "q": "Can I cancel Pro?",
+        "a": "Yes, any time in Billing. Pro stays active until the end of the paid month."
+      }
+    },
+    "cta": {
+      "title": "Try it right now",
+      "text": "5 free websites when you sign up — no card required.",
+      "button": "Create a website"
+    },
+    "footer": {
+      "tagline": "Websites from a description — in your language.",
+      "signIn": "Sign in",
+      "signUp": "Sign up"
     }
   }
 }

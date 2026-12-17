@@ -204,7 +204,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 0.2 Инициализировать Next.js + TypeScript + Tailwind + ESLint/Prettier, git, `.gitignore` (с `.env*`), `.env.example`
 - [x] 0.3 Подключить shadcn/ui, Framer Motion, базовую тему (светлая/тёмная), шрифты
   - shadcn/ui (стиль radix-nova, база neutral, бренд — индиго), `motion` (бывший Framer Motion, импорт из `motion/react`), `next-themes`, шрифт Geist (latin, latin-ext, cyrillic).
-  - Провайдеры: `src/components/providers/app-providers.tsx`; анимации: `src/components/motion/`; витрина `src/components/showcase/` — временная, удалить при создании лендинга.
+  - Провайдеры: `src/components/providers/app-providers.tsx`; анимации: `src/components/motion/`.
 - [x] 0.4 Настроить `next-intl`: локали en/ru/uz/uz-Cyrl, роутинг `/[locale]`, переключатель языка, файлы переводов + проверка совпадения ключей
   - Корневой layout — `src/app/[locale]/layout.tsx` (язык читается через `next/root-params`, `generateStaticParams` обязателен из-за Cache Components). Конфиг: `src/i18n/{routing,request,navigation}.ts`, `src/proxy.ts`. Ссылки и навигация — только через `@/i18n/navigation`.
   - Эталон переводов — `messages/ru.json` (по нему типизированы ключи, `src/global.d.ts`). Проверка: `npm run i18n:check`.
@@ -319,7 +319,11 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - История платежей (`listPayments`), плашка `past_due` во всём кабинете. При 0 генераций диалог нового проекта создаёт проект без генерации и ведёт в «Оплату»; сервер в любом случае отвечает `402`. Подробно — SPEC §6.3.
 
 ### Этап 8. Полировка и запуск
-- [ ] 8.1 Публичный лендинг сервиса (все языки)
+- [x] 8.1 Публичный лендинг сервиса (все языки)
+  - `src/app/[locale]/page.tsx` + `src/components/landing/`: первый экран с живым примером сайта (настоящий `SiteRenderer` кофейни, уменьшенный `ScaledFrame`, `inert` + `data-nosnippet`), «Как это работает», возможности, для кого, тарифы (цифры из `plans.ts`, тексты — `Billing.pricing`), вопросы, призыв, подвал. Тексты — `Landing.*`; все кнопки ведут в регистрацию.
+  - ⚠️ Якоря лендинга (`how-it-works`, `platform-features`, `plans`, `questions`) не должны совпадать с id секций сайтов (`hero`, `faq`, `features` …) — пример сайта на той же странице.
+  - SEO: `src/lib/seo.ts` (`appUrl()`, `languageAlternates()` — canonical + hreflang), `src/app/sitemap.ts`, `src/app/robots.ts` (кабинет, превью, API закрыты); шаблон заголовков `%s — AI Website Builder` в корневом layout. Адрес берётся из `NEXT_PUBLIC_APP_URL`.
+  - Временная витрина `src/components/showcase/` и переводы `Showcase` удалены.
 - [ ] 8.2 Обработка ошибок, лимиты запросов, loading/empty-состояния, адаптивность
 - [ ] 8.3 Тесты (схема, агенты на моках, webhook), проверка переводов
 - [ ] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, доверенный домен в Neon Auth (`neon neon-auth domain add`), миграции на ветку `main`
