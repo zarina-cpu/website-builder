@@ -204,7 +204,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 0.1b Написать PRD.md и SPEC.md
 - [x] 0.2 Инициализировать Next.js + TypeScript + Tailwind + ESLint/Prettier, git, `.gitignore` (с `.env*`), `.env.example`
 - [x] 0.3 Подключить shadcn/ui, Framer Motion, базовую тему (светлая/тёмная), шрифты
-  - shadcn/ui (стиль radix-nova, база neutral, бренд — палитра `#6293af #71acb0 #b4dadb #f2f1f7 #b1aecc` (светлая и тёмная тема — `src/app/globals.css`, цвета `brand-*`)), `motion` (бывший Framer Motion, импорт из `motion/react`), `next-themes`, шрифт Geist (latin, latin-ext, cyrillic).
+  - shadcn/ui (стиль radix-nova, база neutral, бренд — палитра `#60246a #c07ad2 #ecebe7 #a5b367 #58b4e3` (светлая и тёмная тема — `src/app/globals.css`, цвета `brand-*`)), `motion` (бывший Framer Motion, импорт из `motion/react`), `next-themes`, шрифт Geist (latin, latin-ext, cyrillic).
   - Провайдеры: `src/components/providers/app-providers.tsx`; анимации: `src/components/motion/`.
 - [x] 0.4 Настроить `next-intl`: локали en/ru/uz/uz-Cyrl, роутинг `/[locale]`, переключатель языка, файлы переводов + проверка совпадения ключей
   - Корневой layout — `src/app/[locale]/layout.tsx` (язык читается через `next/root-params`, `generateStaticParams` обязателен из-за Cache Components). Конфиг: `src/i18n/{routing,request,navigation}.ts`, `src/proxy.ts`. Ссылки и навигация — только через `@/i18n/navigation`.
