@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { getSessionUser } from "@/lib/auth/current-user";
+import { hitRateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 import { getGitHubToken } from "@/lib/db/queries/integrations";
 import { getProject, setProjectRepoUrl } from "@/lib/db/queries/projects";
 import { buildExportProject } from "@/lib/export";
@@ -35,6 +36,8 @@ export type GitHubExportResponse =
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return error("unauthorized", 401);
+  const limit = await hitRateLimit(user.id, "githubExport");
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return error("invalid", 400);

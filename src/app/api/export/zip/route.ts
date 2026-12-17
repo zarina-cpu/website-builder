@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { getSessionUser } from "@/lib/auth/current-user";
+import { hitRateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 import { getProject } from "@/lib/db/queries/projects";
 import { buildExportProject } from "@/lib/export";
 import { zipProject } from "@/lib/export/zip";
@@ -8,7 +9,8 @@ import { projectIdSchema } from "@/lib/projects/schema";
 import { getProjectSite } from "@/lib/projects/site";
 
 /** Коды ошибок — переводит браузер (Integrations.zip.errors.<код>). */
-export type ZipExportError = "unauthorized" | "invalid" | "notFound" | "noSite" | "internal";
+export type ZipExportError =
+  "unauthorized" | "invalid" | "notFound" | "noSite" | "rateLimited" | "internal";
 
 /**
  * GET /api/export/zip?projectId= — текущая версия сайта как проект Next.js + Tailwind
@@ -20,6 +22,8 @@ export async function GET(request: Request) {
   await connection();
   const user = await getSessionUser();
   if (!user) return error("unauthorized", 401);
+  const limit = await hitRateLimit(user.id, "zipExport");
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
 
   const id = projectIdSchema.safeParse(new URL(request.url).searchParams.get("projectId"));
   if (!id.success) return error("invalid", 400);

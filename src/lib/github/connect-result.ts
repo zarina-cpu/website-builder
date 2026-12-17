@@ -7,6 +7,7 @@ export const GITHUB_CONNECT_RESULTS = [
   "exchange",
   "scope",
   "user",
+  "rateLimited",
   "error",
 ] as const;
 export type GitHubConnectResult = (typeof GITHUB_CONNECT_RESULTS)[number];

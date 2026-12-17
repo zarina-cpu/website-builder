@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { connection, NextResponse } from "next/server";
 
 import { getSessionUser } from "@/lib/auth/current-user";
+import { hitRateLimit } from "@/lib/rate-limit";
 import { authorizeUrl, callbackUrl, gitHubConfig } from "@/lib/github/oauth";
 import {
   appLocale,
@@ -20,6 +21,12 @@ export async function GET(request: Request) {
   const locale = appLocale(new URL(request.url).searchParams.get("locale"));
   const user = await getSessionUser();
   if (!user) return NextResponse.redirect(new URL(`/${locale}/sign-in`, request.url));
+
+  if (!(await hitRateLimit(user.id, "githubConnect")).ok) {
+    return NextResponse.redirect(
+      new URL(`/${locale}/dashboard/integrations?github=rateLimited`, request.url),
+    );
+  }
 
   const config = gitHubConfig();
   if (!config) {

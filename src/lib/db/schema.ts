@@ -273,6 +273,21 @@ export const dailyUsage = pgTable(
 );
 
 /**
+ * Лимиты частоты запросов к API (ZIP, GitHub, оплата): счётчик в окне по ключу.
+ * Хранится в базе, а не в памяти — на Vercel у каждого запроса может быть свой сервер.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    userId: ownerId(),
+    bucket: text().notNull(),
+    windowStart: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    count: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.bucket] })],
+);
+
+/**
  * Подключённые сервисы (GitHub). Токен хранится зашифрованным (AES-256-GCM)
  * и никогда не уходит в браузер: в запросах для UI колонку не выбираем.
  */

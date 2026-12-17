@@ -436,7 +436,10 @@ Success-страница **ничего не начисляет**, а тольк
 - Серверные ключи (`DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `GOOGLE_API_KEY`, `STRIPE_SECRET_KEY`, `TOKEN_ENCRYPTION_KEY`, GitHub secret) импортируются только в модулях с `import "server-only"`.
 - База доступна только с сервера; каждый запрос фильтруется по текущему пользователю; деньги и кредиты меняются только в серверных транзакциях (webhook, списание).
 - Весь вывод AI проходит через Zod и валидатор patch; сайт рендерится только из данных (нет `dangerouslySetInnerHTML`).
-- Rate limit на `/api/generate` и `/api/chat` (по пользователю и IP).
+- Лимиты частоты (по пользователю, в базе — на Vercel память у запросов не общая):
+  - `/api/generate` — 10 генераций в час (`generations`), `/api/chat` — сообщений в минуту (`chat_messages`) + дневной лимит правок;
+  - ZIP 20, выгрузка в GitHub 10, подключение GitHub 10, Checkout 10, портал Stripe 20 — за 10 минут: таблица `rate_limits` (фиксированное окно, один атомарный UPSERT), `hitRateLimit()` / `RATE_LIMITS` в `src/lib/rate-limit/`. Превышение → `429 { error: "rateLimited" }` + `Retry-After`; браузер показывает перевод (`…errors.rateLimited`). Подключение GitHub — редирект `?github=rateLimited`.
+- Непредвиденные ошибки страниц: `error.tsx` (публичные страницы и кабинет — с повтором и кодом `digest` для поиска в логах; меню кабинета остаётся), `global-error.tsx` — встроенные тексты на 4 языках, если упал корневой layout. Загрузка раздела кабинета — `dashboard/loading.tsx` (скелетоны).
 - Превью в `iframe` с `sandbox`, ссылки сайта только по разрешённым схемам.
 - GitHub: минимальные scope, токен зашифрован, белый список MCP-инструментов, подтверждение перед созданием репозитория.
 

@@ -324,7 +324,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - ⚠️ Якоря лендинга (`how-it-works`, `platform-features`, `plans`, `questions`) не должны совпадать с id секций сайтов (`hero`, `faq`, `features` …) — пример сайта на той же странице.
   - SEO: `src/lib/seo.ts` (`appUrl()`, `languageAlternates()` — canonical + hreflang), `src/app/sitemap.ts`, `src/app/robots.ts` (кабинет, превью, API закрыты); шаблон заголовков `%s — AI Website Builder` в корневом layout. Адрес берётся из `NEXT_PUBLIC_APP_URL`.
   - Временная витрина `src/components/showcase/` и переводы `Showcase` удалены.
-- [ ] 8.2 Обработка ошибок, лимиты запросов, loading/empty-состояния, адаптивность
+- [x] 8.2 Обработка ошибок, лимиты запросов, loading/empty-состояния, адаптивность
+  - Ошибки страниц: `src/app/[locale]/error.tsx`, `dashboard/error.tsx` (общий `ErrorState` в `src/components/common/`, тексты `Errors.*`), `src/app/global-error.tsx` (без next-intl — тексты внутри файла). Загрузка раздела — `dashboard/loading.tsx`.
+  - Лимиты API — `src/lib/rate-limit/` (`hitRateLimit(userId, bucket)`, числа — `buckets.ts`), таблица `rate_limits` (миграция `0003_rate_limits`). Подключены к ZIP, GitHub (выгрузка и подключение), Checkout и порталу Stripe; генерация и чат — свои лимиты (шаги 4.4, 5.2). Новый маршрут с внешними вызовами — добавьте ему bucket. Подробно — SPEC §7.
+  - Пустые состояния и скелетоны уже были в разделах; кабинет проверен на ширине 375 px (ничего не вылезает).
 - [ ] 8.3 Тесты (схема, агенты на моках, webhook), проверка переводов
 - [ ] 8.4 Деплой на Vercel: переменные окружения, Stripe webhook на прод-URL, доверенный домен в Neon Auth (`neon neon-auth domain add`), миграции на ветку `main`
 

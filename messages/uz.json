@@ -213,7 +213,8 @@
         "invalid": "Toʻlovni boshlab boʻlmadi. Sahifani yangilang.",
         "notConfigured": "Toʻlov hali sozlanmagan.",
         "alreadyPro": "Sizda allaqachon Pro tarifi bor.",
-        "unavailable": "Toʻlov xizmati hozir mavjud emas. Yana urinib koʻring."
+        "unavailable": "Toʻlov xizmati hozir mavjud emas. Yana urinib koʻring.",
+        "rateLimited": "Toʻlovga ketma-ket juda koʻp urinish. Bir necha daqiqa kuting."
       }
     },
     "success": {
@@ -236,7 +237,8 @@
       "renews": "Obuna {date} kuni uzaytiriladi",
       "cancels": "Obuna bekor qilingan — Pro {date} gacha amal qiladi",
       "pastDue": "Pro uchun toʻlovni yechib boʻlmadi. Kartani yangilang, aks holda obuna bekor qilinadi.",
-      "fix": "Kartani yangilash"
+      "fix": "Kartani yangilash",
+      "portalRateLimited": "Juda koʻp soʻrov. Bir necha daqiqa kuting."
     },
     "payments": {
       "title": "Toʻlovlar",
@@ -273,7 +275,8 @@
         "exchange": "GitHub kirishni tasdiqlamadi. Yana urinib koʻring.",
         "scope": "Saytni yuklash uchun repozitoriylarga (repo) ruxsat kerak.",
         "user": "GitHub hisobi maʼlumotlarini olib boʻlmadi.",
-        "error": "GitHub’ni ulab boʻlmadi. Yana urinib koʻring."
+        "error": "GitHub’ni ulab boʻlmadi. Yana urinib koʻring.",
+        "rateLimited": "Ulanishga juda koʻp urinish. Bir necha daqiqa kuting."
       },
       "errors": {
         "unauthorized": "Sessiya tugadi — qaytadan kiring.",
@@ -313,7 +316,7 @@
           "nameTaken": "Bunday nomli repozitoriy bor — boshqa nom tanlang.",
           "repoMissing": "Repozitoriy topilmadi — ehtimol, oʻchirilgan. Yangisini yarating.",
           "forbidden": "GitHub bu repozitoriyga ruxsat bermadi.",
-          "rateLimited": "GitHub soʻrovlarni vaqtincha chekladi. Bir necha daqiqadan soʻng urinib koʻring.",
+          "rateLimited": "Ketma-ket juda koʻp yuklash. Bir necha daqiqadan soʻng urinib koʻring.",
           "unavailable": "GitHub hozir mavjud emas. Yana urinib koʻring.",
           "failed": "Saytni yuklab boʻlmadi. Yana urinib koʻring."
         }
@@ -337,7 +340,8 @@
         "notFound": "Loyiha topilmadi.",
         "noSite": "Avval saytni yarating.",
         "internal": "Arxivni tayyorlab boʻlmadi. Yana urinib koʻring.",
-        "network": "Server bilan aloqa yoʻq. Internetni tekshiring."
+        "network": "Server bilan aloqa yoʻq. Internetni tekshiring.",
+        "rateLimited": "Ketma-ket juda koʻp yuklab olish. Bir necha daqiqa kuting."
       }
     }
   },
@@ -591,5 +595,13 @@
       "signIn": "Kirish",
       "signUp": "Roʻyxatdan oʻtish"
     }
+  },
+  "Errors": {
+    "title": "Nimadir xato ketdi",
+    "text": "Bu sahifani yuklab boʻlmadi. Yana urinib koʻring — odatda bu yordam beradi.",
+    "retry": "Yana urinish",
+    "home": "Bosh sahifaga",
+    "projects": "Loyihalarga",
+    "code": "Xato kodi: {digest}"
   }
 }

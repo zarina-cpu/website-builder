@@ -13,6 +13,7 @@ const KNOWN_ERRORS: ZipExportError[] = [
   "invalid",
   "notFound",
   "noSite",
+  "rateLimited",
   "internal",
 ];
 

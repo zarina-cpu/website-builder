@@ -27,7 +27,7 @@ export function ManageSubscriptionButton(props: Omit<ComponentProps<typeof Butto
         window.location.assign(body.url);
         return;
       }
-      toast.error(t("portalError"));
+      toast.error(t(body?.error === "rateLimited" ? "portalRateLimited" : "portalError"));
     } catch {
       toast.error(t("portalError"));
     }

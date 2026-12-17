@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { routing } from "@/i18n/routing";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { hitRateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 import { getBillingProfile, saveStripeCustomerId } from "@/lib/db/queries/billing";
 import { AlreadyProError, createCheckoutSession } from "@/lib/stripe/checkout";
 import { BILLING_PRODUCT_KEYS, type CheckoutErrorCode } from "@/lib/stripe/products";
@@ -18,6 +19,8 @@ export type CheckoutResponse = { url: string } | { error: CheckoutErrorCode };
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return error("unauthorized", 401);
+  const limit = await hitRateLimit(user.id, "checkout");
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return error("invalid", 400);

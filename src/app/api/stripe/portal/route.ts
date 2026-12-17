@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { routing } from "@/i18n/routing";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { hitRateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 import { getBillingProfile } from "@/lib/db/queries/billing";
 import { findPortalConfiguration } from "@/lib/stripe/portal";
 import { checkoutLocale } from "@/lib/stripe/products";
@@ -11,7 +12,10 @@ const bodySchema = z.object({ locale: z.enum(routing.locales) });
 
 export type PortalResponse =
   | { url: string }
-  | { error: "unauthorized" | "invalid" | "notConfigured" | "noCustomer" | "unavailable" };
+  | {
+      error:
+        "unauthorized" | "invalid" | "notConfigured" | "noCustomer" | "rateLimited" | "unavailable";
+    };
 
 /**
  * POST /api/stripe/portal { locale } → { url } кабинета Stripe (Customer Portal):
@@ -20,6 +24,8 @@ export type PortalResponse =
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return error("unauthorized", 401);
+  const limit = await hitRateLimit(user.id, "portal");
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return error("invalid", 400);
   const config = stripeConfig();

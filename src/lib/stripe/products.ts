@@ -47,6 +47,7 @@ export const CHECKOUT_ERRORS = [
   "invalid",
   "notConfigured",
   "alreadyPro",
+  "rateLimited",
   "unavailable",
 ] as const;
 export type CheckoutErrorCode = (typeof CHECKOUT_ERRORS)[number];
