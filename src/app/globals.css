@@ -39,6 +39,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-lavender: var(--brand-lavender);
+  --color-brand-pink: var(--brand-pink);
+  --color-brand-mist: var(--brand-mist);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,74 +53,85 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Бренд: индиго. Нейтральная база — shadcn neutral. */
+/*
+ * Палитра бренда: #73d8ca (бирюза), #6499b9 (стальной синий), #8078a5 (лаванда),
+ * #deb3cb (пудровый розовый), #ddd5dc (дымчатый). Текст и кнопки — с контрастом WCAG AA:
+ * в светлой теме основной цвет — лаванда глубже (#6a6194, 5.6:1 с белым), в тёмной — светлее
+ * (#a69fd0, 7.3:1 с фоном). Светлые цвета палитры — только подложки, рамки, акценты.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.511 0.262 276.966);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --brand-teal: #73d8ca;
+  --brand-blue: #6499b9;
+  --brand-lavender: #8078a5;
+  --brand-pink: #deb3cb;
+  --brand-mist: #ddd5dc;
+
+  --background: #fcfbfd;
+  --foreground: #26222f;
+  --card: #ffffff;
+  --card-foreground: #26222f;
+  --popover: #ffffff;
+  --popover-foreground: #26222f;
+  --primary: #6a6194;
+  --primary-foreground: #ffffff;
+  --secondary: #efeaf0;
+  --secondary-foreground: #26222f;
+  --muted: #f4f1f5;
+  --muted-foreground: #6b6577;
+  --accent: #e4f6f3;
+  --accent-foreground: #26222f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.585 0.233 277.117);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: #ddd5dc;
+  --input: #ddd5dc;
+  --ring: #8078a5;
+  --chart-1: #8078a5;
+  --chart-2: #73d8ca;
+  --chart-3: #6499b9;
+  --chart-4: #deb3cb;
+  --chart-5: #b8adb9;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #f7f4f8;
+  --sidebar-foreground: #26222f;
+  --sidebar-primary: #6a6194;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efeaf0;
+  --sidebar-accent-foreground: #26222f;
+  --sidebar-border: #ddd5dc;
+  --sidebar-ring: #8078a5;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.673 0.182 276.935);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #17151e;
+  --foreground: #f1edf4;
+  --card: #211e2b;
+  --card-foreground: #f1edf4;
+  --popover: #211e2b;
+  --popover-foreground: #f1edf4;
+  --primary: #a69fd0;
+  --primary-foreground: #17151e;
+  --secondary: #2c2838;
+  --secondary-foreground: #f1edf4;
+  --muted: #2c2838;
+  --muted-foreground: #a8a1b4;
+  --accent: #233a3c;
+  --accent-foreground: #f1edf4;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.673 0.182 276.935);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: rgb(221 213 220 / 12%);
+  --input: rgb(221 213 220 / 16%);
+  --ring: #a69fd0;
+  --chart-1: #a69fd0;
+  --chart-2: #73d8ca;
+  --chart-3: #8ab8d6;
+  --chart-4: #deb3cb;
+  --chart-5: #ddd5dc;
+  --sidebar: #1c1a25;
+  --sidebar-foreground: #f1edf4;
+  --sidebar-primary: #a69fd0;
+  --sidebar-primary-foreground: #17151e;
+  --sidebar-accent: #2c2838;
+  --sidebar-accent-foreground: #f1edf4;
+  --sidebar-border: rgb(221 213 220 / 12%);
+  --sidebar-ring: #a69fd0;
 }
 
 @layer base {
