@@ -7,6 +7,7 @@ import { portfolioSite } from "@/lib/site-schema/examples/portfolio";
 import { buildExportProject } from "./index";
 import { readme } from "./project";
 import { projectSlug } from "./slug";
+import { isTracedExportSource } from "./tracing";
 import { ALLOWED_PACKAGES, collectSourceFiles, packageName } from "./sources";
 
 vi.mock("server-only", () => ({}));
@@ -51,6 +52,13 @@ describe("collectSourceFiles", () => {
     await expect(collectSourceFiles(["src/lib/export/sources.ts"])).rejects.toThrow(
       /not in the export|must not/,
     );
+  });
+});
+
+describe("export tracing", () => {
+  it("every copied source file is included in the Vercel function (next.config.ts)", async () => {
+    const files = await collectSourceFiles();
+    expect(files.map((f) => f.path).filter((p) => !isTracedExportSource(p))).toEqual([]);
   });
 });
 

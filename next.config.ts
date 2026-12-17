@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { EXPORT_TRACING_GLOBS } from "./src/lib/export/tracing";
 import { routing } from "./src/i18n/routing";
 
 const nextConfig: NextConfig = {
@@ -9,7 +10,7 @@ const nextConfig: NextConfig = {
   // Экспорт сайта (src/lib/export) копирует исходники секций и схемы в проект пользователя —
   // на Vercel они должны лежать рядом с функциями экспорта.
   outputFileTracingIncludes: {
-    "/api/**/*": ["./src/components/site-sections/**/*", "./src/lib/site-schema/**/*"],
+    "/api/**/*": EXPORT_TRACING_GLOBS,
   },
   async redirects() {
     // /{locale}/dashboard → первый раздел «Мои проекты» (до proxy.ts, без лишнего рендера).
