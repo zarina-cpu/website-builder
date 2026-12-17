@@ -20,7 +20,7 @@ export async function LandingHero() {
     <section className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--brand-mauve)_30%,transparent),transparent_55%),radial-gradient(ellipse_at_top_right,color-mix(in_oklab,var(--brand-olive)_30%,transparent),transparent_55%)] dark:opacity-40"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--brand-lilac)_55%,transparent),transparent_55%),radial-gradient(ellipse_at_top_right,color-mix(in_oklab,var(--brand-aqua)_60%,transparent),transparent_55%)] dark:opacity-40"
       />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pt-16 pb-20 lg:grid-cols-[1fr_1.1fr] lg:pt-24">
         <FadeIn className="space-y-6">

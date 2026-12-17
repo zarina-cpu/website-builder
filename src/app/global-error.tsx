@@ -53,7 +53,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
         <button
           type="button"
           onClick={() => retry()}
-          className="rounded-md bg-[#336238] px-4 py-2 text-sm font-medium text-white"
+          className="rounded-md bg-[#3d6e8b] px-4 py-2 text-sm font-medium text-white"
         >
           {t.retry}
         </button>
