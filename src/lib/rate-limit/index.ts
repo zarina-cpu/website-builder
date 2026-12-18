@@ -9,7 +9,27 @@ import { RATE_LIMITS, type RateLimitBucket } from "./buckets";
 
 export { RATE_LIMITED, RATE_LIMITS, type RateLimitBucket } from "./buckets";
 
+/** Записи старше этого срока (в секундах) удаляются: любое окно лимита заметно короче. */
+export const RATE_LIMIT_RETENTION_SECONDS = 24 * 60 * 60;
+
+/** Вероятность очистки при каждом запросе: примерно раз на сотню запросов. */
+export const PURGE_PROBABILITY = 0.01;
+
 export type RateLimitResult = { ok: true } | { ok: false; retryAfterSeconds: number };
+
+/**
+ * Удаляет записи лимитов, чьё окно началось больше суток назад. Живые окна не затрагиваются:
+ * самое длинное окно в `RATE_LIMITS` — 10 минут. Возвращает число удалённых строк.
+ */
+export async function purgeOldRateLimits(): Promise<number> {
+  const deleted = await getDb()
+    .delete(rateLimits)
+    .where(
+      sql`${rateLimits.windowStart} < now() - make_interval(secs => ${RATE_LIMIT_RETENTION_SECONDS})`,
+    )
+    .returning({ userId: rateLimits.userId });
+  return deleted.length;
+}
 
 /**
  * Засчитывает запрос пользователя в окне `bucket` (фиксированное окно) одной командой
@@ -35,6 +55,8 @@ export async function hitRateLimit(
       count: rateLimits.count,
       retryAfter: sql<number>`greatest(1, ceil(extract(epoch from (${rateLimits.windowStart} + make_interval(secs => ${windowSeconds}) - now()))))::int`,
     });
+  // Изредка чистим старые записи — без отдельного cron; ошибка очистки запрос не ломает.
+  if (Math.random() < PURGE_PROBABILITY) void purgeOldRateLimits().catch(() => {});
   if (!row || row.count <= max) return { ok: true };
   return { ok: false, retryAfterSeconds: row.retryAfter };
 }
