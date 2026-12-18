@@ -33,6 +33,7 @@ npm run format:check # проверить форматирование
 npm run i18n:check   # одинаковые ключи во всех messages/*.json
 npm test             # юнит-тесты (Vitest), npm run test:watch — в режиме наблюдения
 npm run test:coverage # покрытие тестами (отчёт в coverage/)
+# CI (.github/workflows/ci.yml): на push в main и на каждый PR — lint, typecheck, i18n:check, test (без секретов)
 npm run db:check     # проверить подключение к Neon (Postgres + Auth)
 npm run ai:check     # проверить ключ Gemini: по запросу к каждой модели
 npm run ai:try       # живая генерация сайта всеми агентами (тратит запросы Gemini)
