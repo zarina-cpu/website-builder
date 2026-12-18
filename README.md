@@ -40,6 +40,16 @@ npm run dev                  # http://localhost:3000
 | `npm run db:check` | Проверка подключения к Neon (Postgres + Auth) |
 | `npm run db:generate` / `db:migrate` | Создать / применить миграции базы |
 | `npm run db:studio` | Просмотр базы в браузере |
+| `npm run ai:check` | Проверка ключа Gemini: по одному запросу к каждой модели (нужен `GOOGLE_API_KEY`) |
+| `npm run mcp:check` | Проверка GitHub MCP: подключение, нужные инструменты, `get_me`. Только чтение, репозитории не создаются (нужен `GITHUB_TEST_TOKEN`) |
+
+### Переменная `GITHUB_TEST_TOKEN`
+
+Нужна только для `npm run mcp:check`; сайту она не нужна.
+
+- Это личный токен доступа GitHub (PAT). Создайте его в GitHub → Settings → Developer settings → Personal access tokens. Для `mcp:check` хватает прав на чтение; для настоящей выгрузки через MCP нужен доступ `repo`.
+- Запишите его в `.env.local` одной строкой, без кавычек: `GITHUB_TEST_TOKEN=ваш_токен`. В `.env.example` ключ есть с пустым значением.
+- Не коммитьте токен и не вставляйте его в код или чат. Скрипт нигде его не выводит.
 
 ## Структура
 
