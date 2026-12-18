@@ -17,7 +17,7 @@ export type ChatEvent =
       edit?: { versionId: string; versionNumber: number; changedSectionIds: string[] };
       usage: { used: number; limit: number };
     }
-  | { type: "error"; code: "aiUnavailable" | "timeout" | "internal" };
+  | { type: "error"; code: "aiUnavailable" | "aiBusy" | "timeout" | "internal" };
 
 /** Ошибки до старта (JSON-ответ /api/chat) и во время обработки. */
 export const CHAT_ERRORS = [
@@ -27,6 +27,7 @@ export const CHAT_ERRORS = [
   "noSite",
   "rateLimited",
   "aiUnavailable",
+  "aiBusy",
   "timeout",
   "internal",
   "network",

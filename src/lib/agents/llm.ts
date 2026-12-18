@@ -47,6 +47,30 @@ export function getChatModel(
   });
 }
 
+/**
+ * Gemini перегружен или кончился лимит запросов ключа (429, 503, «quota», «high demand»).
+ * Это не ошибка сайта: через минуту обычно проходит. Ищем и во вложенных cause.
+ */
+export function isAiBusyError(error: unknown): boolean {
+  for (let e = error, depth = 0; e && depth < 5; depth++) {
+    if (typeof e !== "object") break;
+    const { statusCode, status, message, cause } = e as {
+      statusCode?: unknown;
+      status?: unknown;
+      message?: unknown;
+      cause?: unknown;
+    };
+    if ([429, 503].includes(Number(statusCode ?? status))) return true;
+    if (
+      typeof message === "string" &&
+      /quota|high demand|resource.?exhausted|overloaded/i.test(message)
+    )
+      return true;
+    e = cause;
+  }
+  return false;
+}
+
 export type AgentMessage = ["system" | "human" | "ai", string];
 
 /**

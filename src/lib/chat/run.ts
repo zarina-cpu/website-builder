@@ -1,4 +1,4 @@
-import { AiConfigError } from "@/lib/agents/llm";
+import { AiConfigError, isAiBusyError } from "@/lib/agents/llm";
 import type { createEditGraph, EditInput, EditStateType } from "@/lib/agents/edit/graph";
 import type { SaveChatEditResult } from "@/lib/db/queries/edits";
 import type { SiteLocale } from "@/lib/site-schema";
@@ -118,7 +118,13 @@ export async function runChatTurn({
     }
   } catch (error) {
     const code: Extract<ChatEvent, { type: "error" }>["code"] =
-      error instanceof AiConfigError ? "aiUnavailable" : signal?.aborted ? "timeout" : "internal";
+      error instanceof AiConfigError
+        ? "aiUnavailable"
+        : isAiBusyError(error)
+          ? "aiBusy"
+          : signal?.aborted
+            ? "timeout"
+            : "internal";
     console.error("Chat error", code, error);
     return finish({ type: "error", code });
   }

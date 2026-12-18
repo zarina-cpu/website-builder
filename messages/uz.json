@@ -403,6 +403,7 @@
         "busy": "Bu loyiha sayti allaqachon yaratilmoqda.",
         "rateLimited": "Bir soatda juda koʻp generatsiya. Birozdan soʻng urinib koʻring.",
         "aiUnavailable": "AI vaqtincha ishlamayapti. Generatsiya sarflanmadi — keyinroq urinib koʻring.",
+        "aiBusy": "AI xizmati hozir band. Bir daqiqa kutib, qayta urinib koʻring.",
         "failed": "AI saytni xatosiz yigʻa olmadi. Qayta urinib koʻring yoki tavsifni aniqlashtiring.",
         "timeout": "Generatsiya juda uzoq davom etdi.",
         "internal": "Nimadir xato ketdi.",
@@ -436,6 +437,7 @@
         "noSite": "Avval sayt yarating.",
         "rateLimited": "Xabarlar juda koʻp. Bir daqiqa kuting.",
         "aiUnavailable": "AI vaqtincha ishlamayapti. Keyinroq urinib koʻring.",
+        "aiBusy": "AI xizmati hozir band. Bir daqiqa kutib, qayta urinib koʻring.",
         "timeout": "Soʻrovni ulgurmadim. Qayta urinib koʻring yoki soddaroq yozing.",
         "internal": "Nimadir xato ketdi. Qayta urinib koʻring.",
         "network": "Server bilan aloqa yoʻq. Internetni tekshiring."

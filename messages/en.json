@@ -403,6 +403,7 @@
         "busy": "This project's website is already being generated.",
         "rateLimited": "Too many generations this hour. Please try again a bit later.",
         "aiUnavailable": "AI is temporarily unavailable. No generation was used — please try later.",
+        "aiBusy": "The AI service is overloaded right now. Wait a minute and try again.",
         "failed": "AI couldn't build the website without errors. Try again or refine the description.",
         "timeout": "Generation took too long.",
         "internal": "Something went wrong.",
@@ -436,6 +437,7 @@
         "noSite": "Create the website first.",
         "rateLimited": "Too many messages. Please wait a minute.",
         "aiUnavailable": "AI is temporarily unavailable. Please try later.",
+        "aiBusy": "The AI service is overloaded right now. Wait a minute and try again.",
         "timeout": "Couldn't finish in time. Try again or simplify the request.",
         "internal": "Something went wrong. Please try again.",
         "network": "Can't reach the server. Check your connection."

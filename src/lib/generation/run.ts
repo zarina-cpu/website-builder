@@ -1,4 +1,4 @@
-import { AiConfigError } from "@/lib/agents/llm";
+import { AiConfigError, isAiBusyError } from "@/lib/agents/llm";
 import {
   routeAfterReview,
   type createGenerationGraph,
@@ -90,7 +90,13 @@ export async function runSiteGeneration({
     return finish({ type: "error", code: "failed" });
   } catch (error) {
     const code: Extract<GenerationEvent, { type: "error" }>["code"] =
-      error instanceof AiConfigError ? "aiUnavailable" : signal?.aborted ? "timeout" : "internal";
+      error instanceof AiConfigError
+        ? "aiUnavailable"
+        : isAiBusyError(error)
+          ? "aiBusy"
+          : signal?.aborted
+            ? "timeout"
+            : "internal";
     console.error("Generation error", code, error);
     await store
       .fail(`${code}: ${error instanceof Error ? error.message : String(error)}`)

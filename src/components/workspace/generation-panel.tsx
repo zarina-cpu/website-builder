@@ -294,7 +294,7 @@ function ErrorState({
   const t = useTranslations("Workspace.generation");
   const canRetry = !["noCredits", "unauthorized", "notFound", "aiUnavailable"].includes(code);
   // Кредит при ошибке во время генерации возвращается — говорим об этом прямо.
-  const refunded = ["failed", "timeout", "internal"].includes(code);
+  const refunded = ["failed", "timeout", "aiBusy", "internal"].includes(code);
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

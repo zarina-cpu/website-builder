@@ -9,7 +9,7 @@ export type GenerationEvent =
   | { type: "started"; generationId: string }
   | { type: "step"; step: GenerationStep; status: "started" | "done"; fixRound?: number }
   | { type: "done"; versionId: string; versionNumber: number }
-  | { type: "error"; code: "failed" | "timeout" | "aiUnavailable" | "internal" };
+  | { type: "error"; code: "failed" | "timeout" | "aiUnavailable" | "aiBusy" | "internal" };
 
 /** Ошибки до старта (JSON-ответ /api/generate) и во время генерации. */
 export const GENERATION_ERRORS = [
@@ -20,6 +20,7 @@ export const GENERATION_ERRORS = [
   "busy",
   "rateLimited",
   "aiUnavailable",
+  "aiBusy",
   "failed",
   "timeout",
   "internal",

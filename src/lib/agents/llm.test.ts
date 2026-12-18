@@ -18,7 +18,8 @@ vi.mock("@langchain/google/node", () => ({
   },
 }));
 
-const { AiConfigError, AiOutputError, getChatModel, invokeAgent } = await import("./llm");
+const { AiConfigError, AiOutputError, getChatModel, invokeAgent, isAiBusyError } =
+  await import("./llm");
 
 const env = { GOOGLE_API_KEY: "test-key" };
 beforeEach(() => invoke.mockReset());
@@ -120,5 +121,20 @@ describe("invokeAgent", () => {
     expect(error).toBeInstanceOf(AiOutputError);
     expect((error as InstanceType<typeof AiOutputError>).problems[0]).toContain("title");
     expect(invoke).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("isAiBusyError", () => {
+  it("recognises quota and overload errors from Gemini", () => {
+    expect(isAiBusyError(Object.assign(new Error("x"), { statusCode: 429 }))).toBe(true);
+    expect(isAiBusyError(new Error("You exceeded your current quota"))).toBe(true);
+    expect(isAiBusyError(new Error("This model is currently experiencing high demand"))).toBe(true);
+    expect(isAiBusyError(new Error("wrapped", { cause: { status: 503 } }))).toBe(true);
+  });
+
+  it("ignores other errors", () => {
+    expect(isAiBusyError(new Error("schema produces too many states"))).toBe(false);
+    expect(isAiBusyError(Object.assign(new Error("bad"), { statusCode: 400 }))).toBe(false);
+    expect(isAiBusyError(undefined)).toBe(false);
   });
 });
