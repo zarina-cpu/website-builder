@@ -341,6 +341,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - ⚠️ Значения из `.env.local` переносить **без кавычек**: Next.js убирает их локально, Vercel — нет (из-за `"…"` в `DATABASE_URL` кабинет падал с React #441, `ENOTFOUND base`).
   - Neon Auth: адрес сайта — в доверенных (`neon neon-auth domain list`), localhost тоже разрешён.
   - GitHub: у сайта свой OAuth App «AI Website Builder» (callback `https://website-builder-eight-chi.vercel.app/api/github/callback`, токены без срока действия), ключи — только в Vercel; для localhost — отдельный OAuth App из `.env.local`.
+  - Gemini — на бесплатном тарифе (так решили): при лимите запросов (429 «quota», 503 «high demand») генерация и чат отвечают `aiBusy` («подождите минуту»), кредит возвращается. Для стабильной работы с пользователями — включить оплату ключа в Google AI Studio. Схема ответа для Gemini упрощается (`src/lib/agents/gemini-schema.ts`: без лимитов длины — иначе «too many states»), лимиты проверяет Zod.
   - Осталось: свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth; источник фото для сайтов.
 
 ---
