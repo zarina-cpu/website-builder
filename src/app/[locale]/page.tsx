@@ -20,7 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: `AI Website Builder — ${t("description")}` },
     description: t("description"),
     alternates: languageAlternates(locale, ""),
-    openGraph: { title: "AI Website Builder", description: t("description"), type: "website" },
+    openGraph: {
+      title: "AI Website Builder",
+      description: t("description"),
+      type: "website",
+      // Своё openGraph страницы заменяет картинку из src/app/opengraph-image.tsx — указываем её явно.
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Website Builder" }],
+    },
   };
 }
 

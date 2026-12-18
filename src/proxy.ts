@@ -50,6 +50,6 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Всё, кроме API, служебных путей Next/Vercel и файлов с расширением.
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Всё, кроме API, служебных путей Next/Vercel, картинки для соцсетей и файлов с расширением.
+  matcher: "/((?!api|_next|_vercel|opengraph-image|.*\\..*).*)",
 };
