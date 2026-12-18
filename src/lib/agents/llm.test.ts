@@ -58,10 +58,14 @@ describe("invokeAgent", () => {
   it("uses Gemini's native JSON schema mode", async () => {
     invoke.mockResolvedValueOnce({ title: "Tong" });
     await invokeAgent({ role: "planner", schema, messages, env });
-    expect(withStructuredOutput).toHaveBeenLastCalledWith(schema, {
-      name: "planner",
-      method: "jsonSchema",
-    });
+    expect(withStructuredOutput).toHaveBeenLastCalledWith(
+      {
+        type: "object",
+        properties: { title: { type: "string" } },
+        required: ["title"],
+      },
+      { name: "planner", method: "jsonSchema" },
+    );
   });
 
   it("returns data that matches the schema", async () => {

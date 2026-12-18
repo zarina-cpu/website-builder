@@ -3,6 +3,7 @@ import "server-only";
 import { ChatGoogle } from "@langchain/google/node";
 import type { z } from "zod";
 
+import { geminiResponseSchema } from "./gemini-schema";
 import { AGENT_MODEL_CONFIG, modelName, type AgentRole } from "./models";
 
 /** Нет ключа Gemini или он не подходит — понятная ошибка вместо падения в глубине SDK. */
@@ -74,8 +75,9 @@ export async function invokeAgent<T>({
   env?: Record<string, string | undefined>;
 }): Promise<T> {
   const model = getChatModel(role, env).withStructuredOutput(
-    schema as z.ZodType<Record<string, unknown>>,
-    // jsonSchema — родной responseSchema Gemini: модель генерирует строго по схеме.
+    // jsonSchema — родной responseSchema Gemini. Схема упрощена (без лимитов длины),
+    // иначе большие схемы Gemini отклоняет; лимиты проверяет Zod ниже.
+    geminiResponseSchema(schema),
     { name: role, method: "jsonSchema" },
   );
   const history: AgentMessage[] = [...messages];

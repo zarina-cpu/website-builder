@@ -29,8 +29,9 @@ export const AGENT_MODEL_CONFIG: Record<
   AgentRole,
   { tier: ModelTier; reasoningEffort: ReasoningEffort; temperature?: number }
 > = {
-  // Структура и тексты сайта — нужна самая сильная модель.
-  planner: { tier: "smart", reasoningEffort: "medium" },
+  // Структура и тексты сайта — самая сильная модель. medium думал до 5 минут и не
+  // укладывался в лимит функции Vercel (300 с); low — 45–90 с при том же качестве.
+  planner: { tier: "smart", reasoningEffort: "low" },
   // Палитра и шрифты — творческая задача, но небольшая.
   designer: { tier: "smart", reasoningEffort: "low" },
   // Сборка JSON по схеме — точность важнее скорости.
