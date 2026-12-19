@@ -26,6 +26,7 @@ export const CHAT_ERRORS = [
   "notFound",
   "noSite",
   "rateLimited",
+  "aiRequired",
   "aiUnavailable",
   "aiBusy",
   "timeout",

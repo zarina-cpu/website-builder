@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/card";
 import {
   DAILY_CHAT_EDITS,
-  FREE_SIGNUP_CREDITS,
   PACK_CREDITS,
   PACK_PRICE_USD,
   PRO_PERIOD_CREDITS,
@@ -46,11 +45,7 @@ export async function PricingCards({
       key: "free",
       price: usd(0),
       period: null,
-      features: [
-        t("free.f1", { count: FREE_SIGNUP_CREDITS }),
-        t("chatEdits", { count: DAILY_CHAT_EDITS.free }),
-        t("free.f3"),
-      ],
+      features: [t("free.f1"), t("free.f3")],
       cta: null,
     },
     {

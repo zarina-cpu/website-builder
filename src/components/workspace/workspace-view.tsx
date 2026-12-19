@@ -11,6 +11,7 @@ import type { SiteVersionItem } from "@/lib/db/queries/site-versions";
 import type { SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
+import { ChatLocked } from "./chat-locked";
 import { ChatPanel, type EditApplied } from "./chat-panel";
 import { SitePreview } from "./site-preview";
 import { VersionHistory } from "./version-history";
@@ -27,6 +28,7 @@ export function WorkspaceView({
   locales,
   defaultLocale,
   hasSite,
+  aiEnabled,
   github,
   messages,
   usage,
@@ -37,6 +39,8 @@ export function WorkspaceView({
   locales: SiteLocale[];
   defaultLocale: SiteLocale;
   hasSite: boolean;
+  /** AI-чат доступен (Pro или есть кредиты); иначе вместо него — приглашение на тариф. */
+  aiEnabled: boolean;
   github: GitHubExportTarget;
   messages: ChatMessage[];
   usage: { used: number; limit: number };
@@ -75,16 +79,20 @@ export function WorkspaceView({
           </Tabs>
         </div>
         {/* Чат не размонтируем — иначе потеряется набранный текст и идущий ответ. */}
-        <ChatPanel
-          projectId={projectId}
-          currentVersionId={versionId}
-          initialMessages={messages}
-          initialUsage={usage}
-          hasSite={hasSite}
-          github={github}
-          onEdited={onEdited}
-          className={cn("min-h-0 flex-1 rounded-none border-0", panel !== "chat" && "hidden")}
-        />
+        {aiEnabled ? (
+          <ChatPanel
+            projectId={projectId}
+            currentVersionId={versionId}
+            initialMessages={messages}
+            initialUsage={usage}
+            hasSite={hasSite}
+            github={github}
+            onEdited={onEdited}
+            className={cn("min-h-0 flex-1 rounded-none border-0", panel !== "chat" && "hidden")}
+          />
+        ) : (
+          <ChatLocked className={cn("min-h-0 flex-1", panel !== "chat" && "hidden")} />
+        )}
         {panel === "versions" && (
           <VersionHistory
             projectId={projectId}

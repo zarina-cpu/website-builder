@@ -130,7 +130,7 @@
       "extraLocalesHint": "Ixtiyoriy. Sayt bu tillarga ham tarjima qilinadi.",
       "cancel": "Bekor qilish",
       "submit": "Yaratish va generatsiya qilish",
-      "noCredits": "Yaratishlar tugadi — loyiha saytsiz yaratiladi.",
+      "noCredits": "AI bilan yaratish Pro’da yoki kreditlar paketi bilan mavjud — loyiha saytsiz yaratiladi.",
       "buyCredits": "Balansni toʻldirish",
       "submitNoCredits": "Loyiha yaratish"
     },
@@ -171,7 +171,7 @@
       "free": {
         "name": "Free",
         "description": "Sinab koʻrish uchun",
-        "f1": "Roʻyxatdan oʻtganda {count} ta yaratish",
+        "f1": "Konstruktor: shablonlar va qoʻlda tahrirlash",
         "f3": "Barcha sayt turlari va 4 ta til"
       },
       "pro": {
@@ -440,7 +440,8 @@
         "aiBusy": "AI xizmati hozir band. Bir daqiqa kutib, qayta urinib koʻring.",
         "timeout": "Soʻrovni ulgurmadim. Qayta urinib koʻring yoki soddaroq yozing.",
         "internal": "Nimadir xato ketdi. Qayta urinib koʻring.",
-        "network": "Server bilan aloqa yoʻq. Internetni tekshiring."
+        "network": "Server bilan aloqa yoʻq. Internetni tekshiring.",
+        "aiRequired": "AI-chat Pro’da yoki kreditlar paketi bilan mavjud."
       },
       "server": {
         "limit": "Bugungi tahrirlar tugadi (kuniga {limit} ta). Ertaga limit yangilanadi, Pro tarifida esa tahrirlar 10 baravar koʻp.",
@@ -459,6 +460,11 @@
         "conflict": "Bu tahrirdan keyin sayt yana oʻzgargan. Kerakli versiyani «Versiyalar» boʻlimida qaytarish mumkin.",
         "noPrevious": "Bu birinchi versiya — bekor qiladigan narsa yoʻq.",
         "generic": "Tahrirni bekor qilib boʻlmadi. Yana urinib koʻring."
+      },
+      "locked": {
+        "title": "AI-chat pullik tariflarda",
+        "text": "Chatdagi tahrirlarni AI qiladi. U Pro’da yoki kreditlar paketi bilan mavjud.",
+        "cta": "Tariflarni koʻrish"
       }
     },
     "versions": {
@@ -492,7 +498,7 @@
       "subtitle": "Gʻoyangizni oddiy soʻzlar bilan yozing — AI oʻzbek, rus va ingliz tillarida lending, biznes-sayt yoki portfolio yaratadi. Oʻzgartirishlar — chatdagi oddiy xabar bilan.",
       "cta": "Saytni bepul yaratish",
       "secondary": "Qanday ishlaydi",
-      "note": "5 ta bepul yaratish · karta shart emas"
+      "note": "Konstruktor bepul · karta shart emas"
     },
     "demo": {
       "label": "Tayyor sayt namunasi",
@@ -572,7 +578,7 @@
       },
       "q2": {
         "q": "Yaratish nima?",
-        "a": "Bitta yaratish — bitta yangi sayt. Chatdagi tahrirlar bepul: Free’da kuniga 30 tagacha, Pro’da 300 tagacha. Yaratish muvaffaqiyatsiz boʻlsa, u qaytariladi."
+        "a": "Bitta yaratish — AI yigʻadigan bitta yangi sayt (Pro va kreditlar paketlari). Chatdagi tahrirlar yaratishlarni sarflamaydi: kreditlar paketi bilan kuniga 30 tagacha, Pro’da 300 tagacha. Yaratish muvaffaqiyatsiz boʻlsa, u qaytariladi. Shablonlar va qoʻlda tahrirlash bilan konstruktor bepul."
       },
       "q3": {
         "q": "Sayt va kod kimga tegishli?",
@@ -589,7 +595,7 @@
     },
     "cta": {
       "title": "Hoziroq sinab koʻring",
-      "text": "Roʻyxatdan oʻtganda 5 ta sayt bepul — karta shart emas.",
+      "text": "Shablondan sayt yigʻing — bepul, karta shart emas.",
       "button": "Sayt yaratish"
     },
     "footer": {

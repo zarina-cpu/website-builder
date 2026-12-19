@@ -130,7 +130,7 @@
       "extraLocalesHint": "Optional. The website will also be translated into these languages.",
       "cancel": "Cancel",
       "submit": "Create and generate",
-      "noCredits": "You are out of generations — the project will be created without a site.",
+      "noCredits": "AI generation is available on Pro or with a credit pack — the project will be created without a site.",
       "buyCredits": "Top up",
       "submitNoCredits": "Create project"
     },
@@ -171,7 +171,7 @@
       "free": {
         "name": "Free",
         "description": "To try it out",
-        "f1": "{count, plural, one {# generation} other {# generations}} on sign-up",
+        "f1": "Builder: templates and manual editing",
         "f3": "All website types and 4 languages"
       },
       "pro": {
@@ -440,7 +440,8 @@
         "aiBusy": "The AI service is overloaded right now. Wait a minute and try again.",
         "timeout": "Couldn't finish in time. Try again or simplify the request.",
         "internal": "Something went wrong. Please try again.",
-        "network": "Can't reach the server. Check your connection."
+        "network": "Can't reach the server. Check your connection.",
+        "aiRequired": "AI chat is available on Pro or with a credit pack."
       },
       "server": {
         "limit": "You've used all edits for today ({limit} per day). The limit resets tomorrow, and Pro has 10 times more edits.",
@@ -459,6 +460,11 @@
         "conflict": "The site has changed since this edit. You can restore the version you need in the Versions tab.",
         "noPrevious": "This is the first version — nothing to undo.",
         "generic": "Could not undo the edit. Please try again."
+      },
+      "locked": {
+        "title": "AI chat is on paid plans",
+        "text": "AI makes the edits in the chat. It is available on Pro or with a credit pack.",
+        "cta": "See plans"
       }
     },
     "versions": {
@@ -492,7 +498,7 @@
       "subtitle": "Describe your idea in plain words and AI builds a landing page, business site or portfolio in English, Russian and Uzbek. Edits are just a chat message.",
       "cta": "Create a website for free",
       "secondary": "How it works",
-      "note": "5 free generations · no card required"
+      "note": "Free site builder · no card required"
     },
     "demo": {
       "label": "Example of a generated website",
@@ -572,7 +578,7 @@
       },
       "q2": {
         "q": "What is a generation?",
-        "a": "One generation is one new website. Chat edits are free: up to 30 a day on Free and 300 on Pro. If a generation fails, it is refunded."
+        "a": "One generation is one new website built by AI (Pro and credit packs). Chat edits don't use generations: up to 30 a day with a credit pack and 300 on Pro. If a generation fails, it is refunded. The builder with templates and manual editing is free."
       },
       "q3": {
         "q": "Who owns the website and the code?",
@@ -589,7 +595,7 @@
     },
     "cta": {
       "title": "Try it right now",
-      "text": "5 free websites when you sign up — no card required.",
+      "text": "Build a site from a template for free — no card required.",
       "button": "Create a website"
     },
     "footer": {

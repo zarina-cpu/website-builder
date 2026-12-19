@@ -13,6 +13,7 @@ import { GitHubExportButton } from "@/components/integrations/github-export";
 import { WorkspaceView } from "@/components/workspace/workspace-view";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { canUseAi } from "@/lib/billing/access";
 import { listChatMessages } from "@/lib/db/queries/chat";
 import { getChatEditUsage } from "@/lib/db/queries/edits";
 import { getLatestGeneration } from "@/lib/db/queries/generations";
@@ -110,6 +111,7 @@ async function ProjectWorkspace({
         locales={site.locales}
         defaultLocale={site.defaultLocale}
         hasSite={!isSample}
+        aiEnabled={canUseAi(current.profile)}
         messages={messages}
         usage={usage}
         versions={versions}

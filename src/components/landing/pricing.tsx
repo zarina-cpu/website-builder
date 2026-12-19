@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
   DAILY_CHAT_EDITS,
-  FREE_SIGNUP_CREDITS,
   PACK_CREDITS,
   PACK_PRICE_USD,
   PRO_PERIOD_CREDITS,
@@ -30,11 +29,7 @@ export async function LandingPricing() {
       key: "free",
       price: usd(0),
       period: null,
-      features: [
-        tp("free.f1", { count: FREE_SIGNUP_CREDITS }),
-        tp("chatEdits", { count: DAILY_CHAT_EDITS.free }),
-        tp("free.f3"),
-      ],
+      features: [tp("free.f1"), tp("free.f3")],
     },
     {
       key: "pro",

@@ -46,12 +46,15 @@ export async function ensureProfile(user: NewUser): Promise<Profile> {
       .returning();
 
     if (created) {
-      await tx.insert(creditTransactions).values({
-        userId: created.id,
-        delta: FREE_SIGNUP_CREDITS,
-        bucket: "bonus",
-        reason: "signup_bonus",
-      });
+      // Бонус за регистрацию записываем в журнал, только если он есть.
+      if (FREE_SIGNUP_CREDITS > 0) {
+        await tx.insert(creditTransactions).values({
+          userId: created.id,
+          delta: FREE_SIGNUP_CREDITS,
+          bucket: "bonus",
+          reason: "signup_bonus",
+        });
+      }
       return created;
     }
 
@@ -59,6 +62,11 @@ export async function ensureProfile(user: NewUser): Promise<Profile> {
     const [row] = await tx.select().from(profiles).where(eq(profiles.id, user.id));
     return row;
   });
+}
+
+/** Профиль по id — для Route Handlers, где язык из URL недоступен (см. getSessionUser). */
+export async function getProfile(userId: string): Promise<Profile | undefined> {
+  return getDb().query.profiles.findFirst({ where: eq(profiles.id, userId) });
 }
 
 /** Баланс кредитов: сначала тратятся кредиты подписки, потом бонусные. */

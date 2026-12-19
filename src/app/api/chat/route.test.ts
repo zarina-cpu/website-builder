@@ -6,6 +6,7 @@ import { coffeeShopSite } from "@/lib/site-schema/examples/coffee-shop";
 const getSessionUser = vi.fn();
 const getProject = vi.fn();
 const getProjectSite = vi.fn();
+const getProfile = vi.fn();
 const countRecentUserMessages = vi.fn();
 const addChatMessage = vi.fn(async () => ({ id: "m1" }));
 vi.mock("server-only", () => ({}));
@@ -13,6 +14,7 @@ vi.mock("@vercel/functions", () => ({ waitUntil: () => {} }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/lib/auth/current-user", () => ({ getSessionUser }));
 vi.mock("@/lib/db/queries/projects", () => ({ getProject }));
+vi.mock("@/lib/db/queries/profiles", () => ({ getProfile }));
 vi.mock("@/lib/projects/site", () => ({ getProjectSite }));
 vi.mock("@/lib/db/queries/chat", () => ({
   addChatMessage,
@@ -32,6 +34,7 @@ beforeEach(() => {
   vi.stubEnv("GENERATION_FAKE_AI", "1");
   getSessionUser.mockResolvedValue({ id: "u1" });
   getProject.mockResolvedValue({ id: PROJECT_ID, name: "Кофейня" });
+  getProfile.mockResolvedValue({ plan: "pro", planCredits: 50, bonusCredits: 0 });
   getProjectSite.mockResolvedValue({ site: siteSchema.parse(coffeeShopSite), isSample: false });
   countRecentUserMessages.mockResolvedValue(0);
 });
@@ -45,6 +48,21 @@ describe("POST /api/chat — checks before the AI runs", () => {
     getProject.mockResolvedValueOnce(null);
     expect((await call()).status).toBe(404);
     expect(addChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("is closed on the free plan without credits (402 aiRequired)", async () => {
+    getProfile.mockResolvedValueOnce({ plan: "free", planCredits: 0, bonusCredits: 0 });
+    const response = await call();
+    expect(response.status).toBe(402);
+    expect(await response.json()).toEqual({ error: "aiRequired" });
+    expect(addChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("is open on the free plan when credits are left (credit pack)", async () => {
+    getProfile.mockResolvedValueOnce({ plan: "free", planCredits: 0, bonusCredits: 20 });
+    const response = await call();
+    expect(response.status).toBe(200);
+    await response.body?.cancel();
   });
 
   it("needs a Gemini key, a generated site and a calm pace", async () => {

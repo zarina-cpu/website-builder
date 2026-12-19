@@ -7,10 +7,12 @@ import { HISTORY_LIMIT } from "@/lib/agents/edit/context";
 import { fakeEditDeps } from "@/lib/agents/edit/fake-deps";
 import { createEditGraph } from "@/lib/agents/edit/graph";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { canUseAi } from "@/lib/billing/access";
 import { CHAT_MESSAGE_MAX, CHAT_MESSAGES_PER_MINUTE, type ChatEvent } from "@/lib/chat/events";
 import { runChatTurn } from "@/lib/chat/run";
 import { addChatMessage, countRecentUserMessages, listChatMessages } from "@/lib/db/queries/chat";
 import { getChatEditUsage, saveChatEdit } from "@/lib/db/queries/edits";
+import { getProfile } from "@/lib/db/queries/profiles";
 import { getProject } from "@/lib/db/queries/projects";
 import { fakeAiMode } from "@/lib/generation/fake-deps";
 import { projectIdSchema } from "@/lib/projects/schema";
@@ -31,7 +33,7 @@ const bodySchema = z.object({
 /**
  * POST /api/chat — сообщение в AI-чат рабочей области (SPEC §4.1).
  * Ответ — поток событий: started → step… → reply | error.
- * Ошибки до старта — JSON { error }: 400/401/404/409 noSite/429/503.
+ * Ошибки до старта — JSON { error }: 400/401/402 aiRequired/404/409 noSite/429/503.
  */
 export async function POST(request: Request) {
   const user = await getSessionUser();
@@ -43,6 +45,10 @@ export async function POST(request: Request) {
 
   const project = await getProject(user.id, projectId);
   if (!project) return json({ error: "notFound" }, 404);
+
+  // AI-чат — только Pro или с кредитами; на бесплатном тарифе сайт правят вручную.
+  const profile = await getProfile(user.id);
+  if (!profile || !canUseAi(profile)) return json({ error: "aiRequired" }, 402);
 
   const fakeMode = fakeAiMode();
   if (!fakeMode && !process.env.GOOGLE_API_KEY?.trim()) {
