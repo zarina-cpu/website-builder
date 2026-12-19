@@ -183,6 +183,7 @@ GOOGLE_API_KEY=
 GEMINI_MODEL_SMART=                     # необязательно, по умолчанию — models.json
 GEMINI_MODEL_FAST=
 GENERATION_FAKE_AI=                     # только разработка: 1 — генерация без Gemini
+UNSPLASH_ACCESS_KEY=                    # фото для сайтов (пусто — без фото)
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
@@ -266,7 +267,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 - [x] 4.3 Агенты Builder и Reviewer, граф LangGraph с циклом исправлений
   - `src/lib/agents/graph.ts` — `createGenerationGraph(deps)`: planner → designer → builder → reviewer → finalize/failed, до 2 кругов исправлений (`MAX_FIX_ROUNDS`). Агенты — зависимости (`generate.ts` — настоящие, в тестах — заглушки).
   - Builder: первая сборка — кодом (`assemble.ts`), LLM (`builder.ts`) — только исправления по замечаниям. Reviewer: проверки кодом (`review.ts`) + вычитка моделью (`reviewer.ts`, быстрая модель).
-  - Фото пока не подключены (`images.ts`, `noImages`): нужен источник (например, ключ Unsplash API) — решить до запуска.
+  - Фото — Unsplash (`unsplash.ts`, `createUnsplashResolver`, ключ `UNSPLASH_ACCESS_KEY` — только сервер, в Vercel тоже): поиск по запросу Planner-а + стиль Designer-а, без повторов, hotlink с images.unsplash.com, учёт `download_location`, автор в `image.credit` → подпись «Фото: … · Unsplash» внизу сайта (`site-sections/photo-credits.tsx`). Нет ключа или ошибка Unsplash — сайт без этого фото. Демо-режим ключа — 50 поисков в час; для 5000 — заявка на Production в unsplash.com/oauth/applications.
 - [x] 4.4 API генерации со стримингом прогресса, списание кредита, сохранение версии
   - `POST /api/generate { projectId }` → поток SSE (`started` → `step` … → `done` | `error`), коды ошибок до старта: 401/400/404/402/409/429/503 — SPEC §3.4. Прогон графа и события — `src/lib/generation/run.ts`.
   - Кредиты и версии — `src/lib/db/queries/generations.ts`: списание, сохранение версии и возврат кредита при ошибке — каждое одной транзакцией. Одна генерация на проект (уникальный индекс, миграция `0001_generation_lock`), не больше 10 в час (`src/lib/generation/limits.ts`).
@@ -342,7 +343,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Neon Auth: адрес сайта — в доверенных (`neon neon-auth domain list`), localhost тоже разрешён.
   - GitHub: у сайта свой OAuth App «AI Website Builder» (callback `https://website-builder-eight-chi.vercel.app/api/github/callback`, токены без срока действия), ключи — только в Vercel; для localhost — отдельный OAuth App из `.env.local`.
   - Gemini — на бесплатном тарифе (так решили): при лимите запросов (429 «quota», 503 «high demand») генерация и чат отвечают `aiBusy` («подождите минуту»), кредит возвращается. Для стабильной работы с пользователями — включить оплату ключа в Google AI Studio. Схема ответа для Gemini упрощается (`src/lib/agents/gemini-schema.ts`: без лимитов длины — иначе «too many states»), лимиты проверяет Zod.
-  - Осталось: свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth; источник фото для сайтов.
+  - Осталось: свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth.
 
 ---
 

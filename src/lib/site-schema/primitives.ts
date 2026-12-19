@@ -94,10 +94,28 @@ export const imageUrlSchema = z
     { error: `Images are allowed only from: ${ALLOWED_IMAGE_HOSTS.join(", ")}` },
   );
 
+/**
+ * Автор фото с фотостока. Unsplash требует подписывать автора со ссылкой на его
+ * профиль и на сам Unsplash — подпись выводит SiteRenderer внизу сайта.
+ */
+export const imageCreditSchema = z.object({
+  name: plainText(TEXT.short),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => isHttpsUrl(v) && new URL(v).hostname === "unsplash.com", {
+      error: "Credit link must point to unsplash.com",
+    }),
+});
+
 export const imageSchema = z.object({
   url: imageUrlSchema,
   alt: localizedText(TEXT.medium),
+  credit: imageCreditSchema.optional(),
 });
+
+export type SiteImageCredit = z.infer<typeof imageCreditSchema>;
 
 export type SiteImageData = z.infer<typeof imageSchema>;
 

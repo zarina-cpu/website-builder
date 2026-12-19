@@ -2,7 +2,7 @@ import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
 import { createGenerationGraph } from "@/lib/agents/graph";
-import { defaultGenerationDeps } from "@/lib/agents/generate";
+import { createDefaultGenerationDeps } from "@/lib/agents/generate";
 import { getSessionUser } from "@/lib/auth/current-user";
 import {
   completeGeneration,
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const { generationId } = started;
 
   const graph = createGenerationGraph(
-    fakeMode ? fakeGenerationDeps(fakeMode) : defaultGenerationDeps,
+    fakeMode ? fakeGenerationDeps(fakeMode) : createDefaultGenerationDeps(),
   );
   const encoder = new TextEncoder();
   let controller: ReadableStreamDefaultController<Uint8Array> | null = null;

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Section, Site, SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
+import { PhotoCredits } from "./photo-credits";
 import { makeTranslate, type Translate } from "./primitives";
 import { AboutSection } from "./sections/about";
 import { ContactSection } from "./sections/contact";
@@ -110,6 +111,7 @@ export function SiteRenderer({
       {page.sections
         .filter((section) => section.type === "footer")
         .map((section) => renderSection(section, t, brand))}
+      <PhotoCredits sections={page.sections} lang={lang} />
     </div>
   );
 }

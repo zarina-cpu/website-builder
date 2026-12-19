@@ -16,7 +16,7 @@ vi.mock("@/lib/db/queries/generations", () => ({
   completeGeneration,
   failGeneration,
 }));
-vi.mock("@/lib/agents/generate", () => ({ defaultGenerationDeps: {} }));
+vi.mock("@/lib/agents/generate", () => ({ createDefaultGenerationDeps: () => ({}) }));
 
 const { POST } = await import("./route");
 const PROJECT_ID = "26c7addd-915d-4dab-8d7a-fdc183b68658";
