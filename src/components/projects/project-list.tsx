@@ -2,6 +2,7 @@ import { FolderPlus, Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ComingSoon } from "@/components/dashboard/coming-soon";
+import { CreateFromTemplateDialog } from "@/components/projects/create-from-template-dialog";
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { listProjects } from "@/lib/db/queries/projects";
 import { creditBalance } from "@/lib/db/queries/profiles";
+import { listTemplateCards } from "@/lib/templates";
 
 /** Сетка проектов пользователя или пустое состояние. Читает сессию — только внутри Suspense. */
 export async function ProjectList() {
@@ -29,15 +31,26 @@ export async function ProjectList() {
         title={t("empty.title")}
         text={t("empty.text")}
         action={
-          <CreateProjectDialog
-            credits={creditBalance(current.profile)}
-            trigger={
-              <Button className="mt-2">
-                <Plus />
-                {t("empty.cta")}
-              </Button>
-            }
-          />
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <CreateFromTemplateDialog
+              templates={listTemplateCards()}
+              trigger={
+                <Button>
+                  <Plus />
+                  {t("template.button")}
+                </Button>
+              }
+            />
+            <CreateProjectDialog
+              credits={creditBalance(current.profile)}
+              trigger={
+                <Button variant="outline">
+                  <Plus />
+                  {t("empty.cta")}
+                </Button>
+              }
+            />
+          </div>
         }
       />
     );
@@ -65,5 +78,10 @@ export function ProjectListSkeleton() {
 /** «Новый проект» в шапке раздела — с остатком генераций (читает сессию, внутри Suspense). */
 export async function NewProjectButton() {
   const current = await getCurrentUser();
-  return <CreateProjectDialog credits={current ? creditBalance(current.profile) : undefined} />;
+  return (
+    <div className="flex flex-wrap gap-2">
+      <CreateFromTemplateDialog templates={listTemplateCards()} />
+      <CreateProjectDialog credits={current ? creditBalance(current.profile) : undefined} />
+    </div>
+  );
 }

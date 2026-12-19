@@ -1,0 +1,1 @@
+ALTER TABLE "generations" ADD COLUMN "ai_requests" jsonb DEFAULT '{}'::jsonb NOT NULL;

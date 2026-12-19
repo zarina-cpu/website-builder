@@ -1,16 +1,25 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { getSessionUser } from "@/lib/auth/current-user";
 import { ensureProfile } from "@/lib/db/queries/profiles";
-import { countProjects, createProject, softDeleteProject } from "@/lib/db/queries/projects";
 import {
+  countProjects,
+  createProject,
+  createProjectFromTemplate,
+  softDeleteProject,
+} from "@/lib/db/queries/projects";
+import {
+  createFromTemplateSchema,
   createProjectSchema,
   MAX_PROJECTS_PER_USER,
   projectIdSchema,
+  type CreateFromTemplateInput,
   type CreateProjectInput,
 } from "@/lib/projects/schema";
+import { buildTemplateSite, TEMPLATES } from "@/lib/templates";
 
 /**
  * Серверные действия раздела «Мои проекты».
@@ -46,6 +55,46 @@ export async function createProjectAction(
     return { ok: true, data: { id: created.id } };
   } catch (error) {
     console.error("createProjectAction failed", error);
+    return { ok: false, error: "generic" };
+  }
+}
+
+/** Бесплатный конструктор: проект сразу с сайтом из шаблона, без AI и без кредитов. */
+export async function createProjectFromTemplateAction(
+  input: CreateFromTemplateInput,
+): Promise<ActionResult<{ id: string }>> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "unauthorized" };
+
+  const parsed = createFromTemplateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { name, templateId, defaultLocale, locales } = parsed.data;
+
+  try {
+    await ensureProfile({ id: user.id, email: user.email, name: user.name, locale: defaultLocale });
+    if ((await countProjects(user.id)) >= MAX_PROJECTS_PER_USER) {
+      return { ok: false, error: "tooMany" };
+    }
+    const template = TEMPLATES.find((t) => t.id === templateId)!;
+    const site = buildTemplateSite(templateId, { name, locales, defaultLocale });
+    // Описание проекта — описание шаблона на основном языке сайта.
+    const t = await getTranslations({ locale: defaultLocale, namespace: "Templates" });
+    const created = await createProjectFromTemplate(
+      user.id,
+      {
+        name,
+        siteType: template.type,
+        brief: t(`${templateId}.description`),
+        locales,
+        defaultLocale,
+      },
+      site,
+    );
+    if (!created) return { ok: false, error: "generic" };
+    refresh();
+    return { ok: true, data: { id: created.id } };
+  } catch (error) {
+    console.error("createProjectFromTemplateAction failed", error);
     return { ok: false, error: "generic" };
   }
 }

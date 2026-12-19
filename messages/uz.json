@@ -149,7 +149,16 @@
       "invalid": "Forma maydonlarini tekshiring",
       "tooMany": "Loyihalar chegarasiga yetildi (100). Keraksizlarini oʻchiring",
       "notFound": "Loyiha topilmadi",
-      "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring"
+      "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring",
+      "templateRequired": "Shablonni tanlang"
+    },
+    "template": {
+      "button": "Shablondan",
+      "title": "Shablondan yangi sayt",
+      "description": "Shablonni tanlang — matn, rasm va ranglarni keyin qoʻlda oʻzgartirasiz. Bu bepul.",
+      "pick": "Shablon",
+      "submit": "Sayt yaratish",
+      "created": "Sayt yaratildi — tahrirlash mumkin"
     }
   },
   "Billing": {
@@ -479,7 +488,8 @@
       "source": {
         "generation": "generatsiya",
         "chat_edit": "chatdagi tahrir",
-        "restore": "{number}-versiyaga qaytish"
+        "restore": "{number}-versiyaga qaytish",
+        "template": "shablon"
       },
       "errors": {
         "unauthorized": "Sessiya tugadi — qaytadan kiring.",
@@ -611,5 +621,31 @@
     "home": "Bosh sahifaga",
     "projects": "Loyihalarga",
     "code": "Xato kodi: {digest}"
+  },
+  "Templates": {
+    "coffee": {
+      "name": "Qahvaxona",
+      "description": "Qulay qahvaxona lendingi: menyu, fikrlar va aloqa."
+    },
+    "app": {
+      "name": "Ilova",
+      "description": "Ilova yoki onlayn xizmat uchun tariflarga ega lending."
+    },
+    "clinic": {
+      "name": "Klinika",
+      "description": "Klinika yoki stomatologiya sayti: xizmatlar, shifokorlar, qabulga yozilish."
+    },
+    "repair": {
+      "name": "Taʼmirlash va qurilish",
+      "description": "Qurilish kompaniyasi sayti: xizmatlar, narxlar va ishlar namunalari."
+    },
+    "designer": {
+      "name": "Dizayner",
+      "description": "Dizayner yoki frilanser portfoliosi: loyihalar va xizmatlar."
+    },
+    "photographer": {
+      "name": "Fotograf",
+      "description": "Galereya va suratga olish paketlari bilan fotograf portfoliosi (toʻq mavzu)."
+    }
   }
 }

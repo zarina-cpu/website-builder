@@ -149,7 +149,16 @@
       "invalid": "Check the form fields",
       "tooMany": "Project limit reached (100). Delete the ones you don't need",
       "notFound": "Project not found",
-      "generic": "Something went wrong. Please try again"
+      "generic": "Something went wrong. Please try again",
+      "templateRequired": "Choose a template"
+    },
+    "template": {
+      "button": "From a template",
+      "title": "New site from a template",
+      "description": "Pick a template — you can change texts, images and colours by hand later. It is free.",
+      "pick": "Template",
+      "submit": "Create site",
+      "created": "Site created — ready to edit"
     }
   },
   "Billing": {
@@ -479,7 +488,8 @@
       "source": {
         "generation": "generation",
         "chat_edit": "chat edit",
-        "restore": "restored version {number}"
+        "restore": "restored version {number}",
+        "template": "template"
       },
       "errors": {
         "unauthorized": "Your session has ended — please sign in again.",
@@ -611,5 +621,31 @@
     "home": "Go home",
     "projects": "Back to projects",
     "code": "Error code: {digest}"
+  },
+  "Templates": {
+    "coffee": {
+      "name": "Coffee shop",
+      "description": "A cosy coffee shop landing: menu, reviews and contacts."
+    },
+    "app": {
+      "name": "App",
+      "description": "A landing for an app or online service with pricing."
+    },
+    "clinic": {
+      "name": "Clinic",
+      "description": "A clinic or dental website: services, doctors, booking."
+    },
+    "repair": {
+      "name": "Renovation",
+      "description": "A construction company website: services, prices and past work."
+    },
+    "designer": {
+      "name": "Designer",
+      "description": "A portfolio for a designer or freelancer with projects and services."
+    },
+    "photographer": {
+      "name": "Photographer",
+      "description": "A dark photographer portfolio with a gallery and shooting packages."
+    }
   }
 }

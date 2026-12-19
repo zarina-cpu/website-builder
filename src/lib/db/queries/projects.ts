@@ -3,7 +3,8 @@ import "server-only";
 import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { projects } from "@/lib/db/schema";
+import { projects, siteVersions } from "@/lib/db/schema";
+import type { Site } from "@/lib/site-schema";
 import type { CreateProjectData } from "@/lib/projects/schema";
 
 // Все функции принимают userId первым аргументом: фильтр по владельцу нельзя забыть.
@@ -55,6 +56,42 @@ export async function createProject(userId: string, data: CreateProjectData) {
     .values({ userId, ...data })
     .returning({ id: projects.id });
   return row;
+}
+
+/**
+ * Проект из шаблона одной транзакцией: проект + первая версия сайта (source = template) +
+ * ссылка на неё. Сайт уже собран и проверен вызывающим (`buildTemplateSite`).
+ */
+export async function createProjectFromTemplate(
+  userId: string,
+  data: Pick<CreateProjectData, "name" | "brief" | "locales" | "defaultLocale" | "siteType">,
+  site: Site,
+) {
+  return getDb().transaction(async (tx) => {
+    const [project] = await tx
+      .insert(projects)
+      .values({ userId, ...data, status: "ready" })
+      .returning({ id: projects.id });
+    if (!project) return undefined;
+
+    const [version] = await tx
+      .insert(siteVersions)
+      .values({
+        projectId: project.id,
+        userId,
+        versionNumber: 1,
+        content: site,
+        source: "template",
+        changedSectionIds: site.pages.flatMap((p) => p.sections.map((s) => s.id)),
+      })
+      .returning({ id: siteVersions.id });
+
+    await tx
+      .update(projects)
+      .set({ currentVersionId: version!.id })
+      .where(and(eq(projects.id, project.id), eq(projects.userId, userId)));
+    return project;
+  });
 }
 
 /** Мягкое удаление: проект скрывается, данные остаются (можно восстановить вручную). */

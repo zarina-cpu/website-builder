@@ -29,6 +29,20 @@
       "when": 1797527389329,
       "tag": "0003_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797691896008,
+      "tag": "0004_ai_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797695750044,
+      "tag": "0005_site_templates",
+      "breakpoints": true
     }
   ]
 }

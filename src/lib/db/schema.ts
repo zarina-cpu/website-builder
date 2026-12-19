@@ -42,7 +42,12 @@ export const projectStatusEnum = pgEnum("project_status", [
   "ready",
   "failed",
 ]);
-export const versionSourceEnum = pgEnum("version_source", ["generation", "chat_edit", "restore"]);
+export const versionSourceEnum = pgEnum("version_source", [
+  "generation",
+  "chat_edit",
+  "restore",
+  "template",
+]);
 export const chatRoleEnum = pgEnum("chat_role", ["user", "assistant", "system"]);
 export const chatActionEnum = pgEnum("chat_action", [
   "edit",
@@ -190,6 +195,11 @@ export const generations = pgTable(
     error: text(),
     tokensIn: integer().notNull().default(0),
     tokensOut: integer().notNull().default(0),
+    /** Запросы к Gemini по шагам: { planner: 1, designer: 1, reviewer: 1 }. */
+    aiRequests: jsonb()
+      .$type<Partial<Record<"planner" | "designer" | "builder" | "reviewer", number>>>()
+      .notNull()
+      .default({}),
     creditCharged: boolean().notNull().default(false),
     startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp({ withTimezone: true }),

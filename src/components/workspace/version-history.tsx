@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Eye, History, Loader2, MessageSquare, RotateCcw } from "lucide-react";
+import { Bot, Eye, History, LayoutTemplate, Loader2, MessageSquare, RotateCcw } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -13,7 +13,12 @@ import { cn } from "@/lib/utils";
 
 import type { EditApplied } from "./chat-panel";
 
-const SOURCE_ICONS = { generation: Bot, chat_edit: MessageSquare, restore: RotateCcw } as const;
+const SOURCE_ICONS = {
+  generation: Bot,
+  chat_edit: MessageSquare,
+  restore: RotateCcw,
+  template: LayoutTemplate,
+} as const;
 
 /**
  * История версий сайта: каждая версия — что изменилось и когда; «Посмотреть» открывает

@@ -69,13 +69,15 @@
 | `user_id` | uuid | Владелец (дублируем для простых и безопасных фильтров) |
 | `version_number` | int | Уникально в пределах проекта |
 | `content` | jsonb | Полное дерево `Site` (см. §1.7) |
-| `source` | text | `generation` \| `chat_edit` \| `restore` |
+| `source` | text | `generation` \| `chat_edit` \| `restore` \| `template` |
 | `patch` | jsonb, null | JSON Patch, которым получена версия (для `chat_edit`) |
 | `changed_section_ids` | text[] | Для подсветки в превью |
 | `summary` | text | «Добавлена секция Pricing» |
 | `created_at` | timestamptz | |
 
 Откат = новая версия с `source = 'restore'` и копией `content` старой версии. История не переписывается.
+
+**Шаблоны (бесплатный конструктор, шаг 9.2).** Проект из шаблона получает первую версию с `source = 'template'` (миграция `0005_site_templates`). Шаблоны — обычные сайты по `siteSchema` на ru / en / uz (uz-Cyrl — транслитерация), лежат в коде: `src/lib/templates/` (`data/*.ts`, реестр `TEMPLATES`, `buildTemplateSite()`; названия и описания — переводы `Templates.<id>`). 6 шаблонов: coffee, app (лендинги), clinic, repair (бизнес), designer, photographer (портфолио). `buildTemplateSite()` подставляет название бизнеса и оставляет только выбранные языки (uz-Cyrl заполняется до отсева языков). Создание — Server Action `createProjectFromTemplateAction` (проект + версия одной транзакцией, `createProjectFromTemplate()`), без AI и кредитов. Картинки шаблонов — Unsplash (проверены глазами); новый шаблон обязан пройти `templates.test.ts` (схема, переводы, контраст, шрифты с узбекской кириллицей, якоря меню).
 
 ### 1.4 `chat_messages`
 | Поле | Тип | Примечание |

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { routing } from "@/i18n/routing";
+import { TEMPLATE_IDS } from "@/lib/templates/ids";
 
 /**
  * Проверка формы «Новый проект» — общая для браузера и сервера.
@@ -39,6 +40,27 @@ export const createProjectSchema = z
     path: ["locales"],
   })
   .transform((v) => ({ ...v, locales: [...new Set(v.locales)] }));
+
+/** Новый проект из шаблона (бесплатный конструктор): без описания идеи, тип берётся у шаблона. */
+export const createFromTemplateSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, { error: "nameRequired" })
+      .max(PROJECT_NAME_MAX, { error: "nameTooLong" }),
+    templateId: z.enum(TEMPLATE_IDS, { error: "templateRequired" }),
+    defaultLocale: localeSchema,
+    locales: z.array(localeSchema).min(1),
+  })
+  .refine((v) => v.locales.includes(v.defaultLocale), {
+    error: "defaultLocaleMissing",
+    path: ["locales"],
+  })
+  .transform((v) => ({ ...v, locales: [...new Set(v.locales)] }));
+
+export type CreateFromTemplateInput = z.input<typeof createFromTemplateSchema>;
+export type CreateFromTemplateData = z.output<typeof createFromTemplateSchema>;
 
 export type CreateProjectInput = z.input<typeof createProjectSchema>;
 export type CreateProjectData = z.output<typeof createProjectSchema>;
