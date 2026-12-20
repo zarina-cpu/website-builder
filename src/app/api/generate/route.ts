@@ -85,9 +85,9 @@ export async function POST(request: Request) {
       defaultLocale: project.defaultLocale,
     },
     store: {
-      setStep: (step) => setGenerationStep(user.id, generationId, step),
+      setStep: (step, requests) => setGenerationStep(user.id, generationId, step, requests),
       complete: (site, info) => completeGeneration(user.id, generationId, site, info),
-      fail: (error) => failGeneration(user.id, generationId, error),
+      fail: (error, requests) => failGeneration(user.id, generationId, error, requests),
     },
     emit: send,
     // Чуть меньше maxDuration — чтобы успеть вернуть кредит.

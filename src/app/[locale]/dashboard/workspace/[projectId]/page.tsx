@@ -102,7 +102,15 @@ async function ProjectWorkspace({
         projectId={project.id}
         hasSite={!isSample}
         credits={planCredits + bonusCredits}
-        latest={latest ? { status: latest.status, currentStep: latest.currentStep } : null}
+        latest={
+          latest
+            ? {
+                status: latest.status,
+                currentStep: latest.currentStep,
+                requests: latest.aiRequests,
+              }
+            : null
+        }
         autoStart={query.generate === "1"}
       />
       <WorkspaceView

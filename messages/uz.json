@@ -552,6 +552,13 @@
         "timeout": "Generatsiya juda uzoq davom etdi.",
         "internal": "Nimadir xato ketdi.",
         "network": "Server bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring."
+      },
+      "requests": {
+        "counter": "AI ga soʻrovlar: {count}",
+        "step": "soʻrovlar: {count}",
+        "summary": "Sayt tayyor. Generatsiya uchun AI ga soʻrovlar: {count}",
+        "spent": "AI ga sarflangan soʻrovlar: {count}.",
+        "close": "Yopish"
       }
     },
     "chat": {

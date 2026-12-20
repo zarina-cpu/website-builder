@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 const { createGenerationGraph } = await import("@/lib/agents/graph");
-const { AiConfigError } = await import("@/lib/agents/llm");
+const { AiConfigError, recordAiRequest } = await import("@/lib/agents/llm");
 const { fakeGenerationDeps } = await import("./fake-deps");
 const { runSiteGeneration } = await import("./run");
 
@@ -43,7 +43,7 @@ async function run(deps = fakeGenerationDeps("ok"), s = store()) {
 describe("runSiteGeneration", () => {
   it("reports every step and saves the version", async () => {
     const { events, result, s } = await run();
-    expect(result).toEqual({ type: "done", versionId: "v1", versionNumber: 1 });
+    expect(result).toEqual({ type: "done", versionId: "v1", versionNumber: 1, requests: {} });
     expect(events.filter((e) => e.type === "step")).toEqual([
       { type: "step", step: "planner", status: "started" },
       { type: "step", step: "planner", status: "done" },
@@ -83,8 +83,8 @@ describe("runSiteGeneration", () => {
 
   it("marks the generation as failed (refund) when an agent throws", async () => {
     const { result, s } = await run(fakeGenerationDeps("fail"));
-    expect(result).toEqual({ type: "error", code: "internal" });
-    expect(s.fail).toHaveBeenCalledWith(expect.stringContaining("Fake planner failure"));
+    expect(result).toEqual({ type: "error", code: "internal", requests: {} });
+    expect(s.fail).toHaveBeenCalledWith(expect.stringContaining("Fake planner failure"), {});
     expect(s.complete).not.toHaveBeenCalled();
   });
 
@@ -94,7 +94,7 @@ describe("runSiteGeneration", () => {
       throw new AiConfigError("no key");
     };
     const { result } = await run(deps);
-    expect(result).toEqual({ type: "error", code: "aiUnavailable" });
+    expect(result).toEqual({ type: "error", code: "aiUnavailable", requests: {} });
   });
 
   it("fails when the graph ends in failed", async () => {
@@ -105,14 +105,46 @@ describe("runSiteGeneration", () => {
       return { ...d, theme: { ...d.theme, colors: { ...d.theme.colors, foreground: "#fafafa" } } };
     };
     const { result, s } = await run(deps);
-    expect(result).toEqual({ type: "error", code: "failed" });
-    expect(s.fail).toHaveBeenCalledWith(expect.stringContaining("Contrast"));
+    expect(result).toEqual({ type: "error", code: "failed", requests: {} });
+    expect(s.fail).toHaveBeenCalledWith(expect.stringContaining("Contrast"), {});
   });
 
   it("does not report success if the generation was closed meanwhile", async () => {
     const s = store();
     s.complete.mockResolvedValueOnce(null);
     const { result } = await run(fakeGenerationDeps("ok"), s);
-    expect(result).toEqual({ type: "error", code: "timeout" });
+    expect(result).toEqual({ type: "error", code: "timeout", requests: {} });
+  });
+
+  it("counts AI requests per step, live and in the result", async () => {
+    const base = fakeGenerationDeps("ok");
+    const deps = {
+      ...base,
+      planner: async (...args: Parameters<typeof base.planner>) => {
+        recordAiRequest("planner");
+        recordAiRequest("planner"); // повторная попытка после ошибки в ответе
+        return base.planner(...args);
+      },
+      designer: async (...args: Parameters<typeof base.designer>) => {
+        recordAiRequest("designer");
+        return base.designer(...args);
+      },
+      aiReview: async (...args: Parameters<typeof base.aiReview>) => {
+        recordAiRequest("reviewer");
+        return base.aiReview(...args);
+      },
+    };
+    const { events, result, s } = await run(deps);
+    const requests = { planner: 2, designer: 1, reviewer: 1 };
+    expect(result).toEqual({ type: "done", versionId: "v1", versionNumber: 1, requests });
+    expect(events.filter((e) => e.type === "usage")).toHaveLength(4);
+    expect(s.complete.mock.calls[0]![1]).toEqual({ reviewAttempts: 0, requests });
+    // Счётчик сохраняется в базе по ходу генерации — видно после перезагрузки страницы.
+    expect(s.setStep.mock.calls[1]![0]).toBe("designer");
+    expect(s.setStep.mock.calls[1]![1]).toMatchObject({ planner: 2 });
+  });
+
+  it("does not count requests outside a generation", () => {
+    expect(() => recordAiRequest("planner")).not.toThrow();
   });
 });

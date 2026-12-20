@@ -10,7 +10,7 @@ import type { Site } from "@/lib/site-schema";
 type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-import type { GenerationStep } from "@/lib/generation/events";
+import type { AiRequests, GenerationStep } from "@/lib/generation/events";
 
 export type StartGenerationResult =
   { ok: true; generationId: string } | { ok: false; error: "noCredits" | "busy" | "rateLimited" };
@@ -114,10 +114,11 @@ export async function setGenerationStep(
   userId: string,
   generationId: string,
   step: GenerationStep,
+  aiRequests: AiRequests = {},
 ) {
   await getDb()
     .update(generations)
-    .set({ currentStep: step })
+    .set({ currentStep: step, aiRequests })
     .where(
       and(
         eq(generations.id, generationId),
@@ -135,7 +136,7 @@ export async function completeGeneration(
   userId: string,
   generationId: string,
   site: Site,
-  info: { reviewAttempts: number },
+  info: { reviewAttempts: number; requests?: AiRequests },
 ): Promise<{ versionId: string; versionNumber: number } | null> {
   return getDb().transaction(async (tx) => {
     const [generation] = await tx
@@ -181,6 +182,7 @@ export async function completeGeneration(
         finishedAt: new Date(),
         currentStep: null,
         reviewAttempts: info.reviewAttempts,
+        ...(info.requests ? { aiRequests: info.requests } : {}),
       })
       .where(eq(generations.id, generationId));
 
@@ -189,14 +191,26 @@ export async function completeGeneration(
 }
 
 /** Ошибка: генерация закрывается, кредит возвращается в тот же «кошелёк» (ровно один раз). */
-export async function failGeneration(userId: string, generationId: string, error: string) {
-  await getDb().transaction((tx) => failInTx(tx, userId, generationId, error));
+export async function failGeneration(
+  userId: string,
+  generationId: string,
+  error: string,
+  aiRequests?: AiRequests,
+) {
+  await getDb().transaction((tx) => failInTx(tx, userId, generationId, error, aiRequests));
 }
 
-async function failInTx(tx: Tx, userId: string, generationId: string, error: string) {
+async function failInTx(
+  tx: Tx,
+  userId: string,
+  generationId: string,
+  error: string,
+  aiRequests?: AiRequests,
+) {
   const [generation] = await tx
     .update(generations)
     .set({
+      ...(aiRequests ? { aiRequests } : {}),
       status: "failed",
       error: error.slice(0, 2000),
       finishedAt: new Date(),
@@ -259,6 +273,7 @@ export async function getLatestGeneration(userId: string, projectId: string) {
       id: generations.id,
       status: generations.status,
       currentStep: generations.currentStep,
+      aiRequests: generations.aiRequests,
       error: generations.error,
       startedAt: generations.startedAt,
     })

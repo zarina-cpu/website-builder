@@ -552,6 +552,13 @@
         "timeout": "Generation took too long.",
         "internal": "Something went wrong.",
         "network": "Can't reach the server. Check your connection and try again."
+      },
+      "requests": {
+        "counter": "AI requests: {count}",
+        "step": "requests: {count}",
+        "summary": "Site is ready. AI requests for this generation: {count}",
+        "spent": "AI requests used: {count}.",
+        "close": "Hide"
       }
     },
     "chat": {

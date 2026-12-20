@@ -1,5 +1,7 @@
 import "server-only";
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import { ChatGoogle } from "@langchain/google/node";
 import type { z } from "zod";
 
@@ -71,6 +73,41 @@ export function isAiBusyError(error: unknown): boolean {
   return false;
 }
 
+// ---------- Счётчик запросов к Gemini ----------
+
+/** Сколько запросов к Gemini сделал каждый агент (роль → число). */
+export type AiUsage = Partial<Record<AgentRole, number>>;
+
+const usageStorage = new AsyncLocalStorage<{
+  usage: AiUsage;
+  onChange?: (usage: AiUsage) => void;
+}>();
+
+/**
+ * Считает запросы к Gemini внутри fn (одна генерация или одна правка): каждый вызов
+ * модели, включая повторные попытки после ошибок в ответе. Автоматические повторы
+ * самого SDK при перегрузке (429/503) не считаются — Google их не засчитывает в лимит.
+ */
+export function withAiUsage<T>(
+  usage: AiUsage,
+  onChange: ((usage: AiUsage) => void) | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return usageStorage.run({ usage, onChange }, fn);
+}
+
+export function totalAiRequests(usage: AiUsage): number {
+  return Object.values(usage).reduce((sum, n) => sum + (n ?? 0), 0);
+}
+
+/** Отметить запрос к Gemini (вызывается перед каждым вызовом модели; экспорт — для тестов). */
+export function recordAiRequest(role: AgentRole) {
+  const store = usageStorage.getStore();
+  if (!store) return;
+  store.usage[role] = (store.usage[role] ?? 0) + 1;
+  store.onChange?.({ ...store.usage });
+}
+
 export type AgentMessage = ["system" | "human" | "ai", string];
 
 /**
@@ -109,6 +146,7 @@ export async function invokeAgent<T>({
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let raw: unknown;
+    recordAiRequest(role);
     try {
       raw = await model.invoke(history, { signal });
     } catch (error) {

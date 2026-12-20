@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Check, Circle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, Check, Circle, Loader2, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -12,6 +12,8 @@ import {
   GENERATION_STEPS,
   parseSseChunk,
   toGenerationError,
+  totalRequests,
+  type AiRequests,
   type GenerationError,
   type GenerationStep,
 } from "@/lib/generation/events";
@@ -21,12 +23,14 @@ import { cn } from "@/lib/utils";
 export type LatestGeneration = {
   status: "running" | "succeeded" | "failed";
   currentStep: GenerationStep | null;
+  /** Запросы к Gemini по шагам (сохраняются в базе по ходу генерации). */
+  requests: AiRequests;
 } | null;
 
 type Local =
-  | { phase: "running"; step: GenerationStep; fixRound?: number }
-  | { phase: "error"; code: GenerationError }
-  | { phase: "done" };
+  | { phase: "running"; step: GenerationStep; fixRound?: number; requests: AiRequests }
+  | { phase: "error"; code: GenerationError; requests: AiRequests }
+  | { phase: "done"; requests: AiRequests };
 
 /** Как часто обновлять страницу, пока генерация идёт в другой вкладке / после перезагрузки. */
 const POLL_MS = 3000;
@@ -62,16 +66,16 @@ export function GenerationPanel({
   const view: Local | null =
     local ??
     (serverRunning
-      ? { phase: "running", step: latest.currentStep ?? "planner" }
+      ? { phase: "running", step: latest.currentStep ?? "planner", requests: latest.requests }
       : !hasSite && latest?.status === "failed"
-        ? { phase: "error", code: "failed" }
+        ? { phase: "error", code: "failed", requests: latest.requests }
         : null);
 
   const start = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setLocal({ phase: "running", step: "planner" });
+    setLocal({ phase: "running", step: "planner", requests: {} });
 
     let response: Response;
     try {
@@ -82,7 +86,7 @@ export function GenerationPanel({
         signal: controller.signal,
       });
     } catch {
-      if (!controller.signal.aborted) setLocal({ phase: "error", code: "network" });
+      if (!controller.signal.aborted) setLocal({ phase: "error", code: "network", requests: {} });
       return;
     }
 
@@ -95,7 +99,7 @@ export function GenerationPanel({
         refresh();
         return;
       }
-      setLocal({ phase: "error", code });
+      setLocal({ phase: "error", code, requests: {} });
       return;
     }
 
@@ -110,15 +114,28 @@ export function GenerationPanel({
         buffer = parsed.rest;
         for (const event of parsed.events) {
           if (event.type === "step" && event.status === "started") {
-            setLocal({ phase: "running", step: event.step, fixRound: event.fixRound });
+            setLocal((prev) => ({
+              phase: "running",
+              step: event.step,
+              fixRound: event.fixRound,
+              requests: prev?.requests ?? {},
+            }));
+          } else if (event.type === "usage") {
+            setLocal((prev) =>
+              prev?.phase === "running" ? { ...prev, requests: event.requests } : prev,
+            );
           } else if (event.type === "done") {
             finished = true;
-            setLocal({ phase: "done" });
+            setLocal({ phase: "done", requests: event.requests });
             toast.success(t("doneToast"));
             refresh();
           } else if (event.type === "error") {
             finished = true;
-            setLocal({ phase: "error", code: toGenerationError(event.code) });
+            setLocal({
+              phase: "error",
+              code: toGenerationError(event.code),
+              requests: event.requests ?? {},
+            });
             refresh();
           }
         }
@@ -157,7 +174,10 @@ export function GenerationPanel({
     return () => clearInterval(id);
   }, [local, serverRunning, refresh]);
 
-  if (view?.phase === "done" && hasSite) return null;
+  // Сайт готов — короткий итог со счётчиком запросов (можно скрыть).
+  if (view?.phase === "done" && hasSite) {
+    return <DoneSummary requests={view.requests} onClose={() => setLocal(null)} />;
+  }
   if (!view && hasSite) return null;
 
   return (
@@ -183,7 +203,12 @@ export function GenerationPanel({
         )}
         {view?.phase === "error" && (
           <Fade key="error">
-            <ErrorState code={view.code} credits={credits} onRetry={start} />
+            <ErrorState
+              code={view.code}
+              requests={view.requests}
+              credits={credits}
+              onRetry={start}
+            />
           </Fade>
         )}
       </AnimatePresence>
@@ -242,7 +267,12 @@ function Progress({ view }: { view: Extract<Local, { phase: "running" | "done" }
   return (
     <div className="space-y-4">
       <div className="space-y-0.5">
-        <p className="font-medium">{view.phase === "done" ? t("doneTitle") : t("runningTitle")}</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="font-medium">
+            {view.phase === "done" ? t("doneTitle") : t("runningTitle")}
+          </p>
+          <RequestCounter count={totalRequests(view.requests)} />
+        </div>
         <p className="text-muted-foreground text-sm">{t("runningText")}</p>
       </div>
       <ol className="grid gap-2 sm:grid-cols-4">
@@ -272,6 +302,11 @@ function Progress({ view }: { view: Extract<Local, { phase: "running" | "done" }
                 <span className="text-muted-foreground block text-xs">
                   {fixing ? t("fixing", { round: view.fixRound ?? 1 }) : t(`steps.${step}.text`)}
                 </span>
+                {(view.requests[step] ?? 0) > 0 && (
+                  <span className="text-muted-foreground mt-1 block text-xs tabular-nums">
+                    {t("requests.step", { count: view.requests[step] ?? 0 })}
+                  </span>
+                )}
                 <span className="sr-only">{t(`stepState.${state}`)}</span>
               </span>
             </li>
@@ -284,10 +319,12 @@ function Progress({ view }: { view: Extract<Local, { phase: "running" | "done" }
 
 function ErrorState({
   code,
+  requests,
   credits,
   onRetry,
 }: {
   code: GenerationError;
+  requests: AiRequests;
   credits: number;
   onRetry: () => void;
 }) {
@@ -306,6 +343,11 @@ function ErrorState({
             {t(`errors.${code}`)}
             {refunded && ` ${t("refunded")}`}
           </p>
+          {totalRequests(requests) > 0 && (
+            <p className="text-muted-foreground text-xs tabular-nums">
+              {t("requests.spent", { count: totalRequests(requests) })}
+            </p>
+          )}
         </div>
       </div>
       {code === "noCredits" ? (
@@ -321,5 +363,53 @@ function ErrorState({
         )
       )}
     </div>
+  );
+}
+
+/** Счётчик запросов к Gemini за текущую генерацию. */
+function RequestCounter({ count }: { count: number }) {
+  const t = useTranslations("Workspace.generation");
+  return (
+    <p className="text-muted-foreground bg-background rounded-full border px-2.5 py-0.5 text-xs tabular-nums">
+      {t("requests.counter", { count })}
+    </p>
+  );
+}
+
+/** Итог готовой генерации: сколько запросов к AI ушло и на какие шаги. */
+function DoneSummary({ requests, onClose }: { requests: AiRequests; onClose: () => void }) {
+  const t = useTranslations("Workspace.generation");
+  const steps = GENERATION_STEPS.filter((step) => (requests[step] ?? 0) > 0);
+  return (
+    <section
+      aria-live="polite"
+      className="border-primary/20 bg-primary/5 flex items-start justify-between gap-3 rounded-xl border p-3 text-sm sm:px-4"
+    >
+      <div className="flex gap-3">
+        <Check className="text-primary mt-0.5 size-4 shrink-0" aria-hidden />
+        <div className="space-y-0.5">
+          <p className="font-medium">{t("requests.summary", { count: totalRequests(requests) })}</p>
+          {steps.length > 0 && (
+            <p className="text-muted-foreground text-xs tabular-nums">
+              {steps
+                .map(
+                  (step) =>
+                    `${t(`steps.${step}.title`)}: ${t("requests.step", { count: requests[step] ?? 0 })}`,
+                )
+                .join(" · ")}
+            </p>
+          )}
+        </div>
+      </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-7 shrink-0"
+        onClick={onClose}
+        aria-label={t("requests.close")}
+      >
+        <X />
+      </Button>
+    </section>
   );
 }

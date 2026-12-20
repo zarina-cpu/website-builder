@@ -1,23 +1,28 @@
-import { AiConfigError, isAiBusyError } from "@/lib/agents/llm";
+import { AiConfigError, isAiBusyError, withAiUsage, type AiUsage } from "@/lib/agents/llm";
 import {
   routeAfterReview,
   type createGenerationGraph,
   type GenerationInput,
   type GenerationStateType,
 } from "@/lib/agents/graph";
-import type { GenerationEvent, GenerationStep } from "./events";
+import {
+  GENERATION_STEPS,
+  type AiRequests,
+  type GenerationEvent,
+  type GenerationStep,
+} from "./events";
 
 export type { GenerationEvent } from "./events";
 import type { Site } from "@/lib/site-schema";
 
 /** Операции с базой — зависимость, чтобы тестировать без базы. */
 export type GenerationStore = {
-  setStep: (step: GenerationStep) => Promise<void>;
+  setStep: (step: GenerationStep, requests: AiRequests) => Promise<void>;
   complete: (
     site: Site,
-    info: { reviewAttempts: number },
+    info: { reviewAttempts: number; requests: AiRequests },
   ) => Promise<{ versionId: string; versionNumber: number } | null>;
-  fail: (error: string) => Promise<void>;
+  fail: (error: string, requests: AiRequests) => Promise<void>;
 };
 
 const NEXT_STEP: Partial<Record<string, GenerationStep>> = {
@@ -43,13 +48,38 @@ export async function runSiteGeneration({
   emit: (event: GenerationEvent) => void;
   signal?: AbortSignal;
 }): Promise<GenerationEvent> {
+  // Счётчик запросов к Gemini за эту генерацию: живые обновления — событием usage.
+  const usage: AiUsage = {};
+  const requests = () => byStep(usage);
+  return withAiUsage(
+    usage,
+    () => emit({ type: "usage", requests: requests() }),
+    () => run({ graph, input, store, emit, signal, requests }),
+  );
+}
+
+async function run({
+  graph,
+  input,
+  store,
+  emit,
+  signal,
+  requests,
+}: {
+  graph: ReturnType<typeof createGenerationGraph>;
+  input: GenerationInput;
+  store: GenerationStore;
+  emit: (event: GenerationEvent) => void;
+  signal?: AbortSignal;
+  requests: () => AiRequests;
+}): Promise<GenerationEvent> {
   const finish = (event: GenerationEvent) => {
     emit(event);
     return event;
   };
   const startStep = async (step: GenerationStep, fixRound?: number) => {
     emit({ type: "step", step, status: "started", ...(fixRound ? { fixRound } : {}) });
-    await store.setStep(step);
+    await store.setStep(step, requests());
   };
 
   // Состояние графа собираем из обновлений, чтобы знать итог и следующий шаг.
@@ -81,13 +111,16 @@ export async function runSiteGeneration({
     }
 
     if (state.status === "succeeded" && state.site) {
-      const saved = await store.complete(state.site, { reviewAttempts: state.fixRounds });
-      if (saved) return finish({ type: "done", ...saved });
-      return finish({ type: "error", code: "timeout" });
+      const saved = await store.complete(state.site, {
+        reviewAttempts: state.fixRounds,
+        requests: requests(),
+      });
+      if (saved) return finish({ type: "done", ...saved, requests: requests() });
+      return finish({ type: "error", code: "timeout", requests: requests() });
     }
 
-    await store.fail(state.error || "Generation failed");
-    return finish({ type: "error", code: "failed" });
+    await store.fail(state.error || "Generation failed", requests());
+    return finish({ type: "error", code: "failed", requests: requests() });
   } catch (error) {
     const code: Extract<GenerationEvent, { type: "error" }>["code"] =
       error instanceof AiConfigError
@@ -99,10 +132,17 @@ export async function runSiteGeneration({
             : "internal";
     console.error("Generation error", code, error);
     await store
-      .fail(`${code}: ${error instanceof Error ? error.message : String(error)}`)
+      .fail(`${code}: ${error instanceof Error ? error.message : String(error)}`, requests())
       .catch((e: unknown) => console.error("Could not mark generation as failed", e));
-    return finish({ type: "error", code });
+    return finish({ type: "error", code, requests: requests() });
   }
+}
+
+/** Запросы по ролям агентов → по шагам генерации (у генерации роль = шаг). */
+function byStep(usage: AiUsage): AiRequests {
+  const result: AiRequests = {};
+  for (const step of GENERATION_STEPS) if (usage[step]) result[step] = usage[step];
+  return result;
 }
 
 function defaultState(): Omit<GenerationStateType, "input"> {

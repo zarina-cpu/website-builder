@@ -5,11 +5,24 @@
 export const GENERATION_STEPS = ["planner", "designer", "builder", "reviewer"] as const;
 export type GenerationStep = (typeof GENERATION_STEPS)[number];
 
+/** Запросы к Gemini за генерацию по шагам (шаг = агент). */
+export type AiRequests = Partial<Record<GenerationStep, number>>;
+
+export function totalRequests(requests: AiRequests | null | undefined): number {
+  return Object.values(requests ?? {}).reduce((sum, n) => sum + (n ?? 0), 0);
+}
+
 export type GenerationEvent =
   | { type: "started"; generationId: string }
   | { type: "step"; step: GenerationStep; status: "started" | "done"; fixRound?: number }
-  | { type: "done"; versionId: string; versionNumber: number }
-  | { type: "error"; code: "failed" | "timeout" | "aiUnavailable" | "aiBusy" | "internal" };
+  /** Счётчик запросов к Gemini изменился (приходит перед каждым запросом). */
+  | { type: "usage"; requests: AiRequests }
+  | { type: "done"; versionId: string; versionNumber: number; requests: AiRequests }
+  | {
+      type: "error";
+      code: "failed" | "timeout" | "aiUnavailable" | "aiBusy" | "internal";
+      requests: AiRequests;
+    };
 
 /** Ошибки до старта (JSON-ответ /api/generate) и во время генерации. */
 export const GENERATION_ERRORS = [
