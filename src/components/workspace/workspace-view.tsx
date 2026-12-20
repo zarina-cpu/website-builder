@@ -1,6 +1,6 @@
 "use client";
 
-import { History, MessageSquare, PencilLine } from "lucide-react";
+import { History, MessageSquare, Palette, PencilLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -8,16 +8,17 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { GitHubExportTarget } from "@/components/integrations/github-export";
 import type { ChatMessage } from "@/lib/chat/events";
 import type { SiteVersionItem } from "@/lib/db/queries/site-versions";
-import type { Site, SiteLocale } from "@/lib/site-schema";
+import type { DesignTokens, Site, SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
 import { ChatLocked } from "./chat-locked";
 import { ChatPanel, type EditApplied } from "./chat-panel";
+import { DesignEditor } from "./design-editor";
 import { SitePreview } from "./site-preview";
 import { TextEditor } from "./text-editor";
 import { VersionHistory } from "./version-history";
 
-type Panel = "editor" | "chat" | "versions";
+type Panel = "editor" | "design" | "chat" | "versions";
 
 /**
  * Превью + правая колонка (на телефоне — под превью): AI-чат и история версий.
@@ -52,6 +53,7 @@ export function WorkspaceView({
 }) {
   const t = useTranslations("Workspace");
   const [panel, setPanel] = useState<Panel>(site && versionId ? "editor" : "chat");
+  const [draftTheme, setDraftTheme] = useState<DesignTokens | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lastEdit, setLastEdit] = useState<EditApplied | null>(null);
   const onEdited = useCallback((edit: EditApplied) => setLastEdit(edit), []);
@@ -64,16 +66,30 @@ export function WorkspaceView({
         locales={locales}
         defaultLocale={defaultLocale}
         highlight={lastEdit && { versionId: lastEdit.versionId, ids: lastEdit.changedSectionIds }}
+        draftTheme={panel === "design" ? draftTheme : null}
         editor={panel === "editor" && site ? { selectedId, onPick: setSelectedId } : null}
       />
       <div className="bg-background flex h-[32rem] min-h-0 flex-col overflow-hidden rounded-xl border lg:h-[calc(100svh-16rem)] lg:min-h-[560px]">
         <div className="border-b px-3 py-2">
-          <Tabs value={panel} onValueChange={(v) => setPanel(v as Panel)}>
+          <Tabs
+            value={panel}
+            onValueChange={(v) => {
+              setPanel(v as Panel);
+              // Несохранённый дизайн не переживает смену вкладки.
+              setDraftTheme(null);
+            }}
+          >
             <TabsList className="w-full">
               {site && versionId && (
                 <TabsTrigger value="editor" className="gap-1.5">
                   <PencilLine />
                   {t("editor.title")}
+                </TabsTrigger>
+              )}
+              {site && versionId && (
+                <TabsTrigger value="design" className="gap-1.5">
+                  <Palette />
+                  {t("design.title")}
                 </TabsTrigger>
               )}
               <TabsTrigger value="chat" className="gap-1.5">
@@ -99,6 +115,17 @@ export function WorkspaceView({
             site={site}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            onSaved={onEdited}
+            className="flex-1"
+          />
+        )}
+        {panel === "design" && site && versionId && (
+          <DesignEditor
+            key={versionId}
+            projectId={projectId}
+            versionId={versionId}
+            site={site}
+            onDraft={setDraftTheme}
             onSaved={onEdited}
             className="flex-1"
           />

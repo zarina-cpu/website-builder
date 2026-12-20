@@ -424,6 +424,81 @@
         "alt": "Image description"
       }
     },
+    "design": {
+      "title": "Design",
+      "saved": "Design saved — new version of the site",
+      "unsaved": "Unsaved changes",
+      "noChanges": "No changes",
+      "discard": "Discard",
+      "save": "Save",
+      "fontsNote": "The site has Cyrillic Uzbek: fonts without the letters қ, ғ, ҳ are unavailable.",
+      "groups": {
+        "brand": "Brand colors",
+        "page": "Background and text",
+        "fonts": "Fonts",
+        "shape": "Shape and spacing"
+      },
+      "colors": {
+        "primary": "Primary",
+        "primaryForeground": "Text on primary",
+        "secondary": "Secondary background",
+        "accent": "Accent",
+        "background": "Page background",
+        "foreground": "Text",
+        "muted": "Card background",
+        "mutedForeground": "Secondary text",
+        "border": "Lines and borders"
+      },
+      "fonts": {
+        "heading": "Heading font",
+        "body": "Body font"
+      },
+      "contrast": {
+        "title": "Low readability — can't save",
+        "pair": "“{text}” on “{on}”: contrast {ratio}, at least {min} needed"
+      },
+      "options": {
+        "radius": {
+          "label": "Corner radius",
+          "none": "Square",
+          "sm": "Small",
+          "md": "Medium",
+          "lg": "Large",
+          "full": "Maximum"
+        },
+        "spacing": {
+          "label": "Section spacing",
+          "compact": "Compact",
+          "normal": "Normal",
+          "airy": "Airy"
+        },
+        "shadow": {
+          "label": "Shadows",
+          "none": "None",
+          "soft": "Soft",
+          "strong": "Strong"
+        },
+        "style": {
+          "label": "Heading style",
+          "minimal": "Minimal",
+          "bold": "Bold",
+          "elegant": "Elegant",
+          "playful": "Playful",
+          "corporate": "Corporate"
+        }
+      },
+      "errors": {
+        "unauthorized": "Sign in again to save",
+        "notFound": "Project not found",
+        "conflict": "The site has already changed (in another tab or via chat). Reload the page and try again.",
+        "invalid": "Couldn't save: check the colors and settings",
+        "lowContrast": "The text is hard to read on the chosen background — adjust the colors",
+        "fontUnsupported": "This font doesn't support Cyrillic Uzbek",
+        "unchanged": "No changes",
+        "rateLimited": "Too many saves in a row. Please wait a bit.",
+        "generic": "Couldn't save. Please try again"
+      }
+    },
     "generation": {
       "idle": {
         "title": "The website hasn't been created yet",

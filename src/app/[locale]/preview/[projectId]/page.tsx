@@ -5,13 +5,19 @@ import { z } from "zod";
 import { Suspense } from "react";
 
 import { SiteRenderer } from "@/components/site-sections";
+import { SITE_FONTS } from "@/components/site-sections/fonts";
 import { SectionHighlight } from "@/components/workspace/section-highlight";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProject } from "@/lib/db/queries/projects";
 import { projectIdSchema } from "@/lib/projects/schema";
 import { getProjectSite, getVersionSite } from "@/lib/projects/site";
-import { siteLocaleSchema } from "@/lib/site-schema";
+import { FONT_NAMES, siteLocaleSchema } from "@/lib/site-schema";
+
+/** Имя шрифта → font-family: рабочая область показывает выбранный шрифт до сохранения. */
+const FONT_FAMILIES = Object.fromEntries(
+  FONT_NAMES.map((name) => [name, SITE_FONTS[name].style.fontFamily]),
+);
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -60,7 +66,7 @@ async function Preview({ params, searchParams }: PageProps<"/[locale]/preview/[p
         </p>
       )}
       <SiteRenderer site={site} locale={lang.success ? lang.data : undefined} />
-      <SectionHighlight />
+      <SectionHighlight fontFamilies={FONT_FAMILIES} />
     </>
   );
 }

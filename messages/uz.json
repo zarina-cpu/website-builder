@@ -424,6 +424,81 @@
         "alt": "Rasm tavsifi"
       }
     },
+    "design": {
+      "title": "Dizayn",
+      "saved": "Dizayn saqlandi — saytning yangi versiyasi",
+      "unsaved": "Saqlanmagan o‘zgarishlar bor",
+      "noChanges": "O‘zgarishlar yo‘q",
+      "discard": "Bekor qilish",
+      "save": "Saqlash",
+      "fontsNote": "Saytda kirill yozuvidagi o‘zbekcha bor: қ, ғ, ҳ harflari yo‘q shriftlar mavjud emas.",
+      "groups": {
+        "brand": "Brend ranglari",
+        "page": "Fon va matn",
+        "fonts": "Shriftlar",
+        "shape": "Shakl va masofalar"
+      },
+      "colors": {
+        "primary": "Asosiy",
+        "primaryForeground": "Asosiy ustidagi matn",
+        "secondary": "Qo‘shimcha fon",
+        "accent": "Urg‘u",
+        "background": "Sahifa foni",
+        "foreground": "Matn",
+        "muted": "Kartochka foni",
+        "mutedForeground": "Ikkinchi darajali matn",
+        "border": "Chiziqlar va ramkalar"
+      },
+      "fonts": {
+        "heading": "Sarlavha shrifti",
+        "body": "Matn shrifti"
+      },
+      "contrast": {
+        "title": "O‘qish qiyin — saqlab bo‘lmaydi",
+        "pair": "“{text}” “{on}” ustida: kontrast {ratio}, kamida {min} kerak"
+      },
+      "options": {
+        "radius": {
+          "label": "Burchak yumaloqligi",
+          "none": "Yumaloqsiz",
+          "sm": "Kichik",
+          "md": "O‘rtacha",
+          "lg": "Katta",
+          "full": "Eng katta"
+        },
+        "spacing": {
+          "label": "Bo‘limlar orasidagi masofa",
+          "compact": "Ixcham",
+          "normal": "Odatiy",
+          "airy": "Keng"
+        },
+        "shadow": {
+          "label": "Soyalar",
+          "none": "Soyasiz",
+          "soft": "Yumshoq",
+          "strong": "Ravshan"
+        },
+        "style": {
+          "label": "Sarlavha uslubi",
+          "minimal": "Minimalizm",
+          "bold": "Qalin",
+          "elegant": "Nafis",
+          "playful": "O‘ynoqi",
+          "corporate": "Ishbilarmon"
+        }
+      },
+      "errors": {
+        "unauthorized": "Saqlash uchun qaytadan kiring",
+        "notFound": "Loyiha topilmadi",
+        "conflict": "Sayt allaqachon o‘zgargan (boshqa varaqda yoki chat orqali). Sahifani yangilab, qayta urinib ko‘ring.",
+        "invalid": "Saqlab bo‘lmadi: ranglar va sozlamalarni tekshiring",
+        "lowContrast": "Matn tanlangan fonda yomon o‘qiladi — ranglarni to‘g‘rilang",
+        "fontUnsupported": "Bu shrift kirill yozuvidagi o‘zbekchani qo‘llamaydi",
+        "unchanged": "O‘zgarishlar yo‘q",
+        "rateLimited": "Ketma-ket juda ko‘p saqlash. Biroz kuting.",
+        "generic": "Saqlab bo‘lmadi. Qayta urinib ko‘ring"
+      }
+    },
     "generation": {
       "idle": {
         "title": "Sayt hali yaratilmagan",

@@ -12,7 +12,7 @@ import { projectIdSchema } from "@/lib/projects/schema";
 import { getVersionSite } from "@/lib/projects/site";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { siteLocaleSchema } from "@/lib/site-schema";
-import { applyTextEdits } from "@/lib/site-editor";
+import { applyTextEdits, applyThemeChange } from "@/lib/site-editor";
 
 /**
  * Откат версий сайта (SPEC §1.3, §4.1 «Отменить»). Возвращают код ошибки — текст
@@ -129,6 +129,70 @@ export async function saveTextEditsAction(input: unknown): Promise<SaveTextsResu
     return { ok: true, data: { versionId: saved.versionId, changedSectionIds } };
   } catch (error) {
     console.error("Manual text edit failed", error);
+    return { ok: false, error: "generic" };
+  }
+}
+
+/**
+ * Редактор дизайна (шаг 9.4): цвета, шрифты, скругления, отступы, тени, стиль.
+ * Сервер заново проверяет тему (формат цветов, контраст, шрифты для узбекской кириллицы).
+ */
+export type SaveThemeError =
+  | "unauthorized"
+  | "notFound"
+  | "conflict"
+  | "invalid"
+  | "lowContrast"
+  | "fontUnsupported"
+  | "unchanged"
+  | "rateLimited"
+  | "generic";
+export type SaveThemeResult =
+  | { ok: true; data: { versionId: string; changedSectionIds: string[] } }
+  | { ok: false; error: SaveThemeError };
+
+const saveThemeSchema = z.object({
+  projectId: projectIdSchema,
+  baseVersionId: z.uuid(),
+  theme: z.unknown(),
+});
+
+export async function saveThemeAction(input: unknown): Promise<SaveThemeResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "unauthorized" };
+
+  const parsed = saveThemeSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { projectId, baseVersionId, theme } = parsed.data;
+
+  try {
+    const limit = await hitRateLimit(user.id, "siteEdit");
+    if (!limit.ok) return { ok: false, error: "rateLimited" };
+
+    const project = await getProject(user.id, projectId);
+    if (!project) return { ok: false, error: "notFound" };
+    if (project.currentVersionId !== baseVersionId) return { ok: false, error: "conflict" };
+    const before = await getVersionSite(user.id, project, baseVersionId);
+    if (!before) return { ok: false, error: "notFound" };
+
+    const result = applyThemeChange(before, theme);
+    if (!result.ok) return { ok: false, error: result.error };
+    if (JSON.stringify(before.theme) === JSON.stringify(result.site.theme)) {
+      return { ok: false, error: "unchanged" };
+    }
+
+    // Дизайн касается всего сайта сразу: отдельных секций для подсветки нет.
+    const saved = await saveManualEdit(user.id, projectId, {
+      baseVersionId,
+      site: result.site,
+      changedSectionIds: [],
+      summary: "",
+    });
+    if (!saved.ok) return saved;
+    refresh();
+    return { ok: true, data: { versionId: saved.versionId, changedSectionIds: [] } };
+  } catch (error) {
+    console.error("Manual theme edit failed", error);
     return { ok: false, error: "generic" };
   }
 }

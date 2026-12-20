@@ -95,6 +95,7 @@ export function SiteRenderer({
   return (
     <div
       lang={lang}
+      data-site-root
       style={themeVars(site.theme)}
       className={cn(
         themeFontClasses(site.theme),

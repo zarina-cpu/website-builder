@@ -15,6 +15,18 @@ export type EditModeMessage = { type: "edit-mode"; enabled: boolean; selectedId:
 /** Ответ фрейма: пользователь нажал на секцию в превью. */
 export type SectionPickedMessage = { type: "section-picked"; id: string };
 
+/** Несохранённый дизайн: CSS-переменные сайта (null — вернуть сохранённые) и шрифты по именам. */
+export type ThemePreviewMessage = {
+  type: "theme-preview";
+  vars: Record<string, string> | null;
+  fonts: { heading: string; body: string } | null;
+};
+
+export function isThemePreviewMessage(data: unknown): data is ThemePreviewMessage {
+  const d = data as ThemePreviewMessage | null;
+  return d?.type === "theme-preview" && (d.vars === null || typeof d.vars === "object");
+}
+
 export function isEditModeMessage(data: unknown): data is EditModeMessage {
   const d = data as EditModeMessage | null;
   return d?.type === "edit-mode" && typeof d.enabled === "boolean";
@@ -36,12 +48,43 @@ export function isHighlightMessage(data: unknown): data is HighlightMessage {
  * присылает id секций (postMessage) — переключение языка или устройства подсветку не повторяет.
  * Принимаем только сообщения со своего же сайта.
  */
-export function SectionHighlight() {
+export function SectionHighlight({
+  fontFamilies = {},
+}: {
+  /** Имя шрифта → значение font-family (next/font), чтобы показать выбранный шрифт до сохранения. */
+  fontFamilies?: Record<string, string>;
+}) {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let selected: HTMLElement | null = null;
+    // Исходные значения переменных, которые подменил черновик дизайна.
+    const saved = new Map<string, string>();
+    const restoreTheme = (root: HTMLElement) => {
+      for (const [name, value] of saved) root.style.setProperty(name, value);
+      saved.clear();
+    };
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
+      if (isThemePreviewMessage(event.data)) {
+        const root = document.querySelector<HTMLElement>("[data-site-root]");
+        if (!root) return;
+        restoreTheme(root);
+        const { vars, fonts } = event.data;
+        if (!vars) return;
+        const next: Record<string, string> = { ...vars };
+        if (fonts) {
+          const heading = fontFamilies[fonts.heading];
+          const body = fontFamilies[fonts.body];
+          if (heading) next["--site-font-heading"] = heading;
+          if (body) next["--site-font-body"] = body;
+        }
+        for (const [name, value] of Object.entries(next)) {
+          if (!name.startsWith("--site-") || typeof value !== "string") continue;
+          if (!saved.has(name)) saved.set(name, root.style.getPropertyValue(name));
+          root.style.setProperty(name, value);
+        }
+        return;
+      }
       if (isEditModeMessage(event.data)) {
         const { enabled, selectedId } = event.data;
         document.documentElement.toggleAttribute("data-edit-mode", enabled);
@@ -95,7 +138,7 @@ export function SectionHighlight() {
       document.removeEventListener("click", onClick, true);
       clearTimeout(timer);
     };
-  }, []);
+  }, [fontFamilies]);
 
   return null;
 }

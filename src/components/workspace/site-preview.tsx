@@ -2,7 +2,7 @@
 
 import { ExternalLink, Monitor, RotateCw, Smartphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +16,10 @@ import {
   PREVIEW_READY,
   type EditModeMessage,
   type HighlightMessage,
+  type ThemePreviewMessage,
 } from "./section-highlight";
+import { themeBaseVars } from "@/components/site-sections/theme-vars";
+import type { DesignTokens } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
 type Device = "desktop" | "phone";
@@ -38,6 +41,7 @@ export function SitePreview({
   defaultLocale,
   highlight = null,
   editor = null,
+  draftTheme = null,
 }: {
   projectId: string;
   /** Текущая версия сайта: сменилась — фрейм перезагружается (режим и язык сохраняются). */
@@ -48,6 +52,8 @@ export function SitePreview({
   highlight?: { versionId: string; ids: string[] } | null;
   /** Режим редактора: клик по секции в превью выбирает её (editor.onPick). */
   editor?: { selectedId: string | null; onPick: (sectionId: string) => void } | null;
+  /** Несохранённый дизайн из редактора дизайна — показывается в превью сразу. */
+  draftTheme?: DesignTokens | null;
 }) {
   const t = useTranslations("Workspace.preview");
   const appLocale = useLocale();
@@ -60,7 +66,7 @@ export function SitePreview({
   const frameSrc = `${src}&v=${versionId ?? "sample"}`;
   const frameRef = useRef<HTMLIFrameElement>(null);
   useHighlightOnReady(frameRef, versionId, highlight);
-  useEditorBridge(frameRef, editor);
+  useEditorBridge(frameRef, editor, draftTheme);
   const frameKey = `${frameSrc}#${reloadKey}`;
   const loading = loadedSrc !== frameKey;
 
@@ -204,18 +210,29 @@ function useHighlightOnReady(
 function useEditorBridge(
   frameRef: React.RefObject<HTMLIFrameElement | null>,
   editor: { selectedId: string | null; onPick: (sectionId: string) => void } | null,
+  draftTheme: DesignTokens | null,
 ) {
   const enabled = editor !== null;
   const selectedId = editor?.selectedId ?? null;
   const onPick = editor?.onPick;
-  const state = useRef({ enabled, selectedId });
+  const themeMessage = useMemo<ThemePreviewMessage>(
+    () => ({
+      type: "theme-preview",
+      vars: draftTheme ? themeBaseVars(draftTheme) : null,
+      fonts: draftTheme ? draftTheme.fonts : null,
+    }),
+    [draftTheme],
+  );
+  const state = useRef({ enabled, selectedId, themeMessage });
   useEffect(() => {
-    state.current = { enabled, selectedId };
-    frameRef.current?.contentWindow?.postMessage(
+    state.current = { enabled, selectedId, themeMessage };
+    const frame = frameRef.current?.contentWindow;
+    frame?.postMessage(
       { type: "edit-mode", enabled, selectedId } satisfies EditModeMessage,
       window.location.origin,
     );
-  }, [frameRef, enabled, selectedId]);
+    frame?.postMessage(themeMessage, window.location.origin);
+  }, [frameRef, enabled, selectedId, themeMessage]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -223,9 +240,14 @@ function useEditorBridge(
       if (!frame || event.origin !== window.location.origin || event.source !== frame) return;
       if ((event.data as { type?: string } | null)?.type === PREVIEW_READY) {
         frame.postMessage(
-          { type: "edit-mode", ...state.current } satisfies EditModeMessage,
+          {
+            type: "edit-mode",
+            enabled: state.current.enabled,
+            selectedId: state.current.selectedId,
+          } satisfies EditModeMessage,
           window.location.origin,
         );
+        frame.postMessage(state.current.themeMessage, window.location.origin);
       } else if (isSectionPickedMessage(event.data)) {
         onPick?.(event.data.id);
       }

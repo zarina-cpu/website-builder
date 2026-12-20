@@ -1,4 +1,7 @@
 import {
+  contrastIssues,
+  designTokensSchema,
+  FONTS_WITHOUT_UZ_CYRL,
   fillUzCyrl,
   isLocalizedText,
   siteSchema,
@@ -86,4 +89,31 @@ export function applyTextEdits(site: Site, edits: readonly TextEdit[]): ApplyEdi
     return { ok: false, error: "invalid", path: issue?.path.join(".") };
   }
   return { ok: true, site: parsed.data };
+}
+
+export type ApplyThemeError = "invalid" | "lowContrast" | "fontUnsupported";
+export type ApplyThemeResult =
+  | { ok: true; site: Site }
+  | { ok: false; error: ApplyThemeError; issues?: ReturnType<typeof contrastIssues> };
+
+/**
+ * Меняет дизайн сайта (шаг 9.4). Те же правила, что у Designer/Reviewer: цвета в формате
+ * #rrggbb, контраст пар цветов по WCAG, а у сайта с узбекской кириллицей — шрифты,
+ * в которых есть қ, ғ, ҳ.
+ */
+export function applyThemeChange(site: Site, theme: unknown): ApplyThemeResult {
+  const parsed = designTokensSchema.safeParse(theme);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const next = parsed.data;
+  if (site.locales.includes("uz-Cyrl")) {
+    const bad = [next.fonts.heading, next.fonts.body].some((f) =>
+      FONTS_WITHOUT_UZ_CYRL.includes(f),
+    );
+    if (bad) return { ok: false, error: "fontUnsupported" };
+  }
+  const issues = contrastIssues(next.colors);
+  if (issues.length > 0) return { ok: false, error: "lowContrast", issues };
+  const result = siteSchema.safeParse({ ...site, theme: next });
+  if (!result.success) return { ok: false, error: "invalid" };
+  return { ok: true, site: result.data };
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { siteSchema } from "@/lib/site-schema";
 import { buildTemplateSite } from "@/lib/templates";
 
-import { applyTextEdits, editableLocales, listTextFields } from ".";
+import { applyTextEdits, applyThemeChange, editableLocales, listTextFields } from ".";
 
 const site = buildTemplateSite("clinic", {
   name: "Клиника",
@@ -85,5 +85,44 @@ describe("applyTextEdits", () => {
       const result = applyTextEdits(site, [{ path: heroTitle, locale: "ru", value }]);
       expect(result, value.slice(0, 10)).toMatchObject({ ok: false, error: "invalid" });
     }
+  });
+});
+
+describe("applyThemeChange", () => {
+  it("applies a valid theme and normalizes hex to lower case", () => {
+    const theme = { ...site.theme, colors: { ...site.theme.colors, accent: "#FF8800" } };
+    const result = applyThemeChange(site, theme);
+    expect(result.ok && result.site.theme.colors.accent).toBe("#ff8800");
+    expect(site.theme.colors.accent).not.toBe("#ff8800");
+  });
+
+  it("rejects bad colors, unknown fonts and unknown values", () => {
+    const colors = { ...site.theme.colors, primary: "red" };
+    expect(applyThemeChange(site, { ...site.theme, colors })).toMatchObject({ error: "invalid" });
+    const fonts = { ...site.theme.fonts, body: "Comic Sans" };
+    expect(applyThemeChange(site, { ...site.theme, fonts })).toMatchObject({ error: "invalid" });
+    expect(applyThemeChange(site, { ...site.theme, radius: "huge" })).toMatchObject({
+      error: "invalid",
+    });
+    expect(applyThemeChange(site, null)).toMatchObject({ error: "invalid" });
+  });
+
+  it("rejects low contrast and reports the pairs", () => {
+    const colors = { ...site.theme.colors, foreground: site.theme.colors.background };
+    const result = applyThemeChange(site, { ...site.theme, colors });
+    expect(result).toMatchObject({ ok: false, error: "lowContrast" });
+    expect(!result.ok && result.issues?.[0]).toMatchObject({
+      text: "foreground",
+      on: "background",
+    });
+  });
+
+  it("rejects fonts without Uzbek Cyrillic when the site has uz-Cyrl", () => {
+    const fonts = { ...site.theme.fonts, heading: "Playfair Display" as const };
+    expect(applyThemeChange(site, { ...site.theme, fonts })).toMatchObject({
+      error: "fontUnsupported",
+    });
+    const ruOnly = buildTemplateSite("clinic", { name: "K", locales: ["ru"], defaultLocale: "ru" });
+    expect(applyThemeChange(ruOnly, { ...ruOnly.theme, fonts }).ok).toBe(true);
   });
 });
