@@ -184,6 +184,7 @@ GEMINI_MODEL_SMART=                     # необязательно, по ум�
 GEMINI_MODEL_FAST=
 GENERATION_FAKE_AI=                     # только разработка: 1 — генерация без Gemini
 UNSPLASH_ACCESS_KEY=                    # фото для сайтов (пусто — без фото)
+ADMIN_USER_IDS=                         # id администраторов (profiles.id) через запятую — /dashboard/admin
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
@@ -343,6 +344,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   - Neon Auth: адрес сайта — в доверенных (`neon neon-auth domain list`), localhost тоже разрешён.
   - GitHub: у сайта свой OAuth App «AI Website Builder» (callback `https://website-builder-eight-chi.vercel.app/api/github/callback`, токены без срока действия), ключи — только в Vercel; для localhost — отдельный OAuth App из `.env.local`.
   - Gemini — на бесплатном тарифе (так решили): при лимите запросов (429 «quota», 503 «high demand») генерация и чат отвечают `aiBusy` («подождите минуту»), кредит возвращается. Для стабильной работы с пользователями — включить оплату ключа в Google AI Studio. Схема ответа для Gemini упрощается (`src/lib/agents/gemini-schema.ts`: без лимитов длины — иначе «too many states»), лимиты проверяет Zod.
+  - Админка `/dashboard/admin` (вне плана, 20.12.2026): сводка, оплаты, генерации (с запросами к AI), пользователи — только чтение. Доступ — по id из `ADMIN_USER_IDS` (`src/lib/admin/access.ts`, остальным 404), ссылка — в меню пользователя. Запросы по всем пользователям — только в `src/lib/db/queries/admin.ts`.
   - Осталось: свои OAuth-ключи Google вместо общих ключей Neon; настоящий приём платежей (Stripe не работает в Узбекистане); свой SMTP для писем Neon Auth.
 
 ### Этап 9. Конструктор для Free, AI — платно

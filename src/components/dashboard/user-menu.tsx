@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, Loader2, LogOut } from "lucide-react";
+import { ChevronsUpDown, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -13,12 +13,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
 
-/** Кнопка с именем пользователя внизу сайдбара: меню с выходом. */
-export function UserMenu({ name, email }: { name: string; email: string }) {
+/** Кнопка с именем пользователя внизу сайдбара: меню с выходом (и админкой — для администратора). */
+export function UserMenu({
+  name,
+  email,
+  isAdmin = false,
+}: {
+  name: string;
+  email: string;
+  isAdmin?: boolean;
+}) {
   const t = useTranslations("Dashboard");
+  const tAdmin = useTranslations("Admin");
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const initials = (name || email).slice(0, 1).toUpperCase();
@@ -53,6 +62,14 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
       >
         <DropdownMenuLabel className="truncate">{email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {isAdmin && (
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/admin">
+              <ShieldCheck />
+              {tAdmin("link")}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={signOut} disabled={pending}>
           {pending ? <Loader2 className="animate-spin" /> : <LogOut />}
           {t("signOut")}

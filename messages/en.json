@@ -790,5 +790,55 @@
       "name": "Photographer",
       "description": "A dark photographer portfolio with a gallery and shooting packages."
     }
+  },
+  "Admin": {
+    "title": "Admin",
+    "description": "Payments, users and generations across the whole service. Only you can see this page.",
+    "link": "Admin",
+    "openStripe": "Open Stripe",
+    "summary": {
+      "users": "Users",
+      "newThisWeek": "+{count} this week",
+      "pro": "On Pro",
+      "proHint": "Currently subscribed",
+      "revenue": "Revenue",
+      "revenueMonth": "{amount} in the last 30 days",
+      "noRevenue": "No payments yet",
+      "generations": "Generations this week",
+      "generationsDetail": "done {ok} · failed {failed}"
+    },
+    "payments": {
+      "title": "Recent payments",
+      "empty": "No payments yet.",
+      "user": "User",
+      "kind": "Purchase",
+      "amount": "Amount",
+      "status": "Status",
+      "date": "Date"
+    },
+    "users": {
+      "title": "Users",
+      "user": "Email",
+      "plan": "Plan",
+      "credits": "Generations",
+      "projects": "Projects",
+      "joined": "Signed up"
+    },
+    "generations": {
+      "title": "Recent generations",
+      "empty": "No generations yet.",
+      "user": "User",
+      "project": "Project",
+      "status": "Result",
+      "requests": "AI requests",
+      "duration": "Time",
+      "date": "Started",
+      "seconds": "{count} s",
+      "statuses": {
+        "running": "Running",
+        "succeeded": "Done",
+        "failed": "Failed"
+      }
+    }
   }
 }

@@ -790,5 +790,55 @@
       "name": "Фотограф",
       "description": "Тёмное портфолио фотографа с галереей и пакетами съёмки."
     }
+  },
+  "Admin": {
+    "title": "Админка",
+    "description": "Оплаты, пользователи и генерации по всему сервису. Эта страница видна только вам.",
+    "link": "Админка",
+    "openStripe": "Открыть Stripe",
+    "summary": {
+      "users": "Пользователи",
+      "newThisWeek": "+{count} за неделю",
+      "pro": "На тарифе Pro",
+      "proHint": "Сейчас с подпиской",
+      "revenue": "Выручка",
+      "revenueMonth": "{amount} за 30 дней",
+      "noRevenue": "Оплат пока нет",
+      "generations": "Генерации за неделю",
+      "generationsDetail": "готово {ok} · с ошибкой {failed}"
+    },
+    "payments": {
+      "title": "Последние оплаты",
+      "empty": "Оплат пока нет.",
+      "user": "Пользователь",
+      "kind": "Покупка",
+      "amount": "Сумма",
+      "status": "Статус",
+      "date": "Дата"
+    },
+    "users": {
+      "title": "Пользователи",
+      "user": "Email",
+      "plan": "Тариф",
+      "credits": "Генераций",
+      "projects": "Проектов",
+      "joined": "Регистрация"
+    },
+    "generations": {
+      "title": "Последние генерации",
+      "empty": "Генераций пока нет.",
+      "user": "Пользователь",
+      "project": "Проект",
+      "status": "Итог",
+      "requests": "Запросов к AI",
+      "duration": "Время",
+      "date": "Начало",
+      "seconds": "{count} с",
+      "statuses": {
+        "running": "Идёт",
+        "succeeded": "Готово",
+        "failed": "Ошибка"
+      }
+    }
   }
 }

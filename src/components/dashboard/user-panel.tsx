@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { creditBalance } from "@/lib/db/queries/profiles";
+import { isAdmin } from "@/lib/admin/access";
 
 /** Низ сайдбара: остаток генераций, тариф и меню пользователя. Читает сессию — только внутри Suspense. */
 export async function UserPanel() {
@@ -34,7 +35,7 @@ export async function UserPanel() {
           {profile.plan === "pro" ? "Pro" : "Free"}
         </Badge>
       </Link>
-      <UserMenu name={user.name ?? ""} email={user.email} />
+      <UserMenu name={user.name ?? ""} email={user.email} isAdmin={isAdmin(user.id)} />
     </div>
   );
 }

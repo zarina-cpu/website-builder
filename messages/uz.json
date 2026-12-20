@@ -790,5 +790,55 @@
       "name": "Fotograf",
       "description": "Galereya va suratga olish paketlari bilan fotograf portfoliosi (toʻq mavzu)."
     }
+  },
+  "Admin": {
+    "title": "Admin panel",
+    "description": "Butun xizmat boʻyicha toʻlovlar, foydalanuvchilar va yaratishlar. Bu sahifani faqat siz koʻrasiz.",
+    "link": "Admin panel",
+    "openStripe": "Stripe’ni ochish",
+    "summary": {
+      "users": "Foydalanuvchilar",
+      "newThisWeek": "Shu haftada +{count}",
+      "pro": "Pro tarifida",
+      "proHint": "Hozir obuna bilan",
+      "revenue": "Tushum",
+      "revenueMonth": "30 kunda {amount}",
+      "noRevenue": "Hali toʻlovlar yoʻq",
+      "generations": "Hafta davomidagi yaratishlar",
+      "generationsDetail": "tayyor {ok} · xato bilan {failed}"
+    },
+    "payments": {
+      "title": "Soʻnggi toʻlovlar",
+      "empty": "Hali toʻlovlar yoʻq.",
+      "user": "Foydalanuvchi",
+      "kind": "Xarid",
+      "amount": "Summa",
+      "status": "Holat",
+      "date": "Sana"
+    },
+    "users": {
+      "title": "Foydalanuvchilar",
+      "user": "Email",
+      "plan": "Tarif",
+      "credits": "Yaratishlar",
+      "projects": "Loyihalar",
+      "joined": "Roʻyxatdan oʻtgan"
+    },
+    "generations": {
+      "title": "Soʻnggi yaratishlar",
+      "empty": "Hali yaratishlar yoʻq.",
+      "user": "Foydalanuvchi",
+      "project": "Loyiha",
+      "status": "Natija",
+      "requests": "AI soʻrovlari",
+      "duration": "Vaqt",
+      "date": "Boshlangan",
+      "seconds": "{count} s",
+      "statuses": {
+        "running": "Bajarilmoqda",
+        "succeeded": "Tayyor",
+        "failed": "Xato"
+      }
+    }
   }
 }
