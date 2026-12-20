@@ -425,7 +425,29 @@
       },
       "image": "Rasm",
       "imageNumbered": "Rasm {number}",
-      "imagesNeedSave": "Avval matn o‘zgarishlarini saqlang yoki bekor qiling — shundan keyin rasmlarni almashtirish mumkin."
+      "imagesNeedSave": "Avval matn o‘zgarishlarini saqlang yoki bekor qiling — shundan keyin rasmlarni almashtirish mumkin.",
+      "section": {
+        "hiddenBadge": "yashirin",
+        "show": "Saytda ko‘rsatish",
+        "hide": "Saytdan yashirish",
+        "up": "Yuqoriga",
+        "down": "Pastga",
+        "remove": "Bo‘limni o‘chirish",
+        "confirmRemove": "Bo‘limni matnlari bilan o‘chirasizmi? Uni versiyalar tarixidan qaytarish mumkin.",
+        "add": "Bo‘lim qo‘shish"
+      },
+      "structureNeedSave": "Avval matn o‘zgarishlarini saqlang yoki bekor qiling — shundan keyin bo‘limlarni o‘zgartirish mumkin.",
+      "sectionErrors": {
+        "unauthorized": "Qaytadan kiring",
+        "notFound": "Bo‘lim topilmadi",
+        "conflict": "Sayt allaqachon o‘zgargan. Sahifani yangilab, qayta urinib ko‘ring.",
+        "invalid": "Saytni o‘zgartirib bo‘lmadi",
+        "locked": "Birinchi ekran va pastki qismni siljitib, yashirib yoki o‘chirib bo‘lmaydi",
+        "exists": "Saytda bunday bo‘lim allaqachon bor",
+        "limit": "Saytda 20 tadan ortiq bo‘lim bo‘lishi mumkin emas",
+        "rateLimited": "Ketma-ket juda ko‘p tahrir. Biroz kuting.",
+        "generic": "Saytni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring"
+      }
     },
     "design": {
       "title": "Dizayn",
@@ -578,6 +600,13 @@
         "timeout": "Generatsiya juda uzoq davom etdi.",
         "internal": "Nimadir xato ketdi.",
         "network": "Server bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring."
+      },
+      "requests": {
+        "counter": "AI ga soʻrovlar: {count}",
+        "step": "soʻrovlar: {count}",
+        "summary": "Sayt tayyor. Generatsiya uchun AI ga soʻrovlar: {count}",
+        "spent": "AI ga sarflangan soʻrovlar: {count}.",
+        "close": "Yopish"
       }
     },
     "chat": {

@@ -91,6 +91,7 @@ export function SiteRenderer({
   const t = makeTranslate(lang, site.defaultLocale);
   const page = site.pages.find((p) => p.slug === pageSlug) ?? site.pages[0]!;
   const brand = t(site.brand.name);
+  const sections = page.sections.filter((section) => !section.hidden);
 
   return (
     <div
@@ -105,14 +106,14 @@ export function SiteRenderer({
     >
       <SiteHeader site={site} t={t} menuLabel={MENU_LABEL[lang]} languages={languages} />
       <main>
-        {page.sections
+        {sections
           .filter((section) => section.type !== "footer")
           .map((section) => renderSection(section, t, brand))}
       </main>
-      {page.sections
+      {sections
         .filter((section) => section.type === "footer")
         .map((section) => renderSection(section, t, brand))}
-      <PhotoCredits sections={page.sections} lang={lang} />
+      <PhotoCredits sections={sections} lang={lang} />
     </div>
   );
 }

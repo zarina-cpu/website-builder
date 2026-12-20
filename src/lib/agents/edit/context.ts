@@ -25,6 +25,7 @@ export function siteOutline(site: Site) {
         id: s.id,
         type: s.type,
         variant: s.variant,
+        hidden: s.hidden || undefined,
         title: title ? pickText(title, site.defaultLocale, site.defaultLocale) : undefined,
       };
     }),

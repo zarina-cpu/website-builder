@@ -1,12 +1,32 @@
 "use client";
 
-import { ChevronDown, Loader2, Save, Undo2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Loader2,
+  Plus,
+  Save,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { saveTextEditsAction } from "@/app/[locale]/dashboard/workspace/[projectId]/actions";
+import {
+  sectionOpAction,
+  saveTextEditsAction,
+} from "@/app/[locale]/dashboard/workspace/[projectId]/actions";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,13 +34,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { LOCALE_NAMES } from "@/i18n/routing";
 import {
   editableLocales,
+  type SectionOp,
   listImageFields,
   listTextFields,
   type ImageField as ImageFieldData,
   type TextEdit,
   type TextPath,
 } from "@/lib/site-editor";
-import type { Site, SiteLocale } from "@/lib/site-schema";
+import { SECTION_TYPES, type Site, type SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
 import { ImageField } from "./image-field";
@@ -34,6 +55,8 @@ type Group = {
   /** Тип секции или null для «Сайт целиком». */
   type: string | null;
   images: ImageFieldData[];
+  /** Управление секцией; у «Сайта целиком» и у первого экрана / подвала его нет. */
+  manage: { hidden: boolean; canUp: boolean; canDown: boolean } | null;
   fields: { path: TextPath; text: Partial<Record<SiteLocale, string>> }[];
 };
 
@@ -81,14 +104,23 @@ function buildGroups(site: Site): Group[] {
     id: SITE_GROUP_ID,
     type: null,
     images: [],
+    manage: null,
     fields: [
       ...listTextFields(site.brand, ["brand"]),
       ...listTextFields(site.meta, ["meta"]),
       ...listTextFields(site.nav, ["nav"]),
     ],
   };
+  const fixed = (type: string | undefined) => type === "hero" || type === "footer";
   const sections = site.pages.flatMap((page, p) =>
     page.sections.map((section, i) => ({
+      manage: fixed(section.type)
+        ? null
+        : {
+            hidden: section.hidden === true,
+            canUp: !fixed(page.sections[i - 1]?.type) && i > 0,
+            canDown: i < page.sections.length - 1 && !fixed(page.sections[i + 1]?.type),
+          },
       id: section.id,
       type: section.type,
       images: listImageFields(section.props, ["pages", p, "sections", i, "props"]),
@@ -141,6 +173,16 @@ export function TextEditor({
   }, [groups, locales]);
   const dirty = Object.entries(drafts).filter(([k, v]) => v !== (originals.get(k) ?? ""));
 
+  const structureOff = dirty.length > 0 || pending;
+  const present = new Set(site.pages.flatMap((p) => p.sections.map((x) => x.type)));
+  // Первый экран и подвал — по одному на сайт.
+  const addable = SECTION_TYPES.filter((type) =>
+    type === "hero" || type === "footer" ? !present.has(type) : true,
+  );
+  // Новая секция встаёт после выбранной (если выбрана секция, а не «Сайт целиком»).
+  const addAfter = groups.some((g) => g.id === selectedId && g.type)
+    ? (selectedId ?? undefined)
+    : undefined;
   const openRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     openRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -153,6 +195,23 @@ export function TextEditor({
     const items = path[0] === "pages" ? numbers.slice(2) : numbers;
     const name = isFieldKey(key) ? t(`fields.${key}`) : key;
     return items.length ? `${name} · ${items.map((n) => n + 1).join(".")}` : name;
+  }
+
+  /** Структура сайта (шаг 9.6): каждая операция — новая версия; при несохранённых текстах недоступна. */
+  function runOp(op: SectionOp) {
+    startTransition(async () => {
+      const result = await sectionOpAction({ projectId, baseVersionId: versionId, op });
+      if (!result.ok) {
+        toast.error(t(`sectionErrors.${result.error}`));
+        return;
+      }
+      if (op.op === "add") onSelect(result.data.sectionId);
+      else if (op.op === "remove") onSelect(null);
+      onSaved({
+        versionId: result.data.versionId,
+        changedSectionIds: result.data.changedSectionIds,
+      });
+    });
   }
 
   function save() {
@@ -228,19 +287,79 @@ export function TextEditor({
               ref={open ? openRef : undefined}
               className={cn("rounded-lg border", open && "border-primary/60")}
             >
-              <button
-                type="button"
-                className="hover:bg-muted/60 flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium"
-                aria-expanded={open}
-                onClick={() => onSelect(open ? null : group.id)}
-              >
-                <span className="min-w-0 truncate">
-                  {group.type ? t(`sections.${group.type}` as "sections.hero") : t("siteGroup")}
-                </span>
-                <ChevronDown
-                  className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")}
-                />
-              </button>
+              <div className="flex items-center gap-0.5 pr-1">
+                <button
+                  type="button"
+                  className={cn(
+                    "hover:bg-muted/60 flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium",
+                    group.manage?.hidden && "text-muted-foreground",
+                  )}
+                  aria-expanded={open}
+                  onClick={() => onSelect(open ? null : group.id)}
+                >
+                  <span className="min-w-0 truncate">
+                    {group.type ? t(`sections.${group.type}` as "sections.hero") : t("siteGroup")}
+                    {group.manage?.hidden && (
+                      <span className="text-muted-foreground ml-2 text-xs font-normal">
+                        {t("section.hiddenBadge")}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")}
+                  />
+                </button>
+                {group.manage && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={structureOff}
+                      aria-label={group.manage.hidden ? t("section.show") : t("section.hide")}
+                      title={group.manage.hidden ? t("section.show") : t("section.hide")}
+                      onClick={() =>
+                        runOp({ op: "toggle", sectionId: group.id, hidden: !group.manage!.hidden })
+                      }
+                    >
+                      {group.manage.hidden ? <EyeOff /> : <Eye />}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={structureOff || !group.manage.canUp}
+                      aria-label={t("section.up")}
+                      title={t("section.up")}
+                      onClick={() => runOp({ op: "move", sectionId: group.id, direction: "up" })}
+                    >
+                      <ArrowUp />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={structureOff || !group.manage.canDown}
+                      aria-label={t("section.down")}
+                      title={t("section.down")}
+                      onClick={() => runOp({ op: "move", sectionId: group.id, direction: "down" })}
+                    >
+                      <ArrowDown />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={structureOff}
+                      aria-label={t("section.remove")}
+                      title={t("section.remove")}
+                      onClick={() => {
+                        if (window.confirm(t("section.confirmRemove"))) {
+                          runOp({ op: "remove", sectionId: group.id });
+                        }
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </>
+                )}
+              </div>
               {open && (
                 <div className="space-y-3 border-t px-3 py-3">
                   {group.fields.map((f) => {
@@ -298,6 +417,33 @@ export function TextEditor({
             </div>
           );
         })}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="mt-2 w-full" disabled={structureOff}>
+              <Plus />
+              {t("section.add")}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+            {addable.map((type) => (
+              <DropdownMenuItem
+                key={type}
+                onSelect={() =>
+                  runOp({
+                    op: "add",
+                    type,
+                    afterSectionId: addAfter,
+                  })
+                }
+              >
+                {t(`sections.${type}` as "sections.hero")}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {dirty.length > 0 && (
+          <p className="text-muted-foreground px-1 text-xs">{t("structureNeedSave")}</p>
+        )}
       </div>
 
       <div className="bg-background flex items-center justify-between gap-2 border-t px-3 py-2">

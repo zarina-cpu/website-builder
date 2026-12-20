@@ -241,6 +241,8 @@ function section<T extends string, V extends readonly [string, ...string[]], P e
     id: idSchema,
     type: z.literal(type),
     variant: z.enum(variants),
+    /** Секция скрыта: остаётся в данных (можно включить обратно), но на сайте не показывается. */
+    hidden: z.boolean().optional(),
     props,
   });
 }

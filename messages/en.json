@@ -425,7 +425,29 @@
       },
       "image": "Image",
       "imageNumbered": "Image {number}",
-      "imagesNeedSave": "Save or discard your text changes first — then you can replace images."
+      "imagesNeedSave": "Save or discard your text changes first — then you can replace images.",
+      "section": {
+        "hiddenBadge": "hidden",
+        "show": "Show on the site",
+        "hide": "Hide from the site",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Delete section",
+        "confirmRemove": "Delete the section with its texts? You can bring it back from the version history.",
+        "add": "Add a section"
+      },
+      "structureNeedSave": "Save or discard your text changes first — then you can change sections.",
+      "sectionErrors": {
+        "unauthorized": "Sign in again",
+        "notFound": "Section not found",
+        "conflict": "The site has already changed. Reload the page and try again.",
+        "invalid": "Couldn't change the site",
+        "locked": "The hero and the footer can't be moved, hidden or deleted",
+        "exists": "The site already has this section",
+        "limit": "A site can't have more than 20 sections",
+        "rateLimited": "Too many edits in a row. Please wait a bit.",
+        "generic": "Couldn't change the site. Please try again"
+      }
     },
     "design": {
       "title": "Design",
@@ -578,6 +600,13 @@
         "timeout": "Generation took too long.",
         "internal": "Something went wrong.",
         "network": "Can't reach the server. Check your connection and try again."
+      },
+      "requests": {
+        "counter": "AI requests: {count}",
+        "step": "requests: {count}",
+        "summary": "Site is ready. AI requests for this generation: {count}",
+        "spent": "AI requests used: {count}.",
+        "close": "Hide"
       }
     },
     "chat": {

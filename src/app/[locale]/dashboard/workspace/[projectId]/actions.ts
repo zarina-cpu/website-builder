@@ -12,7 +12,13 @@ import { projectIdSchema } from "@/lib/projects/schema";
 import { getVersionSite } from "@/lib/projects/site";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { siteLocaleSchema } from "@/lib/site-schema";
-import { applyImageChange, applyTextEdits, applyThemeChange } from "@/lib/site-editor";
+import {
+  applyImageChange,
+  applySectionOp,
+  applyTextEdits,
+  applyThemeChange,
+  CATALOG_TYPES,
+} from "@/lib/site-editor";
 
 /**
  * Откат версий сайта (SPEC §1.3, §4.1 «Отменить»). Возвращают код ошибки — текст
@@ -247,6 +253,84 @@ export async function replaceImageAction(input: unknown): Promise<ReplaceImageRe
     return { ok: true, data: { versionId: saved.versionId, changedSectionIds } };
   } catch (error) {
     console.error("Image replace failed", error);
+    return { ok: false, error: "generic" };
+  }
+}
+
+/**
+ * Структура сайта (шаг 9.6): показать / скрыть, переставить, добавить из каталога, удалить секцию.
+ * Правила (hero первым, footer последним, лимит 20 секций) — в `applySectionOp()`.
+ */
+export type SectionActionError =
+  | "unauthorized"
+  | "notFound"
+  | "conflict"
+  | "invalid"
+  | "locked"
+  | "exists"
+  | "limit"
+  | "rateLimited"
+  | "generic";
+export type SectionActionResult =
+  | { ok: true; data: { versionId: string; sectionId: string; changedSectionIds: string[] } }
+  | { ok: false; error: SectionActionError };
+
+const sectionIdSchema = z.string().regex(/^[a-z][a-z0-9_-]{1,40}$/);
+const sectionOpSchema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("toggle"), sectionId: sectionIdSchema, hidden: z.boolean() }),
+  z.object({
+    op: z.literal("move"),
+    sectionId: sectionIdSchema,
+    direction: z.enum(["up", "down"]),
+  }),
+  z.object({
+    op: z.literal("add"),
+    type: z.enum(CATALOG_TYPES as [string, ...string[]]),
+    afterSectionId: sectionIdSchema.optional(),
+  }),
+  z.object({ op: z.literal("remove"), sectionId: sectionIdSchema }),
+]);
+
+export async function sectionOpAction(input: unknown): Promise<SectionActionResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "unauthorized" };
+
+  const parsed = z
+    .object({ projectId: projectIdSchema, baseVersionId: z.uuid(), op: sectionOpSchema })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { projectId, baseVersionId, op } = parsed.data;
+
+  try {
+    const limit = await hitRateLimit(user.id, "siteEdit");
+    if (!limit.ok) return { ok: false, error: "rateLimited" };
+
+    const project = await getProject(user.id, projectId);
+    if (!project) return { ok: false, error: "notFound" };
+    if (project.currentVersionId !== baseVersionId) return { ok: false, error: "conflict" };
+    const before = await getVersionSite(user.id, project, baseVersionId);
+    if (!before) return { ok: false, error: "notFound" };
+
+    const result = applySectionOp(before, op as Parameters<typeof applySectionOp>[1]);
+    if (!result.ok) return { ok: false, error: result.error };
+    // Подсветка — только у добавленной / показанной секции; перестановка и удаление её не требуют.
+    const changedSectionIds =
+      op.op === "remove" || (op.op === "toggle" && op.hidden) ? [] : [result.sectionId];
+
+    const saved = await saveManualEdit(user.id, projectId, {
+      baseVersionId,
+      site: result.site,
+      changedSectionIds,
+      summary: "",
+    });
+    if (!saved.ok) return saved;
+    refresh();
+    return {
+      ok: true,
+      data: { versionId: saved.versionId, sectionId: result.sectionId, changedSectionIds },
+    };
+  } catch (error) {
+    console.error("Section operation failed", error);
     return { ok: false, error: "generic" };
   }
 }
