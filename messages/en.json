@@ -114,8 +114,8 @@
     },
     "empty": {
       "title": "No projects yet",
-      "text": "Describe your business idea and your first website will appear here.",
-      "cta": "Create your first project"
+      "text": "Pick a template and edit it your way. On Pro you can also get a site from a description of your idea — AI builds it.",
+      "cta": "Create with AI"
     },
     "form": {
       "title": "New project",
@@ -132,7 +132,10 @@
       "submit": "Create and generate",
       "noCredits": "AI generation is available on Pro or with a credit pack — the project will be created without a site.",
       "buyCredits": "Top up",
-      "submitNoCredits": "Create project"
+      "submitNoCredits": "Create project",
+      "openAi": "Create with AI",
+      "aiLockedHint": "AI site generation is available on Pro and with a credit pack",
+      "aiLockedBadge": "Pro"
     },
     "confirmDelete": {
       "title": "Delete “{name}”?",
@@ -150,7 +153,8 @@
       "tooMany": "Project limit reached (100). Delete the ones you don't need",
       "notFound": "Project not found",
       "generic": "Something went wrong. Please try again",
-      "templateRequired": "Choose a template"
+      "templateRequired": "Choose a template",
+      "aiRequired": "AI generation is available on Pro and with a credit pack. You can create a site from a template for free."
     },
     "template": {
       "button": "From a template",
@@ -447,7 +451,8 @@
         "limit": "A site can't have more than 20 sections",
         "rateLimited": "Too many edits in a row. Please wait a bit.",
         "generic": "Couldn't change the site. Please try again"
-      }
+      },
+      "tabContent": "Content"
     },
     "design": {
       "title": "Design",

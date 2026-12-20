@@ -4,7 +4,8 @@ import { refresh } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import { getSessionUser } from "@/lib/auth/current-user";
-import { ensureProfile } from "@/lib/db/queries/profiles";
+import { canUseAi } from "@/lib/billing/access";
+import { ensureProfile, getProfile } from "@/lib/db/queries/profiles";
 import {
   countProjects,
   createProject,
@@ -26,7 +27,8 @@ import { buildTemplateSite, TEMPLATES } from "@/lib/templates";
  * Возвращают код ошибки, а не текст: язык интерфейса в Server Actions недоступен,
  * сообщение переводит браузер (Projects.errors.<код>).
  */
-export type ActionError = "unauthorized" | "invalid" | "tooMany" | "notFound" | "generic";
+export type ActionError =
+  "unauthorized" | "invalid" | "tooMany" | "notFound" | "aiRequired" | "generic";
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: ActionError };
 
 export async function createProjectAction(
@@ -46,6 +48,10 @@ export async function createProjectAction(
       name: user.name,
       locale: parsed.data.defaultLocale,
     });
+    // Проект «под AI» — только Pro или с кредитами: без AI он остался бы пустым, без сайта.
+    // Бесплатно сайт создаётся из шаблона (createProjectFromTemplateAction).
+    const profile = await getProfile(user.id);
+    if (!profile || !canUseAi(profile)) return { ok: false, error: "aiRequired" };
     if ((await countProjects(user.id)) >= MAX_PROJECTS_PER_USER) {
       return { ok: false, error: "tooMany" };
     }

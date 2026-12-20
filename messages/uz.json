@@ -114,8 +114,8 @@
     },
     "empty": {
       "title": "Hozircha loyihalar yoʻq",
-      "text": "Biznes gʻoyangizni yozing — bu yerda birinchi saytingiz paydo boʻladi.",
-      "cta": "Birinchi loyihani yaratish"
+      "text": "Shablonni tanlang va uni o‘zingizga moslab tahrirlang. Pro’da saytni g‘oya tavsifi bo‘yicha ham olish mumkin — uni AI yig‘adi.",
+      "cta": "AI bilan yaratish"
     },
     "form": {
       "title": "Yangi loyiha",
@@ -132,7 +132,10 @@
       "submit": "Yaratish va generatsiya qilish",
       "noCredits": "AI bilan yaratish Pro’da yoki kreditlar paketi bilan mavjud — loyiha saytsiz yaratiladi.",
       "buyCredits": "Balansni toʻldirish",
-      "submitNoCredits": "Loyiha yaratish"
+      "submitNoCredits": "Loyiha yaratish",
+      "openAi": "AI bilan yaratish",
+      "aiLockedHint": "Saytni AI bilan yaratish Pro va kreditlar paketi bilan mavjud",
+      "aiLockedBadge": "Pro"
     },
     "confirmDelete": {
       "title": "«{name}» oʻchirilsinmi?",
@@ -150,7 +153,8 @@
       "tooMany": "Loyihalar chegarasiga yetildi (100). Keraksizlarini oʻchiring",
       "notFound": "Loyiha topilmadi",
       "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring",
-      "templateRequired": "Shablonni tanlang"
+      "templateRequired": "Shablonni tanlang",
+      "aiRequired": "AI orqali yaratish Pro va kreditlar paketi bilan mavjud. Bepul tarzda shablondan sayt yaratish mumkin."
     },
     "template": {
       "button": "Shablondan",
@@ -447,7 +451,8 @@
         "limit": "Saytda 20 tadan ortiq bo‘lim bo‘lishi mumkin emas",
         "rateLimited": "Ketma-ket juda ko‘p tahrir. Biroz kuting.",
         "generic": "Saytni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring"
-      }
+      },
+      "tabContent": "Matn va bo‘limlar"
     },
     "design": {
       "title": "Dizayn",

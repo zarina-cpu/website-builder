@@ -1,6 +1,6 @@
 "use client";
 
-import { History, MessageSquare, Palette, PencilLine } from "lucide-react";
+import { History, Lock, MessageSquare, Palette, PencilLine, Type } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -18,7 +18,9 @@ import { SitePreview } from "./site-preview";
 import { TextEditor } from "./text-editor";
 import { VersionHistory } from "./version-history";
 
-type Panel = "editor" | "design" | "chat" | "versions";
+type Panel = "editor" | "chat" | "versions";
+/** Внутри «Редактора»: тексты, картинки и секции — или дизайн. */
+type EditorTab = "content" | "design";
 
 /**
  * Превью + правая колонка (на телефоне — под превью): AI-чат и история версий.
@@ -53,6 +55,8 @@ export function WorkspaceView({
 }) {
   const t = useTranslations("Workspace");
   const [panel, setPanel] = useState<Panel>(site && versionId ? "editor" : "chat");
+  const [editorTab, setEditorTab] = useState<EditorTab>("content");
+  const designing = panel === "editor" && editorTab === "design";
   const [draftTheme, setDraftTheme] = useState<DesignTokens | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lastEdit, setLastEdit] = useState<EditApplied | null>(null);
@@ -66,8 +70,12 @@ export function WorkspaceView({
         locales={locales}
         defaultLocale={defaultLocale}
         highlight={lastEdit && { versionId: lastEdit.versionId, ids: lastEdit.changedSectionIds }}
-        draftTheme={panel === "design" ? draftTheme : null}
-        editor={panel === "editor" && site ? { selectedId, onPick: setSelectedId } : null}
+        draftTheme={designing ? draftTheme : null}
+        editor={
+          panel === "editor" && editorTab === "content" && site
+            ? { selectedId, onPick: setSelectedId }
+            : null
+        }
       />
       <div className="bg-background flex h-[32rem] min-h-0 flex-col overflow-hidden rounded-xl border lg:h-[calc(100svh-16rem)] lg:min-h-[560px]">
         <div className="border-b px-3 py-2">
@@ -86,14 +94,8 @@ export function WorkspaceView({
                   {t("editor.title")}
                 </TabsTrigger>
               )}
-              {site && versionId && (
-                <TabsTrigger value="design" className="gap-1.5">
-                  <Palette />
-                  {t("design.title")}
-                </TabsTrigger>
-              )}
               <TabsTrigger value="chat" className="gap-1.5">
-                <MessageSquare />
+                {aiEnabled ? <MessageSquare /> : <Lock />}
                 {t("chat.title")}
               </TabsTrigger>
               <TabsTrigger value="versions" className="gap-1.5">
@@ -105,8 +107,30 @@ export function WorkspaceView({
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          {panel === "editor" && site && versionId && (
+            <Tabs
+              className="mt-2"
+              value={editorTab}
+              onValueChange={(v) => {
+                setEditorTab(v as EditorTab);
+                // Несохранённый дизайн не переживает переключение.
+                setDraftTheme(null);
+              }}
+            >
+              <TabsList className="w-full" aria-label={t("editor.title")}>
+                <TabsTrigger value="content" className="gap-1.5">
+                  <Type />
+                  {t("editor.tabContent")}
+                </TabsTrigger>
+                <TabsTrigger value="design" className="gap-1.5">
+                  <Palette />
+                  {t("design.title")}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
         </div>
-        {panel === "editor" && site && versionId && (
+        {panel === "editor" && editorTab === "content" && site && versionId && (
           <TextEditor
             // После сохранения приходит новая версия: черновики сбрасываются.
             key={versionId}
@@ -119,7 +143,7 @@ export function WorkspaceView({
             className="flex-1"
           />
         )}
-        {panel === "design" && site && versionId && (
+        {designing && site && versionId && (
           <DesignEditor
             key={versionId}
             projectId={projectId}
