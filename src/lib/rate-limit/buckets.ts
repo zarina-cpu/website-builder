@@ -5,6 +5,7 @@ export const RATE_LIMITS = {
   githubConnect: { max: 10, windowSeconds: 600 },
   checkout: { max: 10, windowSeconds: 600 },
   portal: { max: 20, windowSeconds: 600 },
+  siteEdit: { max: 120, windowSeconds: 600 },
 } as const satisfies Record<string, { max: number; windowSeconds: number }>;
 
 export type RateLimitBucket = keyof typeof RATE_LIMITS;

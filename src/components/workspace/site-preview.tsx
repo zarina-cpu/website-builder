@@ -11,7 +11,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { LOCALE_NAMES } from "@/i18n/routing";
 import type { SiteLocale } from "@/lib/site-schema";
 
-import { PREVIEW_READY, type HighlightMessage } from "./section-highlight";
+import {
+  isSectionPickedMessage,
+  PREVIEW_READY,
+  type EditModeMessage,
+  type HighlightMessage,
+} from "./section-highlight";
 import { cn } from "@/lib/utils";
 
 type Device = "desktop" | "phone";
@@ -32,6 +37,7 @@ export function SitePreview({
   locales,
   defaultLocale,
   highlight = null,
+  editor = null,
 }: {
   projectId: string;
   /** Текущая версия сайта: сменилась — фрейм перезагружается (режим и язык сохраняются). */
@@ -40,6 +46,8 @@ export function SitePreview({
   defaultLocale: SiteLocale;
   /** Секции, изменённые правкой из чата: подсвечиваются один раз, когда загрузится эта версия. */
   highlight?: { versionId: string; ids: string[] } | null;
+  /** Режим редактора: клик по секции в превью выбирает её (editor.onPick). */
+  editor?: { selectedId: string | null; onPick: (sectionId: string) => void } | null;
 }) {
   const t = useTranslations("Workspace.preview");
   const appLocale = useLocale();
@@ -52,6 +60,7 @@ export function SitePreview({
   const frameSrc = `${src}&v=${versionId ?? "sample"}`;
   const frameRef = useRef<HTMLIFrameElement>(null);
   useHighlightOnReady(frameRef, versionId, highlight);
+  useEditorBridge(frameRef, editor);
   const frameKey = `${frameSrc}#${reloadKey}`;
   const loading = loadedSrc !== frameKey;
 
@@ -186,6 +195,44 @@ function useHighlightOnReady(
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [frameRef, versionId, highlight]);
+}
+
+/**
+ * Связь с фреймом в режиме редактора: сообщаем ему, включён ли режим и какая секция выбрана
+ * (при каждой загрузке фрейма и при каждом изменении), и принимаем «section-picked».
+ */
+function useEditorBridge(
+  frameRef: React.RefObject<HTMLIFrameElement | null>,
+  editor: { selectedId: string | null; onPick: (sectionId: string) => void } | null,
+) {
+  const enabled = editor !== null;
+  const selectedId = editor?.selectedId ?? null;
+  const onPick = editor?.onPick;
+  const state = useRef({ enabled, selectedId });
+  useEffect(() => {
+    state.current = { enabled, selectedId };
+    frameRef.current?.contentWindow?.postMessage(
+      { type: "edit-mode", enabled, selectedId } satisfies EditModeMessage,
+      window.location.origin,
+    );
+  }, [frameRef, enabled, selectedId]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const frame = frameRef.current?.contentWindow;
+      if (!frame || event.origin !== window.location.origin || event.source !== frame) return;
+      if ((event.data as { type?: string } | null)?.type === PREVIEW_READY) {
+        frame.postMessage(
+          { type: "edit-mode", ...state.current } satisfies EditModeMessage,
+          window.location.origin,
+        );
+      } else if (isSectionPickedMessage(event.data)) {
+        onPick?.(event.data.id);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [frameRef, onPick]);
 }
 
 /** Размер элемента (ResizeObserver) — чтобы уменьшать фрейм под размер панели. */

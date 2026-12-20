@@ -69,13 +69,15 @@
 | `user_id` | uuid | Владелец (дублируем для простых и безопасных фильтров) |
 | `version_number` | int | Уникально в пределах проекта |
 | `content` | jsonb | Полное дерево `Site` (см. §1.7) |
-| `source` | text | `generation` \| `chat_edit` \| `restore` \| `template` |
+| `source` | text | `generation` \| `chat_edit` \| `restore` \| `template` \| `manual` |
 | `patch` | jsonb, null | JSON Patch, которым получена версия (для `chat_edit`) |
 | `changed_section_ids` | text[] | Для подсветки в превью |
 | `summary` | text | «Добавлена секция Pricing» |
 | `created_at` | timestamptz | |
 
 Откат = новая версия с `source = 'restore'` и копией `content` старой версии. История не переписывается.
+
+**Ручной редактор текстов (шаг 9.3).** Вкладка «Редактор» (`text-editor.tsx`): секции списком, у выбранной — поля на выбранном языке; клик по секции в превью выбирает её (`section-highlight.tsx` во фрейме ↔ `useEditorBridge` в `site-preview.tsx`, режим `data-edit-mode`: ссылки сайта не срабатывают). Любой `LocalizedText` в `pages` / `brand` / `meta` / `nav` адресуется путём от корня сайта (`src/lib/site-editor/`: `listTextFields`, `applyTextEdits`). Server Action `saveTextEditsAction` (только владелец, лимит `siteEdit` 120 / 10 мин): применяет правки к текущей версии, `uz-Cyrl` заново получается транслитерацией из `uz` (руками не правится, если есть `uz`), проверяет весь сайт по `siteSchema`, сохраняет версию `source = manual` (`saveManualEdit`, миграция `0006_manual_edits`). Если за время правки версия сменилась — `conflict`. Бесплатно на любом тарифе, кредиты и дневной лимит чата не трогает.
 
 **Шаблоны (бесплатный конструктор, шаг 9.2).** Проект из шаблона получает первую версию с `source = 'template'` (миграция `0005_site_templates`). Шаблоны — обычные сайты по `siteSchema` на ru / en / uz (uz-Cyrl — транслитерация), лежат в коде: `src/lib/templates/` (`data/*.ts`, реестр `TEMPLATES`, `buildTemplateSite()`; названия и описания — переводы `Templates.<id>`). 6 шаблонов: coffee, app (лендинги), clinic, repair (бизнес), designer, photographer (портфолио). `buildTemplateSite()` подставляет название бизнеса и оставляет только выбранные языки (uz-Cyrl заполняется до отсева языков). Создание — Server Action `createProjectFromTemplateAction` (проект + версия одной транзакцией, `createProjectFromTemplate()`), без AI и кредитов. Картинки шаблонов — Unsplash (проверены глазами); новый шаблон обязан пройти `templates.test.ts` (схема, переводы, контраст, шрифты с узбекской кириллицей, якоря меню).
 

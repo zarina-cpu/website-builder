@@ -1,0 +1,1 @@
+ALTER TYPE "public"."version_source" ADD VALUE 'manual';

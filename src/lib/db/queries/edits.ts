@@ -96,3 +96,63 @@ export async function saveChatEdit(
     return { ok: true, versionId: version!.id, versionNumber } as const;
   });
 }
+
+export type SaveManualEditResult =
+  | { ok: true; versionId: string; versionNumber: number }
+  | { ok: false; error: "notFound" | "conflict" };
+
+/**
+ * Сохраняет ручную правку из редактора (шаг 9.3): новая версия `source = manual`.
+ * Как и у чата, проект блокируется, а если за время правки появилась другая версия —
+ * conflict. Дневного лимита нет: ручные правки бесплатны на любом тарифе.
+ */
+export async function saveManualEdit(
+  userId: string,
+  projectId: string,
+  edit: {
+    baseVersionId: string;
+    site: Site;
+    changedSectionIds: string[];
+    summary: string;
+  },
+): Promise<SaveManualEditResult> {
+  return getDb().transaction(async (tx) => {
+    const [project] = await tx
+      .select({ currentVersionId: projects.currentVersionId })
+      .from(projects)
+      .where(
+        and(eq(projects.id, projectId), eq(projects.userId, userId), isNull(projects.deletedAt)),
+      )
+      .for("update");
+    if (!project) return { ok: false, error: "notFound" } as const;
+    if (project.currentVersionId !== edit.baseVersionId) {
+      return { ok: false, error: "conflict" } as const;
+    }
+
+    const [last] = await tx
+      .select({ value: max(siteVersions.versionNumber) })
+      .from(siteVersions)
+      .where(eq(siteVersions.projectId, projectId));
+    const versionNumber = (last?.value ?? 0) + 1;
+
+    const [version] = await tx
+      .insert(siteVersions)
+      .values({
+        projectId,
+        userId,
+        versionNumber,
+        content: edit.site,
+        source: "manual",
+        changedSectionIds: edit.changedSectionIds,
+        summary: edit.summary.slice(0, 500),
+      })
+      .returning({ id: siteVersions.id });
+
+    await tx
+      .update(projects)
+      .set({ currentVersionId: version!.id, status: "ready" })
+      .where(and(eq(projects.id, projectId), eq(projects.userId, userId)));
+
+    return { ok: true, versionId: version!.id, versionNumber } as const;
+  });
+}

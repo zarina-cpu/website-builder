@@ -364,6 +364,66 @@
       "frameTitle": "Sayt koʻrinishi",
       "loading": "Koʻrinish yuklanmoqda…"
     },
+    "editor": {
+      "title": "Tahrirlagich",
+      "siteGroup": "Butun sayt",
+      "language": "Matn tili",
+      "uzCyrlNote": "Kirill yozuvidagi o‘zbekcha lotin matnidan avtomatik yaratiladi.",
+      "hint": "Ro‘yxatdan bo‘limni tanlang yoki uni ko‘rinishda bosing.",
+      "unsaved": "O‘zgargan maydonlar: {count}",
+      "noChanges": "O‘zgarishlar yo‘q",
+      "discard": "Bekor qilish",
+      "save": "Saqlash",
+      "saved": "Saqlandi — saytning yangi versiyasi",
+      "errors": {
+        "unauthorized": "Saqlash uchun qaytadan kiring",
+        "notFound": "Loyiha topilmadi",
+        "conflict": "Sayt allaqachon o‘zgargan (boshqa varaqda yoki chat orqali). Sahifani yangilab, tahrirni takrorlang.",
+        "invalid": "Saqlab bo‘lmadi: matnlar bo‘sh, juda uzun yoki HTML bilan bo‘lmasligi kerak",
+        "invalidField": "“{field}” maydonini tekshiring: matn bo‘sh, juda uzun yoki HTML bor",
+        "unchanged": "O‘zgarishlar yo‘q",
+        "rateLimited": "Ketma-ket juda ko‘p saqlash. Biroz kuting.",
+        "generic": "Saqlab bo‘lmadi. Qayta urinib ko‘ring"
+      },
+      "sections": {
+        "hero": "Birinchi ekran",
+        "features": "Afzalliklar",
+        "about": "Biz haqimizda",
+        "services": "Xizmatlar",
+        "pricing": "Tariflar",
+        "testimonials": "Fikrlar",
+        "gallery": "Galereya",
+        "projects": "Loyihalar",
+        "team": "Jamoa",
+        "faq": "Savol-javoblar",
+        "cta": "Harakatga chorlov",
+        "contact": "Aloqa",
+        "footer": "Sayt pastki qismi"
+      },
+      "fields": {
+        "eyebrow": "Yuqori sarlavha",
+        "title": "Sarlavha",
+        "subtitle": "Qo‘shimcha sarlavha",
+        "label": "Yozuv",
+        "text": "Matn",
+        "name": "Nomi",
+        "price": "Narx",
+        "period": "Davr",
+        "features": "Xususiyat",
+        "quote": "Fikr",
+        "author": "Muallif",
+        "role": "Lavozim",
+        "description": "Tavsif",
+        "tags": "Belgi",
+        "question": "Savol",
+        "answer": "Javob",
+        "tagline": "Shior",
+        "copyright": "Mualliflik huquqi",
+        "address": "Manzil",
+        "hours": "Ish vaqti",
+        "alt": "Rasm tavsifi"
+      }
+    },
     "generation": {
       "idle": {
         "title": "Sayt hali yaratilmagan",
@@ -489,7 +549,8 @@
         "generation": "generatsiya",
         "chat_edit": "chatdagi tahrir",
         "restore": "{number}-versiyaga qaytish",
-        "template": "shablon"
+        "template": "shablon",
+        "manual": "qo‘lda tahrir"
       },
       "errors": {
         "unauthorized": "Sessiya tugadi — qaytadan kiring.",

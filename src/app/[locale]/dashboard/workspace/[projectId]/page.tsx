@@ -108,6 +108,7 @@ async function ProjectWorkspace({
       <WorkspaceView
         projectId={project.id}
         versionId={project.currentVersionId}
+        site={isSample ? null : site}
         locales={site.locales}
         defaultLocale={site.defaultLocale}
         hasSite={!isSample}

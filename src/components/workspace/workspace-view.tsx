@@ -1,6 +1,6 @@
 "use client";
 
-import { History, MessageSquare } from "lucide-react";
+import { History, MessageSquare, PencilLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -8,15 +8,16 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { GitHubExportTarget } from "@/components/integrations/github-export";
 import type { ChatMessage } from "@/lib/chat/events";
 import type { SiteVersionItem } from "@/lib/db/queries/site-versions";
-import type { SiteLocale } from "@/lib/site-schema";
+import type { Site, SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
 import { ChatLocked } from "./chat-locked";
 import { ChatPanel, type EditApplied } from "./chat-panel";
 import { SitePreview } from "./site-preview";
+import { TextEditor } from "./text-editor";
 import { VersionHistory } from "./version-history";
 
-type Panel = "chat" | "versions";
+type Panel = "editor" | "chat" | "versions";
 
 /**
  * Превью + правая колонка (на телефоне — под превью): AI-чат и история версий.
@@ -25,6 +26,7 @@ type Panel = "chat" | "versions";
 export function WorkspaceView({
   projectId,
   versionId,
+  site,
   locales,
   defaultLocale,
   hasSite,
@@ -36,6 +38,8 @@ export function WorkspaceView({
 }: {
   projectId: string;
   versionId: string | null;
+  /** Сайт для ручного редактора; null — у проекта ещё нет версии (показан пример). */
+  site: Site | null;
   locales: SiteLocale[];
   defaultLocale: SiteLocale;
   hasSite: boolean;
@@ -47,7 +51,8 @@ export function WorkspaceView({
   versions: SiteVersionItem[];
 }) {
   const t = useTranslations("Workspace");
-  const [panel, setPanel] = useState<Panel>("chat");
+  const [panel, setPanel] = useState<Panel>(site && versionId ? "editor" : "chat");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lastEdit, setLastEdit] = useState<EditApplied | null>(null);
   const onEdited = useCallback((edit: EditApplied) => setLastEdit(edit), []);
 
@@ -59,11 +64,18 @@ export function WorkspaceView({
         locales={locales}
         defaultLocale={defaultLocale}
         highlight={lastEdit && { versionId: lastEdit.versionId, ids: lastEdit.changedSectionIds }}
+        editor={panel === "editor" && site ? { selectedId, onPick: setSelectedId } : null}
       />
       <div className="bg-background flex h-[32rem] min-h-0 flex-col overflow-hidden rounded-xl border lg:h-[calc(100svh-16rem)] lg:min-h-[560px]">
         <div className="border-b px-3 py-2">
           <Tabs value={panel} onValueChange={(v) => setPanel(v as Panel)}>
             <TabsList className="w-full">
+              {site && versionId && (
+                <TabsTrigger value="editor" className="gap-1.5">
+                  <PencilLine />
+                  {t("editor.title")}
+                </TabsTrigger>
+              )}
               <TabsTrigger value="chat" className="gap-1.5">
                 <MessageSquare />
                 {t("chat.title")}
@@ -78,6 +90,19 @@ export function WorkspaceView({
             </TabsList>
           </Tabs>
         </div>
+        {panel === "editor" && site && versionId && (
+          <TextEditor
+            // После сохранения приходит новая версия: черновики сбрасываются.
+            key={versionId}
+            projectId={projectId}
+            versionId={versionId}
+            site={site}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onSaved={onEdited}
+            className="flex-1"
+          />
+        )}
         {/* Чат не размонтируем — иначе потеряется набранный текст и идущий ответ. */}
         {aiEnabled ? (
           <ChatPanel

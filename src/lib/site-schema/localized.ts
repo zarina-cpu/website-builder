@@ -9,7 +9,7 @@ import { uzLatinToCyrillic } from "./translit";
  */
 const LOCALE_KEYS = new Set<string>(["ru", "en", "uz", "uz-Cyrl"]);
 
-function isLocalizedText(value: unknown): value is LocalizedText {
+export function isLocalizedText(value: unknown): value is LocalizedText {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const entries = Object.entries(value);
   return (

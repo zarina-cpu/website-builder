@@ -1,6 +1,15 @@
 "use client";
 
-import { Bot, Eye, History, LayoutTemplate, Loader2, MessageSquare, RotateCcw } from "lucide-react";
+import {
+  Bot,
+  Eye,
+  History,
+  LayoutTemplate,
+  Loader2,
+  MessageSquare,
+  Pencil,
+  RotateCcw,
+} from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -18,6 +27,7 @@ const SOURCE_ICONS = {
   chat_edit: MessageSquare,
   restore: RotateCcw,
   template: LayoutTemplate,
+  manual: Pencil,
 } as const;
 
 /**

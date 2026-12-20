@@ -364,6 +364,66 @@
       "frameTitle": "Site preview",
       "loading": "Loading preview…"
     },
+    "editor": {
+      "title": "Editor",
+      "siteGroup": "Whole site",
+      "language": "Text language",
+      "uzCyrlNote": "Cyrillic Uzbek is generated from the Latin text automatically.",
+      "hint": "Pick a section in the list or click it in the preview.",
+      "unsaved": "Fields changed: {count}",
+      "noChanges": "No changes",
+      "discard": "Discard",
+      "save": "Save",
+      "saved": "Saved — new version of the site",
+      "errors": {
+        "unauthorized": "Sign in again to save",
+        "notFound": "Project not found",
+        "conflict": "The site has already changed (in another tab or via chat). Reload the page and repeat the edit.",
+        "invalid": "Couldn't save: texts must not be empty, too long or contain HTML",
+        "invalidField": "Check the “{field}” field: the text is empty, too long or contains HTML",
+        "unchanged": "No changes",
+        "rateLimited": "Too many saves in a row. Please wait a bit.",
+        "generic": "Couldn't save. Please try again"
+      },
+      "sections": {
+        "hero": "Hero",
+        "features": "Features",
+        "about": "About",
+        "services": "Services",
+        "pricing": "Pricing",
+        "testimonials": "Testimonials",
+        "gallery": "Gallery",
+        "projects": "Projects",
+        "team": "Team",
+        "faq": "FAQ",
+        "cta": "Call to action",
+        "contact": "Contact",
+        "footer": "Footer"
+      },
+      "fields": {
+        "eyebrow": "Eyebrow",
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "label": "Label",
+        "text": "Text",
+        "name": "Name",
+        "price": "Price",
+        "period": "Period",
+        "features": "Feature",
+        "quote": "Quote",
+        "author": "Author",
+        "role": "Role",
+        "description": "Description",
+        "tags": "Tag",
+        "question": "Question",
+        "answer": "Answer",
+        "tagline": "Tagline",
+        "copyright": "Copyright",
+        "address": "Address",
+        "hours": "Opening hours",
+        "alt": "Image description"
+      }
+    },
     "generation": {
       "idle": {
         "title": "The website hasn't been created yet",
@@ -489,7 +549,8 @@
         "generation": "generation",
         "chat_edit": "chat edit",
         "restore": "restored version {number}",
-        "template": "template"
+        "template": "template",
+        "manual": "manual edit"
       },
       "errors": {
         "unauthorized": "Your session has ended — please sign in again.",

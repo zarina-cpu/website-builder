@@ -60,7 +60,7 @@ describe("interface translations", () => {
 
   it("uz-Cyrl has no Latin words except product names", () => {
     const allowed =
-      /\b([\w-]+\.com|AI|GitHub|Vercel|Next\.js|Tailwind|ZIP|Pro|Free|Stripe|Google|Gemini|Visa|URL|SEO|JSON|e-?mail|AI Website Builder|Website|Builder|README|CLI|MCP|OAuth|repo|Settings|Applications|https?:\/\/\S+)\b/gi;
+      /\b([\w-]+\.com|AI|GitHub|Vercel|Next\.js|Tailwind|ZIP|Pro|Free|Stripe|Google|Gemini|Visa|URL|SEO|JSON|HTML|e-?mail|AI Website Builder|Website|Builder|README|CLI|MCP|OAuth|repo|Settings|Applications|https?:\/\/\S+)\b/gi;
     const offenders = [...messages["uz-Cyrl"]!]
       .map(([key, value]) => {
         const text = value.replace(/\{[^{}]*\}/g, "").replace(allowed, "");

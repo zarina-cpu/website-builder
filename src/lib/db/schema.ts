@@ -47,6 +47,7 @@ export const versionSourceEnum = pgEnum("version_source", [
   "chat_edit",
   "restore",
   "template",
+  "manual",
 ]);
 export const chatRoleEnum = pgEnum("chat_role", ["user", "assistant", "system"]);
 export const chatActionEnum = pgEnum("chat_action", [

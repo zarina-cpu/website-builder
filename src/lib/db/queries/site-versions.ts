@@ -26,7 +26,7 @@ export async function getSiteVersion(userId: string, versionId: string, projectI
 export type SiteVersionItem = {
   id: string;
   versionNumber: number;
-  source: "generation" | "chat_edit" | "restore" | "template";
+  source: "generation" | "chat_edit" | "restore" | "template" | "manual";
   summary: string | null;
   restoredFromNumber: number | null;
   changedSectionIds: string[];
