@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "AI Website Builder",
-    "description": "Biznes gʻoyangizni tasvirlab bering — tayyor saytga ega boʻling."
+    "description": "Shablondan bepul sayt yarating yoki g‘oyangizni tasvirlang — uni AI sizning o‘rningizga yig‘adi."
   },
   "Common": {
     "changeTheme": "Mavzuni oʻzgartirish",
@@ -183,7 +183,7 @@
       "chatEdits": "Kuniga chatda {count} ta tahrir",
       "free": {
         "name": "Free",
-        "description": "Sinab koʻrish uchun",
+        "description": "Sayt konstruktori",
         "f1": "Konstruktor: shablonlar va qoʻlda tahrirlash",
         "f3": "Barcha sayt turlari va 4 ta til"
       },
@@ -699,9 +699,9 @@
   },
   "Landing": {
     "hero": {
-      "badge": "AI sayt konstruktori",
-      "title": "Biznesingiz uchun sayt — bitta tavsifdan",
-      "subtitle": "Gʻoyangizni oddiy soʻzlar bilan yozing — AI oʻzbek, rus va ingliz tillarida lending, biznes-sayt yoki portfolio yaratadi. Oʻzgartirishlar — chatdagi oddiy xabar bilan.",
+      "badge": "Sayt konstruktori + AI",
+      "title": "Biznesingiz uchun sayt — shablondan yoki bitta tavsifdan",
+      "subtitle": "Shablonni tanlang va matn, rasm, rang hamda bo‘limlarni o‘zgartiring — bepul. Pro’da saytni tavsifingiz bo‘yicha AI yig‘adi va chatdagi xabar bilan tahrirlaydi.",
       "cta": "Saytni bepul yaratish",
       "secondary": "Qanday ishlaydi",
       "note": "Konstruktor bepul · karta shart emas"
@@ -714,18 +714,18 @@
     },
     "how": {
       "title": "Qanday ishlaydi",
-      "subtitle": "Gʻoyadan tayyor saytgacha — bir necha daqiqada",
+      "subtitle": "Shablondan tayyor saytgacha — bir necha daqiqada",
       "s1": {
-        "title": "Gʻoyani yozing",
-        "text": "Biznes haqida bir-ikki gap, sayt turi va tillar. Shablon va sozlamalarsiz."
+        "title": "Shablonni tanlang",
+        "text": "Lending, biznes-sayt yoki portfolio: bir necha tildagi tayyor shablonlar."
       },
       "s2": {
-        "title": "AI saytni yaratadi",
-        "text": "Toʻrtta AI-agent tuzilma va matnlarni oʻylaydi, dizaynni tanlaydi, saytni yigʻadi va tekshiradi."
+        "title": "O‘zingizga moslang",
+        "text": "Matn, rasm, rang va shriftlarni o‘zgartiring, bo‘limlarni yoqing, joyini almashtiring va qo‘shing — kodsiz."
       },
       "s3": {
-        "title": "Tahrirlang va oling",
-        "text": "Istalgan narsani chatdagi xabar bilan oʻzgartiring, tayyor kodni GitHub’ga yuklang yoki ZIP qilib yuklab oling."
+        "title": "AI’ga topshiring va oling",
+        "text": "Pro’da AI saytni tavsif bo‘yicha yig‘adi va chatdagi tahrirlarni kiritadi. Tayyor kod — GitHub yoki ZIP’da."
       }
     },
     "features": {
@@ -736,12 +736,12 @@
         "text": "Oʻzbek (lotin va kirill), rus va ingliz tillari. Matnlar darhol kerakli tillarda yoziladi."
       },
       "chat": {
-        "title": "Chat orqali tahrir",
-        "text": "«Tugmani yashil qil», «sharhlar qoʻsh» — oʻzgargan bloklar ajratib koʻrsatiladi."
+        "title": "Tahrir uchun AI-chat",
+        "text": "Pro’da: «Tugmani yashil qil», «fikrlar qo‘sh» — o‘zgargan bloklar ajratib ko‘rsatiladi."
       },
       "preview": {
-        "title": "Kompyuter va telefon",
-        "text": "Ikki koʻrinishdagi jonli koʻrinish: sayt har qanday ekranda qanday koʻrinishi darhol koʻrinadi."
+        "title": "Jonli ko‘rinishli tahrirlagich",
+        "text": "Matn, rasm, rang va bo‘limlarni o‘zgartiring — natija kompyuter va telefonda darhol ko‘rinadi."
       },
       "versions": {
         "title": "Versiyalar tarixi",
@@ -773,14 +773,14 @@
     },
     "pricing": {
       "title": "Tariflar",
-      "subtitle": "Bepul boshlang — koʻproq sayt kerak boʻlgandagina toʻlang",
+      "subtitle": "Konstruktor bepul — AI kerak bo‘lganda to‘lang",
       "cta": "Bepul boshlash"
     },
     "faq": {
       "title": "Savol va javoblar",
       "q1": {
         "q": "Dasturlashni bilish kerakmi?",
-        "a": "Yoʻq. Biznesingizni soʻzlar bilan tasvirlaysiz, tahrirlarni esa chatdagi xabarlar bilan qilasiz — xuddi messenjerdagidek."
+        "a": "Yo‘q. Shablonni tanlab, uni oddiy konstruktordagidek tahrirlaysiz. Pro’da esa biznesingizni so‘zlar bilan yozish kifoya — saytni AI yig‘adi."
       },
       "q2": {
         "q": "Yaratish nima?",
@@ -805,7 +805,7 @@
       "button": "Sayt yaratish"
     },
     "footer": {
-      "tagline": "Tavsifdan sayt — oʻz tilingizda.",
+      "tagline": "Shablon va tavsifdan saytlar — sizning tilingizda.",
       "signIn": "Kirish",
       "signUp": "Roʻyxatdan oʻtish"
     }

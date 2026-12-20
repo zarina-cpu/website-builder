@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "AI Website Builder",
-    "description": "Describe your business idea — get a ready-made website."
+    "description": "Create a site from a template for free or describe your idea — AI builds it for you."
   },
   "Common": {
     "changeTheme": "Change theme",
@@ -183,7 +183,7 @@
       "chatEdits": "{count, plural, one {# chat edit} other {# chat edits}} per day",
       "free": {
         "name": "Free",
-        "description": "To try it out",
+        "description": "Website builder",
         "f1": "Builder: templates and manual editing",
         "f3": "All website types and 4 languages"
       },
@@ -699,9 +699,9 @@
   },
   "Landing": {
     "hero": {
-      "badge": "AI website builder",
-      "title": "A website for your business — from a single description",
-      "subtitle": "Describe your idea in plain words and AI builds a landing page, business site or portfolio in English, Russian and Uzbek. Edits are just a chat message.",
+      "badge": "Website builder + AI",
+      "title": "A website for your business — from a template or from one description",
+      "subtitle": "Pick a template and change texts, images, colors and sections — for free. On Pro, AI builds the site from your description and edits it from a chat message.",
       "cta": "Create a website for free",
       "secondary": "How it works",
       "note": "Free site builder · no card required"
@@ -714,18 +714,18 @@
     },
     "how": {
       "title": "How it works",
-      "subtitle": "From idea to a finished website in a couple of minutes",
+      "subtitle": "From a template to a finished site in a couple of minutes",
       "s1": {
-        "title": "Describe your idea",
-        "text": "A couple of sentences about your business, the site type and languages. No templates or settings."
+        "title": "Pick a template",
+        "text": "A landing page, business site or portfolio: ready-made templates in several languages."
       },
       "s2": {
-        "title": "AI builds the site",
-        "text": "Four AI agents plan the structure and copy, choose the design, assemble the site and check it."
+        "title": "Make it yours",
+        "text": "Change texts, images, colors and fonts, show, reorder and add sections — no code."
       },
       "s3": {
-        "title": "Edit and take it",
-        "text": "Change anything with a chat message, then publish the code to GitHub or download a ZIP."
+        "title": "Hand it to AI and take it away",
+        "text": "On Pro, AI builds the site from a description and applies your chat edits. Export the code to GitHub or ZIP."
       }
     },
     "features": {
@@ -736,12 +736,12 @@
         "text": "English, Russian and Uzbek — Latin and Cyrillic. Copy is written in every language right away."
       },
       "chat": {
-        "title": "Edits in chat",
-        "text": "“Make the button green”, “add reviews” — changed blocks are highlighted."
+        "title": "AI chat for edits",
+        "text": "On Pro: “Make the button green”, “add testimonials” — changed blocks get highlighted."
       },
       "preview": {
-        "title": "Desktop and phone",
-        "text": "Live preview in both views: see how the site looks on any screen."
+        "title": "Editor with live preview",
+        "text": "Change texts, images, colors and sections — see the result at once on desktop and phone."
       },
       "versions": {
         "title": "Version history",
@@ -773,14 +773,14 @@
     },
     "pricing": {
       "title": "Pricing",
-      "subtitle": "Start for free — pay only when you need more websites",
+      "subtitle": "The builder is free — pay when you need AI",
       "cta": "Start for free"
     },
     "faq": {
       "title": "Questions and answers",
       "q1": {
         "q": "Do I need to know how to code?",
-        "a": "No. You describe your business in words and make edits by chatting — like in a messenger."
+        "a": "No. You pick a template and edit it like in any site builder. On Pro you can simply describe your business in words — AI builds the site."
       },
       "q2": {
         "q": "What is a generation?",
@@ -805,7 +805,7 @@
       "button": "Create a website"
     },
     "footer": {
-      "tagline": "Websites from a description — in your language.",
+      "tagline": "Sites from templates and descriptions — in your language.",
       "signIn": "Sign in",
       "signUp": "Sign up"
     }
