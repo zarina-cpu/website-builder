@@ -3,6 +3,7 @@ import {
   designTokensSchema,
   FONTS_WITHOUT_UZ_CYRL,
   fillUzCyrl,
+  isAllowedImageUrl,
   isLocalizedText,
   siteSchema,
   type LocalizedText,
@@ -116,4 +117,50 @@ export function applyThemeChange(site: Site, theme: unknown): ApplyThemeResult {
   const result = siteSchema.safeParse({ ...site, theme: next });
   if (!result.success) return { ok: false, error: "invalid" };
   return { ok: true, site: result.data };
+}
+
+/** Картинка внутри сайта: объект { url, alt } (SiteImageData) по пути от корня. */
+export type ImageField = { path: TextPath; url: string; alt: LocalizedText };
+
+function isImageData(node: unknown): node is { url: string; alt: LocalizedText } {
+  const n = node as { url?: unknown; alt?: unknown } | null;
+  return !!n && typeof n === "object" && typeof n.url === "string" && isLocalizedText(n.alt);
+}
+
+/** Все картинки внутри значения (секции) в порядке следования в JSON. */
+export function listImageFields(value: unknown, base: TextPath = []): ImageField[] {
+  const fields: ImageField[] = [];
+  const visit = (node: unknown, path: TextPath) => {
+    if (isImageData(node)) {
+      fields.push({ path, url: node.url, alt: node.alt });
+    } else if (Array.isArray(node)) {
+      node.forEach((child, i) => visit(child, [...path, i]));
+    } else if (node && typeof node === "object") {
+      for (const [key, child] of Object.entries(node)) visit(child, [...path, key]);
+    }
+  };
+  visit(value, base);
+  return fields;
+}
+
+export type ApplyImageError = "badPath" | "badUrl" | "invalid";
+export type ApplyImageResult = { ok: true; site: Site } | { ok: false; error: ApplyImageError };
+
+/**
+ * Заменяет адрес картинки (шаг 9.5). Описание (alt) остаётся, подпись автора фотостока
+ * (credit) убирается — она относилась к прежнему фото.
+ */
+export function applyImageChange(site: Site, path: TextPath, url: string): ApplyImageResult {
+  if (path.length === 0 || path.length > MAX_PATH || path[0] !== "pages") {
+    return { ok: false, error: "badPath" };
+  }
+  if (!isAllowedImageUrl(url)) return { ok: false, error: "badUrl" };
+  const copy = structuredClone(site);
+  let node: unknown = copy;
+  for (const key of path) node = child(node, key);
+  if (!isImageData(node)) return { ok: false, error: "badPath" };
+  node.url = url;
+  delete (node as { credit?: unknown }).credit;
+  const result = siteSchema.safeParse(copy);
+  return result.success ? { ok: true, site: result.data } : { ok: false, error: "invalid" };
 }

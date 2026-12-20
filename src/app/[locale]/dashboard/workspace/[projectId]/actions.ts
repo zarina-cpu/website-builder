@@ -12,7 +12,7 @@ import { projectIdSchema } from "@/lib/projects/schema";
 import { getVersionSite } from "@/lib/projects/site";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { siteLocaleSchema } from "@/lib/site-schema";
-import { applyTextEdits, applyThemeChange } from "@/lib/site-editor";
+import { applyImageChange, applyTextEdits, applyThemeChange } from "@/lib/site-editor";
 
 /**
  * Откат версий сайта (SPEC §1.3, §4.1 «Отменить»). Возвращают код ошибки — текст
@@ -193,6 +193,60 @@ export async function saveThemeAction(input: unknown): Promise<SaveThemeResult> 
     return { ok: true, data: { versionId: saved.versionId, changedSectionIds: [] } };
   } catch (error) {
     console.error("Manual theme edit failed", error);
+    return { ok: false, error: "generic" };
+  }
+}
+
+/**
+ * Замена картинки (шаг 9.5): новый адрес уже загружен через POST /api/images (или это адрес
+ * Unsplash/хранилища). Сервер проверяет хост и путь, меняет url и сохраняет версию `manual`.
+ */
+export type ReplaceImageError =
+  "unauthorized" | "notFound" | "conflict" | "invalid" | "rateLimited" | "generic";
+export type ReplaceImageResult =
+  | { ok: true; data: { versionId: string; changedSectionIds: string[] } }
+  | { ok: false; error: ReplaceImageError };
+
+const replaceImageSchema = z.object({
+  projectId: projectIdSchema,
+  baseVersionId: z.uuid(),
+  path: z.array(z.union([z.string().max(40), z.number().int().min(0).max(200)])).max(14),
+  url: z.string().max(1000),
+});
+
+export async function replaceImageAction(input: unknown): Promise<ReplaceImageResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "unauthorized" };
+
+  const parsed = replaceImageSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { projectId, baseVersionId, path, url } = parsed.data;
+
+  try {
+    const limit = await hitRateLimit(user.id, "siteEdit");
+    if (!limit.ok) return { ok: false, error: "rateLimited" };
+
+    const project = await getProject(user.id, projectId);
+    if (!project) return { ok: false, error: "notFound" };
+    if (project.currentVersionId !== baseVersionId) return { ok: false, error: "conflict" };
+    const before = await getVersionSite(user.id, project, baseVersionId);
+    if (!before) return { ok: false, error: "notFound" };
+
+    const result = applyImageChange(before, path, url);
+    if (!result.ok) return { ok: false, error: "invalid" };
+    const changedSectionIds = changedSections(before, result.site);
+
+    const saved = await saveManualEdit(user.id, projectId, {
+      baseVersionId,
+      site: result.site,
+      changedSectionIds,
+      summary: "",
+    });
+    if (!saved.ok) return saved;
+    refresh();
+    return { ok: true, data: { versionId: saved.versionId, changedSectionIds } };
+  } catch (error) {
+    console.error("Image replace failed", error);
     return { ok: false, error: "generic" };
   }
 }

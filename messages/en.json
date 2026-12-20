@@ -422,7 +422,10 @@
         "address": "Address",
         "hours": "Opening hours",
         "alt": "Image description"
-      }
+      },
+      "image": "Image",
+      "imageNumbered": "Image {number}",
+      "imagesNeedSave": "Save or discard your text changes first — then you can replace images."
     },
     "design": {
       "title": "Design",
@@ -499,6 +502,29 @@
         "generic": "Couldn't save. Please try again"
       }
     },
+    "images": {
+      "upload": "Upload a file",
+      "byLink": "From a link",
+      "linkLabel": "Image address",
+      "apply": "Add",
+      "replaced": "Image replaced — new version of the site",
+      "errors": {
+        "unauthorized": "Sign in again",
+        "notFound": "Project not found",
+        "conflict": "The site has already changed. Reload the page and try again.",
+        "invalid": "Couldn't replace the image",
+        "rateLimited": "Too many uploads in a row. Please wait a bit.",
+        "notConfigured": "Image upload isn't set up yet",
+        "empty": "The file is empty",
+        "tooLarge": "The file is too large: {max} MB at most",
+        "unsupportedType": "Only JPG, PNG, WebP and GIF are supported",
+        "badUrl": "A link like https://… is required",
+        "blockedHost": "This link can't be used for upload",
+        "fetchFailed": "Couldn't download the image from the link",
+        "internal": "Couldn't upload the image. Please try again",
+        "generic": "Couldn't replace the image. Please try again"
+      }
+    },
     "generation": {
       "idle": {
         "title": "The website hasn't been created yet",
@@ -552,13 +578,6 @@
         "timeout": "Generation took too long.",
         "internal": "Something went wrong.",
         "network": "Can't reach the server. Check your connection and try again."
-      },
-      "requests": {
-        "counter": "AI requests: {count}",
-        "step": "requests: {count}",
-        "summary": "Site is ready. AI requests for this generation: {count}",
-        "spent": "AI requests used: {count}.",
-        "close": "Hide"
       }
     },
     "chat": {

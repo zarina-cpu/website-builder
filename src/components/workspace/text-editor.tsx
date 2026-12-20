@@ -12,10 +12,18 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { LOCALE_NAMES } from "@/i18n/routing";
-import { editableLocales, listTextFields, type TextEdit, type TextPath } from "@/lib/site-editor";
+import {
+  editableLocales,
+  listImageFields,
+  listTextFields,
+  type ImageField as ImageFieldData,
+  type TextEdit,
+  type TextPath,
+} from "@/lib/site-editor";
 import type { Site, SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
+import { ImageField } from "./image-field";
 import type { EditApplied } from "./chat-panel";
 
 /** Раздел «Сайт целиком» — название, SEO-заголовок и пункты меню. */
@@ -25,6 +33,7 @@ type Group = {
   id: string;
   /** Тип секции или null для «Сайт целиком». */
   type: string | null;
+  images: ImageFieldData[];
   fields: { path: TextPath; text: Partial<Record<SiteLocale, string>> }[];
 };
 
@@ -71,6 +80,7 @@ function buildGroups(site: Site): Group[] {
   const general: Group = {
     id: SITE_GROUP_ID,
     type: null,
+    images: [],
     fields: [
       ...listTextFields(site.brand, ["brand"]),
       ...listTextFields(site.meta, ["meta"]),
@@ -81,10 +91,11 @@ function buildGroups(site: Site): Group[] {
     page.sections.map((section, i) => ({
       id: section.id,
       type: section.type,
+      images: listImageFields(section.props, ["pages", p, "sections", i, "props"]),
       fields: listTextFields(section.props, ["pages", p, "sections", i, "props"]),
     })),
   );
-  return [general, ...sections].filter((g) => g.fields.length > 0);
+  return [general, ...sections].filter((g) => g.fields.length > 0 || g.images.length > 0);
 }
 
 /**
@@ -258,6 +269,30 @@ export function TextEditor({
                       </div>
                     );
                   })}
+                  {group.images.length > 0 && (
+                    <div className="space-y-3 border-t pt-3">
+                      {dirty.length > 0 && (
+                        <p className="text-muted-foreground text-xs">{t("imagesNeedSave")}</p>
+                      )}
+                      {group.images.map((img, n) => (
+                        <ImageField
+                          key={img.path.join(".")}
+                          projectId={projectId}
+                          versionId={versionId}
+                          path={img.path}
+                          url={img.url}
+                          label={
+                            group.images.length > 1
+                              ? t("imageNumbered", { number: n + 1 })
+                              : t("image")
+                          }
+                          description={img.alt[lang] ?? img.alt[site.defaultLocale] ?? ""}
+                          disabled={dirty.length > 0}
+                          onReplaced={onSaved}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

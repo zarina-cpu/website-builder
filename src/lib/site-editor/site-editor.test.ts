@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { siteSchema } from "@/lib/site-schema";
 import { buildTemplateSite } from "@/lib/templates";
 
-import { applyTextEdits, applyThemeChange, editableLocales, listTextFields } from ".";
+import {
+  applyImageChange,
+  applyTextEdits,
+  applyThemeChange,
+  listImageFields,
+  editableLocales,
+  listTextFields,
+} from ".";
 
 const site = buildTemplateSite("clinic", {
   name: "Клиника",
@@ -124,5 +131,48 @@ describe("applyThemeChange", () => {
     });
     const ruOnly = buildTemplateSite("clinic", { name: "K", locales: ["ru"], defaultLocale: "ru" });
     expect(applyThemeChange(ruOnly, { ...ruOnly.theme, fonts }).ok).toBe(true);
+  });
+});
+
+describe("images", () => {
+  const storage = "https://br-abc123.storage.c-10.eu-central-1.aws.neon.tech/site-images/u/1/a.png";
+  const hero = site.pages[0]!.sections.findIndex((s) => listImageFields(s.props).length > 0);
+  const path = listImageFields(site.pages[0]!.sections[hero]!.props, [
+    "pages",
+    0,
+    "sections",
+    hero,
+    "props",
+  ])[0]!.path;
+
+  it("lists images with their paths", () => {
+    expect(hero).toBeGreaterThanOrEqual(0);
+    expect(path[path.length - 1]).toBe("image");
+  });
+
+  it("replaces the url, keeps alt, drops the stock-photo credit", () => {
+    const withCredit = structuredClone(site);
+    let node: unknown = withCredit;
+    for (const key of path) node = (node as Record<string | number, unknown>)[key];
+    (node as { credit?: unknown }).credit = { name: "A", url: "https://unsplash.com/@a" };
+    const result = applyImageChange(withCredit, path, storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const found = listImageFields(result.site.pages[0]!.sections[hero]!.props)[0]!;
+    expect(found.url).toBe(storage);
+    expect(found.alt).toEqual((node as { alt: unknown }).alt);
+    expect(JSON.stringify(result.site)).not.toContain("unsplash.com/@a");
+  });
+
+  it("rejects foreign hosts and non-image paths", () => {
+    expect(applyImageChange(site, path, "https://evil.example.com/a.png")).toMatchObject({
+      error: "badUrl",
+    });
+    expect(applyImageChange(site, ["theme"], storage)).toMatchObject({ error: "badPath" });
+    expect(
+      applyImageChange(site, ["pages", 0, "sections", 0, "props", "title"], storage),
+    ).toMatchObject({
+      error: "badPath",
+    });
   });
 });

@@ -77,22 +77,29 @@ function isHttpsUrl(value: string) {
 // ---------- Картинки ----------
 
 /**
- * Хосты, с которых можно брать картинки. Бакет Neon Object Storage добавим,
- * когда подключим загрузку и миниатюры.
+ * Откуда можно брать картинки: фотосток Unsplash (генерация) и Neon Object Storage —
+ * сюда загружает файлы пользователь (бакет site-images, шаг 9.5). Хост хранилища зависит
+ * от ветки Neon (br-….storage.<кластер>.<регион>.aws.neon.tech), поэтому проверяем по шаблону.
  */
 export const ALLOWED_IMAGE_HOSTS = ["images.unsplash.com"] as const;
+const NEON_STORAGE_HOST = /^br-[a-z0-9-]+\.storage\.[a-z0-9-]+\.[a-z0-9-]+\.aws\.neon\.tech$/;
+/** Бакет с картинками сайтов в Neon Object Storage. */
+export const SITE_IMAGES_BUCKET = "site-images";
+
+export function isAllowedImageUrl(value: string) {
+  if (!isHttpsUrl(value)) return false;
+  const url = new URL(value);
+  if ((ALLOWED_IMAGE_HOSTS as readonly string[]).includes(url.hostname)) return true;
+  return NEON_STORAGE_HOST.test(url.hostname) && url.pathname.startsWith(`/${SITE_IMAGES_BUCKET}/`);
+}
 
 export const imageUrlSchema = z
   .string()
   .trim()
   .max(1000)
-  .refine(
-    (v) => {
-      if (!isHttpsUrl(v)) return false;
-      return (ALLOWED_IMAGE_HOSTS as readonly string[]).includes(new URL(v).hostname);
-    },
-    { error: `Images are allowed only from: ${ALLOWED_IMAGE_HOSTS.join(", ")}` },
-  );
+  .refine(isAllowedImageUrl, {
+    error: `Images are allowed only from: ${ALLOWED_IMAGE_HOSTS.join(", ")} and the site-images storage`,
+  });
 
 /**
  * Автор фото с фотостока. Unsplash требует подписывать автора со ссылкой на его

@@ -422,7 +422,10 @@
         "address": "Manzil",
         "hours": "Ish vaqti",
         "alt": "Rasm tavsifi"
-      }
+      },
+      "image": "Rasm",
+      "imageNumbered": "Rasm {number}",
+      "imagesNeedSave": "Avval matn o‘zgarishlarini saqlang yoki bekor qiling — shundan keyin rasmlarni almashtirish mumkin."
     },
     "design": {
       "title": "Dizayn",
@@ -499,6 +502,29 @@
         "generic": "Saqlab bo‘lmadi. Qayta urinib ko‘ring"
       }
     },
+    "images": {
+      "upload": "Fayl yuklash",
+      "byLink": "Havola orqali",
+      "linkLabel": "Rasm manzili",
+      "apply": "Qo‘shish",
+      "replaced": "Rasm almashtirildi — saytning yangi versiyasi",
+      "errors": {
+        "unauthorized": "Qaytadan kiring",
+        "notFound": "Loyiha topilmadi",
+        "conflict": "Sayt allaqachon o‘zgargan. Sahifani yangilab, qayta urinib ko‘ring.",
+        "invalid": "Rasmni almashtirib bo‘lmadi",
+        "rateLimited": "Ketma-ket juda ko‘p yuklash. Biroz kuting.",
+        "notConfigured": "Rasm yuklash hali sozlanmagan",
+        "empty": "Fayl bo‘sh",
+        "tooLarge": "Fayl juda katta: eng ko‘pi bilan {max} MB",
+        "unsupportedType": "Faqat JPG, PNG, WebP va GIF mos keladi",
+        "badUrl": "https://… ko‘rinishidagi havola kerak",
+        "blockedHost": "Bu havoladan yuklab bo‘lmaydi",
+        "fetchFailed": "Havoladan rasmni yuklab bo‘lmadi",
+        "internal": "Rasmni yuklab bo‘lmadi. Qayta urinib ko‘ring",
+        "generic": "Rasmni almashtirib bo‘lmadi. Qayta urinib ko‘ring"
+      }
+    },
     "generation": {
       "idle": {
         "title": "Sayt hali yaratilmagan",
@@ -552,13 +578,6 @@
         "timeout": "Generatsiya juda uzoq davom etdi.",
         "internal": "Nimadir xato ketdi.",
         "network": "Server bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring."
-      },
-      "requests": {
-        "counter": "AI ga soʻrovlar: {count}",
-        "step": "soʻrovlar: {count}",
-        "summary": "Sayt tayyor. Generatsiya uchun AI ga soʻrovlar: {count}",
-        "spent": "AI ga sarflangan soʻrovlar: {count}.",
-        "close": "Yopish"
       }
     },
     "chat": {
