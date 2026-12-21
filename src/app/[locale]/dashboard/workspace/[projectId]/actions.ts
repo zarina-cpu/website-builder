@@ -11,9 +11,10 @@ import { restoreSiteVersion } from "@/lib/db/queries/site-versions";
 import { projectIdSchema } from "@/lib/projects/schema";
 import { getVersionSite } from "@/lib/projects/site";
 import { hitRateLimit } from "@/lib/rate-limit";
-import { siteLocaleSchema } from "@/lib/site-schema";
+import { siteLocaleSchema, SOCIAL_NETWORKS } from "@/lib/site-schema";
 import {
   applyImageChange,
+  applyLinkEdits,
   applySectionOp,
   applyTextEdits,
   applyThemeChange,
@@ -84,20 +85,40 @@ export type SaveTextsResult =
   | { ok: true; data: { versionId: string; changedSectionIds: string[] } }
   | { ok: false; error: SaveTextsError; path?: string };
 
-const saveTextsSchema = z.object({
-  projectId: projectIdSchema,
-  baseVersionId: z.uuid(),
-  edits: z
-    .array(
-      z.object({
-        path: z.array(z.union([z.string().max(40), z.number().int().min(0).max(200)])).max(14),
-        locale: siteLocaleSchema,
-        value: z.string().max(2000),
-      }),
-    )
-    .min(1)
-    .max(300),
-});
+const editPathSchema = z
+  .array(z.union([z.string().max(40), z.number().int().min(0).max(200)]))
+  .max(14);
+
+const saveTextsSchema = z
+  .object({
+    projectId: projectIdSchema,
+    baseVersionId: z.uuid(),
+    edits: z
+      .array(
+        z.object({
+          path: editPathSchema,
+          locale: siteLocaleSchema,
+          value: z.string().max(2000),
+        }),
+      )
+      .max(300),
+    /** Контакты и ссылки: email, телефон, соцсети, адреса кнопок (links.ts). */
+    links: z
+      .array(
+        z.object({
+          path: editPathSchema,
+          value: z.union([
+            z.string().max(500),
+            z
+              .array(z.object({ network: z.enum(SOCIAL_NETWORKS), href: z.string().max(500) }))
+              .max(6),
+          ]),
+        }),
+      )
+      .max(100)
+      .default([]),
+  })
+  .refine((v) => v.edits.length + v.links.length > 0);
 
 export async function saveTextEditsAction(input: unknown): Promise<SaveTextsResult> {
   const user = await getSessionUser();
@@ -105,7 +126,7 @@ export async function saveTextEditsAction(input: unknown): Promise<SaveTextsResu
 
   const parsed = saveTextsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { projectId, baseVersionId, edits } = parsed.data;
+  const { projectId, baseVersionId, edits, links } = parsed.data;
 
   try {
     const limit = await hitRateLimit(user.id, "siteEdit");
@@ -117,7 +138,9 @@ export async function saveTextEditsAction(input: unknown): Promise<SaveTextsResu
     const before = await getVersionSite(user.id, project, baseVersionId);
     if (!before) return { ok: false, error: "notFound" };
 
-    const result = applyTextEdits(before, edits);
+    const texts = applyTextEdits(before, edits);
+    if (!texts.ok) return { ok: false, error: "invalid", path: texts.path };
+    const result = links.length > 0 ? applyLinkEdits(texts.site, links) : texts;
     if (!result.ok) return { ok: false, error: "invalid", path: result.path };
     const changedSectionIds = changedSections(before, result.site);
     if (JSON.stringify(before) === JSON.stringify(result.site)) {

@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { NETWORK_NAMES } from "@/components/site-sections/sections/socials";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,12 +37,16 @@ import {
   editableLocales,
   type SectionOp,
   listImageFields,
+  listLinkFields,
   listTextFields,
   type ImageField as ImageFieldData,
+  type LinkEdit,
+  type LinkField,
+  type SocialLink,
   type TextEdit,
   type TextPath,
 } from "@/lib/site-editor";
-import { SECTION_TYPES, type Site, type SiteLocale } from "@/lib/site-schema";
+import { SECTION_TYPES, SOCIAL_NETWORKS, type Site, type SiteLocale } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
 import { ImageField } from "./image-field";
@@ -55,6 +60,8 @@ type Group = {
   /** Тип секции или null для «Сайт целиком». */
   type: string | null;
   images: ImageFieldData[];
+  /** Контакты и ссылки: email, телефон, соцсети, адреса кнопок. */
+  links: LinkField[];
   /** Управление секцией; у «Сайта целиком» и у первого экрана / подвала его нет. */
   manage: { hidden: boolean; canUp: boolean; canDown: boolean } | null;
   fields: { path: TextPath; text: Partial<Record<SiteLocale, string>> }[];
@@ -104,6 +111,7 @@ function buildGroups(site: Site): Group[] {
     id: SITE_GROUP_ID,
     type: null,
     images: [],
+    links: [],
     manage: null,
     fields: [
       ...listTextFields(site.brand, ["brand"]),
@@ -124,10 +132,13 @@ function buildGroups(site: Site): Group[] {
       id: section.id,
       type: section.type,
       images: listImageFields(section.props, ["pages", p, "sections", i, "props"]),
+      links: listLinkFields(section, ["pages", p, "sections", i]),
       fields: listTextFields(section.props, ["pages", p, "sections", i, "props"]),
     })),
   );
-  return [general, ...sections].filter((g) => g.fields.length > 0 || g.images.length > 0);
+  return [general, ...sections].filter(
+    (g) => g.fields.length > 0 || g.images.length > 0 || g.links.length > 0,
+  );
 }
 
 /**
@@ -173,7 +184,18 @@ export function TextEditor({
   }, [groups, locales]);
   const dirty = Object.entries(drafts).filter(([k, v]) => v !== (originals.get(k) ?? ""));
 
-  const structureOff = dirty.length > 0 || pending;
+  const [linkDrafts, setLinkDrafts] = useState<Record<string, string | SocialLink[]>>({});
+  const linkFields = useMemo(() => {
+    const map = new Map<string, LinkField>();
+    for (const group of groups) for (const f of group.links) map.set(f.path.join("."), f);
+    return map;
+  }, [groups]);
+  const dirtyLinks = Object.entries(linkDrafts).filter(
+    ([k, v]) => JSON.stringify(v) !== JSON.stringify(linkFields.get(k)?.value ?? ""),
+  );
+  const changed = dirty.length + dirtyLinks.length;
+
+  const structureOff = changed > 0 || pending;
   const present = new Set(site.pages.flatMap((p) => p.sections.map((x) => x.type)));
   // Первый экран и подвал — по одному на сайт.
   const addable = SECTION_TYPES.filter((type) =>
@@ -195,6 +217,15 @@ export function TextEditor({
     const items = path[0] === "pages" ? numbers.slice(2) : numbers;
     const name = isFieldKey(key) ? t(`fields.${key}`) : key;
     return items.length ? `${name} · ${items.map((n) => n + 1).join(".")}` : name;
+  }
+
+  function linkLabel(field: LinkField) {
+    if (field.kind !== "href") return t(`links.${field.kind}`);
+    const parent = field.path.at(-2);
+    if (parent === "cta" || parent === "primaryCta") return t("links.cta");
+    if (parent === "secondaryCta") return t("links.secondaryCta");
+    const n = [...field.path].reverse().find((p): p is number => typeof p === "number");
+    return n === undefined ? t("links.link") : `${t("links.link")} · ${n + 1}`;
   }
 
   /** Структура сайта (шаг 9.6): каждая операция — новая версия; при несохранённых текстах недоступна. */
@@ -226,10 +257,29 @@ export function TextEditor({
         value,
       };
     });
+    const links: LinkEdit[] = dirtyLinks.map(([k, value]) => ({
+      path: linkFields.get(k)!.path,
+      value,
+    }));
     setInvalidKey(null);
     startTransition(async () => {
-      const result = await saveTextEditsAction({ projectId, baseVersionId: versionId, edits });
+      const result = await saveTextEditsAction({
+        projectId,
+        baseVersionId: versionId,
+        edits,
+        links,
+      });
       if (!result.ok) {
+        const badLink =
+          result.error === "invalid" && result.path
+            ? dirtyLinks.find(([k]) => result.path === k || result.path!.startsWith(`${k}.`))
+            : undefined;
+        if (badLink) {
+          const field = linkFields.get(badLink[0])!;
+          setInvalidKey(`link:${badLink[0]}`);
+          toast.error(t("errors.invalidField", { field: linkLabel(field) }));
+          return;
+        }
         if (result.error === "invalid" && result.path) {
           // Путь ошибки → поле, чтобы подсветить его и назвать в сообщении.
           const bad = dirty.find(
@@ -250,6 +300,7 @@ export function TextEditor({
         return;
       }
       setDrafts({});
+      setLinkDrafts({});
       toast.success(t("saved"));
       onSaved({
         versionId: result.data.versionId,
@@ -388,9 +439,21 @@ export function TextEditor({
                       </div>
                     );
                   })}
+                  {group.links.length > 0 && (
+                    <LinkFields
+                      fields={group.links}
+                      drafts={linkDrafts}
+                      invalidKey={invalidKey}
+                      label={linkLabel}
+                      onChange={(key, value) => {
+                        setInvalidKey(null);
+                        setLinkDrafts((d) => ({ ...d, [key]: value }));
+                      }}
+                    />
+                  )}
                   {group.images.length > 0 && (
                     <div className="space-y-3 border-t pt-3">
-                      {dirty.length > 0 && (
+                      {changed > 0 && (
                         <p className="text-muted-foreground text-xs">{t("imagesNeedSave")}</p>
                       )}
                       {group.images.map((img, n) => (
@@ -406,7 +469,7 @@ export function TextEditor({
                               : t("image")
                           }
                           description={img.alt[lang] ?? img.alt[site.defaultLocale] ?? ""}
-                          disabled={dirty.length > 0}
+                          disabled={changed > 0}
                           onReplaced={onSaved}
                         />
                       ))}
@@ -441,34 +504,144 @@ export function TextEditor({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        {dirty.length > 0 && (
+        {changed > 0 && (
           <p className="text-muted-foreground px-1 text-xs">{t("structureNeedSave")}</p>
         )}
       </div>
 
       <div className="bg-background flex items-center justify-between gap-2 border-t px-3 py-2">
         <span className="text-muted-foreground text-xs">
-          {dirty.length > 0 ? t("unsaved", { count: dirty.length }) : t("noChanges")}
+          {changed > 0 ? t("unsaved", { count: changed }) : t("noChanges")}
         </span>
         <div className="flex gap-2">
           <Button
             variant="ghost"
             size="sm"
-            disabled={dirty.length === 0 || pending}
+            disabled={changed === 0 || pending}
             onClick={() => {
               setDrafts({});
+              setLinkDrafts({});
               setInvalidKey(null);
             }}
           >
             <Undo2 />
             {t("discard")}
           </Button>
-          <Button size="sm" disabled={dirty.length === 0 || pending} onClick={save}>
+          <Button size="sm" disabled={changed === 0 || pending} onClick={save}>
             {pending ? <Loader2 className="animate-spin" /> : <Save />}
             {t("save")}
           </Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Примеры значений — одинаковые на всех языках, поэтому не в переводах. */
+const PLACEHOLDERS: Partial<Record<LinkField["kind"], string>> = {
+  email: "hello@example.com",
+  phone: "+998 90 123 45 67",
+};
+
+/** Контакты и ссылки секции: email, телефон, адреса кнопок и список соцсетей. */
+function LinkFields({
+  fields,
+  drafts,
+  invalidKey,
+  label,
+  onChange,
+}: {
+  fields: LinkField[];
+  drafts: Record<string, string | SocialLink[]>;
+  invalidKey: string | null;
+  label: (field: LinkField) => string;
+  onChange: (key: string, value: string | SocialLink[]) => void;
+}) {
+  const t = useTranslations("Workspace.editor.links");
+  return (
+    <div className="space-y-3 border-t pt-3">
+      <p className="text-xs font-medium">{t("title")}</p>
+      {fields.map((field) => {
+        const key = field.path.join(".");
+        const invalid = invalidKey === `link:${key}` || undefined;
+        const id = `link-${key}`;
+        if (field.kind === "socials") {
+          const list = (drafts[key] as SocialLink[] | undefined) ?? field.value;
+          const set = (next: SocialLink[]) => onChange(key, next);
+          return (
+            <div key={key} className="space-y-1.5">
+              <Label className="text-xs">{label(field)}</Label>
+              {list.map((social, n) => (
+                <div key={n} className="flex gap-1.5">
+                  <select
+                    aria-label={t("network")}
+                    className="border-input bg-background h-9 shrink-0 rounded-md border px-2 text-sm"
+                    value={social.network}
+                    onChange={(e) =>
+                      set(
+                        list.map((s, j) =>
+                          j === n ? { ...s, network: e.target.value as SocialLink["network"] } : s,
+                        ),
+                      )
+                    }
+                  >
+                    {SOCIAL_NETWORKS.map((network) => (
+                      <option key={network} value={network}>
+                        {NETWORK_NAMES[network]}
+                      </option>
+                    ))}
+                  </select>
+                  <Input
+                    aria-label={t("socialHref")}
+                    aria-invalid={invalid}
+                    placeholder={t("socialPlaceholder")}
+                    value={social.href}
+                    onChange={(e) =>
+                      set(list.map((s, j) => (j === n ? { ...s, href: e.target.value } : s)))
+                    }
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("removeSocial")}
+                    title={t("removeSocial")}
+                    onClick={() => set(list.filter((_, j) => j !== n))}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              ))}
+              {list.length < 6 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => set([...list, { network: "telegram", href: "" }])}
+                >
+                  <Plus />
+                  {t("addSocial")}
+                </Button>
+              )}
+            </div>
+          );
+        }
+        const value = (drafts[key] as string | undefined) ?? field.value;
+        return (
+          <div key={key} className="space-y-1">
+            <Label htmlFor={id} className="text-xs">
+              {label(field)}
+            </Label>
+            <Input
+              id={id}
+              type={field.kind === "email" ? "email" : field.kind === "phone" ? "tel" : "text"}
+              inputMode={field.kind === "phone" ? "tel" : undefined}
+              placeholder={PLACEHOLDERS[field.kind] ?? t("placeholders.href")}
+              aria-invalid={invalid}
+              value={value}
+              onChange={(e) => onChange(key, e.target.value)}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

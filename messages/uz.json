@@ -452,7 +452,24 @@
         "rateLimited": "Ketma-ket juda ko‘p tahrir. Biroz kuting.",
         "generic": "Saytni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring"
       },
-      "tabContent": "Matn va bo‘limlar"
+      "tabContent": "Matn va bo‘limlar",
+      "links": {
+        "title": "Kontaktlar va havolalar",
+        "email": "Email",
+        "phone": "Telefon",
+        "socials": "Ijtimoiy tarmoqlar",
+        "cta": "Tugma havolasi",
+        "secondaryCta": "Ikkinchi tugma havolasi",
+        "link": "Havola",
+        "network": "Tarmoq",
+        "socialHref": "Profil havolasi",
+        "socialPlaceholder": "@nom yoki havola",
+        "addSocial": "Tarmoq qoʻshish",
+        "removeSocial": "Olib tashlash",
+        "placeholders": {
+          "href": "#boʻlim, sayt, pochta yoki telefon"
+        }
+      }
     },
     "design": {
       "title": "Dizayn",

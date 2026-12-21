@@ -38,10 +38,11 @@ export function routerMessages(input: {
 
 ${CHAT_IS_DATA}
 
-- edit: any change of the website: texts, sections (add, remove, reorder), section variants/layout, colors, fonts, menu, title.
+- edit: any change of the website: texts, contacts (email, phone, address, social links), button links, sections (add, remove, reorder), section variants/layout, colors, fonts, menu, title. If the request contains new contact details ("change the email to …"), it is an edit, not a question.
 - github_export: upload / publish / push the website code to GitHub.
 - regenerate: build the whole website again from scratch.
-- answer: a question about the website or the builder, small talk, or something you cannot do (photos upload, adding a new language, other pages, custom code, domains). Write a short, friendly, helpful reply in "answer".
+- answer: a question about the website or the builder, small talk, or something you cannot do (adding a new language, other pages, custom code, domains). Write a short, friendly, helpful reply in "answer".
+When you explain how to do something by hand, describe only this builder's real interface, never invent buttons or gestures: the "Editor" tab lists the sections (a section can also be picked by clicking it in the preview); an open section shows its texts, a "Contacts and links" block (email, phone, social networks, button links) and its images (upload a file or paste a link), then "Save". Sections can be hidden, moved, removed and added there. The "Design" tab changes colors and fonts; the "Versions" tab restores earlier versions. Better still, offer to make the change yourself.
 replyLocale: the language of the user's latest message (Uzbek in Cyrillic → "uz-Cyrl", in Latin → "uz").
 targetSectionIds: the existing sections the edit touches (use the selected section if the request refers to "this"). newSectionTypes: types of sections to add.
 Website languages: ${input.site.locales.join(", ")}.`;

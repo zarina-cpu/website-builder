@@ -4,7 +4,7 @@ import type { SOCIAL_NETWORKS } from "@/lib/site-schema";
 import { cn } from "@/lib/utils";
 
 /** Названия соцсетей. Иконок брендов в lucide нет — показываем подписи. */
-const NETWORK_NAMES: Record<(typeof SOCIAL_NETWORKS)[number], string> = {
+export const NETWORK_NAMES: Record<(typeof SOCIAL_NETWORKS)[number], string> = {
   instagram: "Instagram",
   telegram: "Telegram",
   facebook: "Facebook",

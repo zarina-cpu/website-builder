@@ -452,7 +452,24 @@
         "rateLimited": "Too many edits in a row. Please wait a bit.",
         "generic": "Couldn't change the site. Please try again"
       },
-      "tabContent": "Content"
+      "tabContent": "Content",
+      "links": {
+        "title": "Contacts and links",
+        "email": "Email",
+        "phone": "Phone",
+        "socials": "Social networks",
+        "cta": "Button link",
+        "secondaryCta": "Second button link",
+        "link": "Link",
+        "network": "Network",
+        "socialHref": "Profile link",
+        "socialPlaceholder": "@name or link",
+        "addSocial": "Add a network",
+        "removeSocial": "Remove",
+        "placeholders": {
+          "href": "#section, website, email or phone"
+        }
+      }
     },
     "design": {
       "title": "Design",
