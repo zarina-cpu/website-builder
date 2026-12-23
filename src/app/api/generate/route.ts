@@ -87,7 +87,8 @@ export async function POST(request: Request) {
     store: {
       setStep: (step, requests) => setGenerationStep(user.id, generationId, step, requests),
       complete: (site, info) => completeGeneration(user.id, generationId, site, info),
-      fail: (error, requests) => failGeneration(user.id, generationId, error, requests),
+      fail: (error, requests, tokens) =>
+        failGeneration(user.id, generationId, error, requests, tokens),
     },
     emit: send,
     // Чуть меньше maxDuration — чтобы успеть вернуть кредит.

@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -8,6 +8,28 @@ vi.mock("server-only", () => ({}));
 
 const { createDefaultGenerationGraph } = await import("./generate");
 const { checkSite } = await import("./review");
+const { withAiUsage, totalAiRequests } = await import("./llm");
+
+/** Выполняет fn и печатает, сколько запросов и токенов Gemini она потратила. */
+async function measured<T>(label: string, fn: () => Promise<T>): Promise<T> {
+  const usage: Record<string, number> = {};
+  const tokens = { input: 0, output: 0 };
+  try {
+    return await withAiUsage(usage, undefined, fn, tokens);
+  } finally {
+    report(label, usage, tokens);
+  }
+}
+
+function report(
+  label: string,
+  usage: Record<string, number>,
+  tokens: { input: number; output: number },
+) {
+  const line = `ТОКЕНЫ ${label}: вход ${tokens.input}, выход ${tokens.output}, запросов ${totalAiRequests(usage)} (${JSON.stringify(usage)})`;
+  console.log(line);
+  appendFileSync(join(tmpdir(), "ai-website-builder-tokens.txt"), `${line}\n`);
+}
 
 /**
  * Настоящая генерация сайта всеми агентами (npm run ai:try). Тратит несколько
@@ -30,13 +52,15 @@ describe.skipIf(!process.env.GOOGLE_API_KEY)("live generation (Gemini)", () => {
     let started = Date.now();
     let final: Record<string, unknown> = {};
 
-    for await (const update of await graph.stream({ input }, { streamMode: "updates" })) {
-      for (const [node, patch] of Object.entries(update)) {
-        lines.push(`${node}: ${((Date.now() - started) / 1000).toFixed(1)} с`);
-        started = Date.now();
-        final = { ...final, ...(patch as Record<string, unknown>) };
+    await measured("генерация сайта", async () => {
+      for await (const update of await graph.stream({ input }, { streamMode: "updates" })) {
+        for (const [node, patch] of Object.entries(update)) {
+          lines.push(`${node}: ${((Date.now() - started) / 1000).toFixed(1)} с`);
+          started = Date.now();
+          final = { ...final, ...(patch as Record<string, unknown>) };
+        }
       }
-    }
+    });
 
     const file = join(tmpdir(), "ai-website-builder-try.json");
     writeFileSync(file, JSON.stringify(final, null, 2));
@@ -55,13 +79,15 @@ describe.skipIf(!process.env.GOOGLE_API_KEY)("live chat edit (Gemini)", () => {
     const { coffeeShopSite } = await import("@/lib/site-schema/examples/coffee-shop");
     const site = fillUzCyrl(siteSchema.parse(coffeeShopSite));
 
-    const state = await createDefaultEditGraph().invoke({
-      input: {
-        site,
-        message: "Поменяй заголовок блока с призывом на «Ждём вас каждое утро»",
-        history: [],
-      },
-    });
+    const state = await measured("правка в чате", () =>
+      createDefaultEditGraph().invoke({
+        input: {
+          site,
+          message: "Поменяй заголовок блока с призывом на «Ждём вас каждое утро»",
+          history: [],
+        },
+      }),
+    );
     console.log(
       [
         `Статус: ${state.status}`,

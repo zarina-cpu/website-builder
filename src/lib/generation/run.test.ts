@@ -84,7 +84,11 @@ describe("runSiteGeneration", () => {
   it("marks the generation as failed (refund) when an agent throws", async () => {
     const { result, s } = await run(fakeGenerationDeps("fail"));
     expect(result).toEqual({ type: "error", code: "internal", requests: {} });
-    expect(s.fail).toHaveBeenCalledWith(expect.stringContaining("Fake planner failure"), {});
+    expect(s.fail).toHaveBeenCalledWith(
+      expect.stringContaining("Fake planner failure"),
+      {},
+      { input: 0, output: 0 },
+    );
     expect(s.complete).not.toHaveBeenCalled();
   });
 
@@ -106,7 +110,11 @@ describe("runSiteGeneration", () => {
     };
     const { result, s } = await run(deps);
     expect(result).toEqual({ type: "error", code: "failed", requests: {} });
-    expect(s.fail).toHaveBeenCalledWith(expect.stringContaining("Contrast"), {});
+    expect(s.fail).toHaveBeenCalledWith(
+      expect.stringContaining("Contrast"),
+      {},
+      { input: 0, output: 0 },
+    );
   });
 
   it("does not report success if the generation was closed meanwhile", async () => {
@@ -138,7 +146,11 @@ describe("runSiteGeneration", () => {
     const requests = { planner: 2, designer: 1, reviewer: 1 };
     expect(result).toEqual({ type: "done", versionId: "v1", versionNumber: 1, requests });
     expect(events.filter((e) => e.type === "usage")).toHaveLength(4);
-    expect(s.complete.mock.calls[0]![1]).toEqual({ reviewAttempts: 0, requests });
+    expect(s.complete.mock.calls[0]![1]).toEqual({
+      reviewAttempts: 0,
+      requests,
+      tokens: { input: 0, output: 0 },
+    });
     // Счётчик сохраняется в базе по ходу генерации — видно после перезагрузки страницы.
     expect(s.setStep.mock.calls[1]![0]).toBe("designer");
     expect(s.setStep.mock.calls[1]![1]).toMatchObject({ planner: 2 });

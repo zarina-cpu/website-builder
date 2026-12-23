@@ -18,7 +18,7 @@ vi.mock("@langchain/google/node", () => ({
   },
 }));
 
-const { AiConfigError, AiOutputError, getChatModel, invokeAgent, isAiBusyError } =
+const { AiConfigError, AiOutputError, getChatModel, invokeAgent, isAiBusyError, withAiUsage } =
   await import("./llm");
 
 const env = { GOOGLE_API_KEY: "test-key" };
@@ -121,6 +121,49 @@ describe("invokeAgent", () => {
     expect(error).toBeInstanceOf(AiOutputError);
     expect((error as InstanceType<typeof AiOutputError>).problems[0]).toContain("title");
     expect(invoke).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("token counting", () => {
+  const schema = z.object({ title: z.string() });
+  const messages = [["human", "hi"]] as ["human", string][];
+
+  it("adds up tokens reported by the model across calls", async () => {
+    const answer =
+      (tokensIn: number, tokensOut: number) =>
+      async (_: unknown, options: { callbacks: { handleLLMEnd: (o: unknown) => void }[] }) => {
+        for (const cb of options.callbacks) {
+          cb.handleLLMEnd({
+            generations: [
+              [
+                {
+                  message: { usage_metadata: { input_tokens: tokensIn, output_tokens: tokensOut } },
+                },
+              ],
+            ],
+          });
+        }
+        return { title: "ok" };
+      };
+    invoke.mockImplementationOnce(answer(1000, 200)).mockImplementationOnce(answer(500, 50));
+    const tokens = { input: 0, output: 0 };
+    await withAiUsage(
+      {},
+      undefined,
+      async () => {
+        await invokeAgent({ role: "planner", schema, messages, env });
+        await invokeAgent({ role: "reviewer", schema, messages, env });
+      },
+      tokens,
+    );
+    expect(tokens).toEqual({ input: 1500, output: 250 });
+  });
+
+  it("does nothing outside of a counted run", async () => {
+    invoke.mockResolvedValueOnce({ title: "ok" });
+    await expect(invokeAgent({ role: "planner", schema, messages, env })).resolves.toEqual({
+      title: "ok",
+    });
   });
 });
 

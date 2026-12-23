@@ -2,6 +2,8 @@ import "server-only";
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import type { AIMessage } from "@langchain/core/messages";
+import type { LLMResult } from "@langchain/core/outputs";
 import { ChatGoogle } from "@langchain/google/node";
 import type { z } from "zod";
 
@@ -78,9 +80,13 @@ export function isAiBusyError(error: unknown): boolean {
 /** Сколько запросов к Gemini сделал каждый агент (роль → число). */
 export type AiUsage = Partial<Record<AgentRole, number>>;
 
+/** Токены, которые модель реально потратила (из ответа Gemini): вход и выход. */
+export type AiTokens = { input: number; output: number };
+
 const usageStorage = new AsyncLocalStorage<{
   usage: AiUsage;
   onChange?: (usage: AiUsage) => void;
+  tokens?: AiTokens;
 }>();
 
 /**
@@ -92,9 +98,32 @@ export function withAiUsage<T>(
   usage: AiUsage,
   onChange: ((usage: AiUsage) => void) | undefined,
   fn: () => Promise<T>,
+  tokens?: AiTokens,
 ): Promise<T> {
-  return usageStorage.run({ usage, onChange }, fn);
+  return usageStorage.run({ usage, onChange, tokens }, fn);
 }
+
+/** Прибавляет токены ответа модели к счётчику текущей генерации или правки (если он есть). */
+export function recordAiTokens(input: number, output: number) {
+  const tokens = usageStorage.getStore()?.tokens;
+  if (!tokens) return;
+  tokens.input += input;
+  tokens.output += output;
+}
+
+/** Обработчик LangChain: после каждого ответа модели берёт usage_metadata (токены). */
+const tokenCallbacks = [
+  {
+    handleLLMEnd(output: LLMResult) {
+      for (const batch of output.generations) {
+        for (const g of batch) {
+          const u = (g as { message?: AIMessage }).message?.usage_metadata;
+          if (u) recordAiTokens(u.input_tokens ?? 0, u.output_tokens ?? 0);
+        }
+      }
+    },
+  },
+];
 
 export function totalAiRequests(usage: AiUsage): number {
   return Object.values(usage).reduce((sum, n) => sum + (n ?? 0), 0);
@@ -148,7 +177,7 @@ export async function invokeAgent<T>({
     let raw: unknown;
     recordAiRequest(role);
     try {
-      raw = await model.invoke(history, { signal });
+      raw = await model.invoke(history, { signal, callbacks: tokenCallbacks });
     } catch (error) {
       // Повторяем только «модель вернула не тот JSON»; сеть и квоты повторяет сам клиент.
       if (!isOutputParsingError(error)) throw error;

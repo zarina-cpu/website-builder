@@ -11,6 +11,7 @@ type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 import type { AiRequests, GenerationStep } from "@/lib/generation/events";
+import type { AiTokens } from "@/lib/agents/llm";
 
 export type StartGenerationResult =
   { ok: true; generationId: string } | { ok: false; error: "noCredits" | "busy" | "rateLimited" };
@@ -109,6 +110,11 @@ export async function startGeneration(
   }
 }
 
+/** Токены Gemini за генерацию → колонки tokens_in / tokens_out (для расчёта стоимости). */
+function tokenColumns(tokens?: AiTokens) {
+  return tokens ? { tokensIn: tokens.input, tokensOut: tokens.output } : {};
+}
+
 /** Текущий шаг — чтобы после перезагрузки страницы показать прогресс. */
 export async function setGenerationStep(
   userId: string,
@@ -136,7 +142,7 @@ export async function completeGeneration(
   userId: string,
   generationId: string,
   site: Site,
-  info: { reviewAttempts: number; requests?: AiRequests },
+  info: { reviewAttempts: number; requests?: AiRequests; tokens?: AiTokens },
 ): Promise<{ versionId: string; versionNumber: number } | null> {
   return getDb().transaction(async (tx) => {
     const [generation] = await tx
@@ -183,6 +189,7 @@ export async function completeGeneration(
         currentStep: null,
         reviewAttempts: info.reviewAttempts,
         ...(info.requests ? { aiRequests: info.requests } : {}),
+        ...tokenColumns(info.tokens),
       })
       .where(eq(generations.id, generationId));
 
@@ -196,8 +203,9 @@ export async function failGeneration(
   generationId: string,
   error: string,
   aiRequests?: AiRequests,
+  tokens?: AiTokens,
 ) {
-  await getDb().transaction((tx) => failInTx(tx, userId, generationId, error, aiRequests));
+  await getDb().transaction((tx) => failInTx(tx, userId, generationId, error, aiRequests, tokens));
 }
 
 async function failInTx(
@@ -206,11 +214,13 @@ async function failInTx(
   generationId: string,
   error: string,
   aiRequests?: AiRequests,
+  tokens?: AiTokens,
 ) {
   const [generation] = await tx
     .update(generations)
     .set({
       ...(aiRequests ? { aiRequests } : {}),
+      ...tokenColumns(tokens),
       status: "failed",
       error: error.slice(0, 2000),
       finishedAt: new Date(),
