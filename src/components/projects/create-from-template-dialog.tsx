@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, Plus } from "lucide-react";
+import { Check, ExternalLink, Loader2, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -21,7 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { LOCALE_NAMES, routing, type AppLocale } from "@/i18n/routing";
 import { createFromTemplateSchema, PROJECT_NAME_MAX } from "@/lib/projects/schema";
 import type { TemplateCard, TemplateId } from "@/lib/templates";
@@ -150,6 +150,7 @@ export function CreateFromTemplateDialog({
                   name={tt(`${tpl.id}.name`)}
                   description={tt(`${tpl.id}.description`)}
                   type={t(`siteTypes.${tpl.type}`)}
+                  previewLabel={t("template.preview")}
                 />
               ))}
             </RadioGroup>
@@ -237,12 +238,14 @@ function TemplateOption({
   name,
   description,
   type,
+  previewLabel,
 }: {
   card: TemplateCard;
   selected: boolean;
   name: string;
   description: string;
   type: string;
+  previewLabel: string;
 }) {
   const Icon = SITE_TYPE_ICONS[card.type];
   return (
@@ -281,6 +284,16 @@ function TemplateOption({
         </span>
         <span className="text-muted-foreground text-xs">{type}</span>
         <span className="text-muted-foreground line-clamp-2 text-xs">{description}</span>
+        {/* Ссылка внутри label не выбирает шаблон — открывает его целиком в новой вкладке. */}
+        <Link
+          href={`/preview/template/${card.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary focus-visible:ring-ring/50 mt-1 inline-flex w-fit items-center gap-1 rounded-sm text-xs font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+        >
+          {previewLabel}
+          <ExternalLink className="size-3" aria-hidden />
+        </Link>
       </span>
     </Label>
   );
