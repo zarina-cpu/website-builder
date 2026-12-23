@@ -105,3 +105,31 @@ describe("applyLinkEdits", () => {
     }
   });
 });
+
+describe("stats numbers", () => {
+  const designer = buildTemplateSite("designer", {
+    name: "Дизайнер",
+    locales: ["ru", "en"],
+    defaultLocale: "ru",
+  });
+  const secs = designer.pages[0]!.sections;
+  const aboutIndex = secs.findIndex((s) => s.type === "about");
+  const base = ["pages", 0, "sections", aboutIndex];
+
+  it("lists and edits the numbers of the About section", () => {
+    const stats = listLinkFields(secs[aboutIndex]!, base).filter((f) => f.kind === "stat");
+    expect(stats.map((f) => f.value)).toContain("7");
+    const path = stats[0]!.path;
+    const result = applyLinkEdits(designer, [{ path, value: " 12+ " }]);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const after = listLinkFields(result.site.pages[0]!.sections[aboutIndex]!, base);
+      expect(after.find((f) => f.kind === "stat")?.value).toBe("12+");
+    }
+  });
+
+  it("rejects an empty number", () => {
+    const stat = listLinkFields(secs[aboutIndex]!, base).find((f) => f.kind === "stat")!;
+    expect(applyLinkEdits(designer, [{ path: stat.path, value: "  " }]).ok).toBe(false);
+  });
+});

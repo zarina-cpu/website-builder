@@ -162,7 +162,8 @@
       "description": "Pick a template — you can change texts, images and colours by hand later. It is free.",
       "pick": "Template",
       "submit": "Create site",
-      "created": "Site created — ready to edit"
+      "created": "Site created — ready to edit",
+      "preview": "View full site"
     }
   },
   "Billing": {
@@ -468,7 +469,8 @@
         "removeSocial": "Remove",
         "placeholders": {
           "href": "#section, website, email or phone"
-        }
+        },
+        "stat": "Number"
       }
     },
     "design": {

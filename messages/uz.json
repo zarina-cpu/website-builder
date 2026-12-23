@@ -162,7 +162,8 @@
       "description": "Shablonni tanlang — matn, rasm va ranglarni keyin qoʻlda oʻzgartirasiz. Bu bepul.",
       "pick": "Shablon",
       "submit": "Sayt yaratish",
-      "created": "Sayt yaratildi — tahrirlash mumkin"
+      "created": "Sayt yaratildi — tahrirlash mumkin",
+      "preview": "Toʻliq koʻrish"
     }
   },
   "Billing": {
@@ -468,7 +469,8 @@
         "removeSocial": "Olib tashlash",
         "placeholders": {
           "href": "#boʻlim, sayt, pochta yoki telefon"
-        }
+        },
+        "stat": "Raqam"
       }
     },
     "design": {

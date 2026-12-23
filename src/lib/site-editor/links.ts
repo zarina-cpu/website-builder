@@ -9,9 +9,9 @@ import type { TextPath } from "./index";
  */
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
 export type SocialLink = { network: SocialNetwork; href: string };
-export type LinkKind = "email" | "phone" | "href" | "socials";
+export type LinkKind = "email" | "phone" | "href" | "socials" | "stat";
 export type LinkField =
-  | { path: TextPath; kind: "email" | "phone" | "href"; value: string }
+  | { path: TextPath; kind: "email" | "phone" | "href" | "stat"; value: string }
   | { path: TextPath; kind: "socials"; value: SocialLink[] };
 export type LinkEdit = { path: TextPath; value: string | SocialLink[] };
 
@@ -49,6 +49,11 @@ export function listLinkFields(section: AnySection, base: TextPath): LinkField[]
     else if (node && typeof node === "object") {
       for (const [key, child] of Object.entries(node)) {
         if (key === "socials") continue;
+        // Цифры «О нас» (stats[].value, например «7» лет опыта) — не переводятся, поэтому тут.
+        if (key === "value" && typeof child === "string" && path.at(-2) === "stats") {
+          fields.push({ path: [...path, key], kind: "stat", value: child });
+          continue;
+        }
         if (key === "href" && typeof child === "string") {
           fields.push({ path: [...path, key], kind: "href", value: child });
         } else visit(child, [...path, key]);
@@ -150,6 +155,17 @@ export function applyLinkEdits(site: Site, edits: readonly LinkEdit[]): ApplyLin
         if (v) obj[key] = v;
         else delete obj[key];
       }
+    } else if (key === "value") {
+      if (
+        edit.path.at(-3) !== "stats" ||
+        typeof obj.value !== "string" ||
+        typeof edit.value !== "string"
+      ) {
+        return { ok: false, error: "badPath", path: where };
+      }
+      const v = edit.value.trim();
+      if (!v) return { ok: false, error: "invalid", path: where };
+      obj.value = v;
     } else if (key === "href") {
       if (typeof obj.href !== "string" || typeof edit.value !== "string") {
         return { ok: false, error: "badPath", path: where };

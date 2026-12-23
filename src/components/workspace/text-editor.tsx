@@ -220,6 +220,7 @@ export function TextEditor({
   }
 
   function linkLabel(field: LinkField) {
+    if (field.kind === "stat") return `${t("links.stat")} · ${Number(field.path.at(-2)) + 1}`;
     if (field.kind !== "href") return t(`links.${field.kind}`);
     const parent = field.path.at(-2);
     if (parent === "cta" || parent === "primaryCta") return t("links.cta");
@@ -541,6 +542,7 @@ export function TextEditor({
 const PLACEHOLDERS: Partial<Record<LinkField["kind"], string>> = {
   email: "hello@example.com",
   phone: "+998 90 123 45 67",
+  stat: "7",
 };
 
 /** Контакты и ссылки секции: email, телефон, адреса кнопок и список соцсетей. */
