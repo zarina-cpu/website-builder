@@ -31,6 +31,7 @@ import {
   SITE_TYPES,
   type SiteType,
 } from "@/lib/projects/schema";
+import { SITE_GENERATION_COST } from "@/lib/billing/plans";
 import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<Record<"name" | "siteType" | "brief" | "locales", string>>;
@@ -59,7 +60,7 @@ export function CreateProjectDialog({
   const [defaultLocale, setDefaultLocale] = useState<AppLocale>(uiLocale);
   const [extraLocales, setExtraLocales] = useState<AppLocale[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const noCredits = credits === 0;
+  const noCredits = credits !== undefined && credits < SITE_GENERATION_COST;
 
   function reset() {
     setName("");
@@ -151,7 +152,7 @@ export function CreateProjectDialog({
             role="status"
             className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
           >
-            {t("form.noCredits")}{" "}
+            {t("form.noCredits", { cost: SITE_GENERATION_COST })}{" "}
             <Link href="/dashboard/billing" className="font-medium underline">
               {t("form.buyCredits")}
             </Link>

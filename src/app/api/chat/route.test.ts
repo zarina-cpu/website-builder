@@ -21,7 +21,7 @@ vi.mock("@/lib/db/queries/chat", () => ({
   countRecentUserMessages,
   listChatMessages: async () => [],
 }));
-vi.mock("@/lib/db/queries/edits", () => ({ getChatEditUsage: vi.fn(), saveChatEdit: vi.fn() }));
+vi.mock("@/lib/db/queries/edits", () => ({ getChatCredits: vi.fn(), saveChatEdit: vi.fn() }));
 vi.mock("@/lib/agents/edit/agents", () => ({ createDefaultEditGraph: vi.fn() }));
 
 const { POST } = await import("./route");

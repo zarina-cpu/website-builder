@@ -50,7 +50,7 @@ export function WorkspaceView({
   aiEnabled: boolean;
   github: GitHubExportTarget;
   messages: ChatMessage[];
-  usage: { used: number; limit: number };
+  usage: { left: number };
   versions: SiteVersionItem[];
 }) {
   const t = useTranslations("Workspace");

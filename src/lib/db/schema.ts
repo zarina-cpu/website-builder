@@ -67,6 +67,7 @@ export const creditReasonEnum = pgEnum("credit_reason", [
   "pack_purchase",
   "subscription_renewal",
   "subscription_reset",
+  "chat_edit",
 ]);
 export const paymentKindEnum = pgEnum("payment_kind", ["pack", "subscription"]);
 export const integrationProviderEnum = pgEnum("integration_provider", ["github"]);

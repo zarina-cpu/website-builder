@@ -2,7 +2,9 @@ import "server-only";
 
 import { and, count, desc, eq, gt, lt, max, sql } from "drizzle-orm";
 
+import { SITE_GENERATION_COST } from "@/lib/billing/plans";
 import { getDb } from "@/lib/db";
+import { chargeCredits, refundCredits, splitCharge } from "@/lib/db/queries/credit-ledger";
 import { creditTransactions, generations, profiles, projects, siteVersions } from "@/lib/db/schema";
 import { GENERATION_STALE_MINUTES, GENERATIONS_PER_HOUR } from "@/lib/generation/limits";
 import type { Site } from "@/lib/site-schema";
@@ -17,8 +19,8 @@ export type StartGenerationResult =
   { ok: true; generationId: string } | { ok: false; error: "noCredits" | "busy" | "rateLimited" };
 
 /**
- * Запуск генерации и списание 1 кредита — одной транзакцией (SPEC §1.7):
- * профиль блокируется (FOR UPDATE), поэтому два запроса не спишут один кредит дважды.
+ * Запуск генерации и списание SITE_GENERATION_COST кредитов — одной транзакцией (SPEC §1.7):
+ * профиль блокируется (FOR UPDATE), поэтому два запроса не потратят одни и те же кредиты.
  * Сначала тратятся кредиты подписки (plan), потом бонусные.
  */
 export async function startGeneration(
@@ -56,30 +58,15 @@ export async function startGeneration(
         .where(and(eq(generations.projectId, projectId), eq(generations.status, "running")));
       if (running) return { ok: false, error: "busy" } as const;
 
-      const bucket = profile.planCredits > 0 ? "plan" : profile.bonusCredits > 0 ? "bonus" : null;
-      if (!bucket) return { ok: false, error: "noCredits" } as const;
-
-      await tx
-        .update(profiles)
-        .set(
-          bucket === "plan"
-            ? { planCredits: sql`${profiles.planCredits} - 1` }
-            : { bonusCredits: sql`${profiles.bonusCredits} - 1` },
-        )
-        .where(eq(profiles.id, userId));
+      const charges = splitCharge(profile, SITE_GENERATION_COST);
+      if (!charges) return { ok: false, error: "noCredits" } as const;
 
       const [generation] = await tx
         .insert(generations)
         .values({ projectId, userId, kind: "site", currentStep: "planner", creditCharged: true })
         .returning({ id: generations.id });
 
-      await tx.insert(creditTransactions).values({
-        userId,
-        delta: -1,
-        bucket,
-        reason: "generation",
-        generationId: generation!.id,
-      });
+      await chargeCredits(tx, userId, charges, "generation", generation!.id);
 
       await tx
         .update(projects)
@@ -250,8 +237,12 @@ async function failInTx(
   if (!generation) return; // уже завершена
 
   if (generation.creditCharged) {
-    const charges = await tx
-      .select({ bucket: creditTransactions.bucket, reason: creditTransactions.reason })
+    const rows = await tx
+      .select({
+        bucket: creditTransactions.bucket,
+        reason: creditTransactions.reason,
+        delta: creditTransactions.delta,
+      })
       .from(creditTransactions)
       .where(
         and(
@@ -259,24 +250,10 @@ async function failInTx(
           eq(creditTransactions.userId, userId),
         ),
       );
-    const charge = charges.find((c) => c.reason === "generation");
-    const refunded = charges.some((c) => c.reason === "refund");
-    if (charge && !refunded) {
-      await tx
-        .update(profiles)
-        .set(
-          charge.bucket === "plan"
-            ? { planCredits: sql`${profiles.planCredits} + 1` }
-            : { bonusCredits: sql`${profiles.bonusCredits} + 1` },
-        )
-        .where(eq(profiles.id, userId));
-      await tx.insert(creditTransactions).values({
-        userId,
-        delta: 1,
-        bucket: charge.bucket,
-        reason: "refund",
-        generationId,
-      });
+    if (!rows.some((r) => r.reason === "refund")) {
+      for (const charge of rows.filter((r) => r.reason === "generation")) {
+        await refundCredits(tx, userId, charge.bucket, -charge.delta, generationId);
+      }
     }
   }
 

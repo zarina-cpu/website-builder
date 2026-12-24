@@ -15,7 +15,7 @@ export type ChatEvent =
       message: ChatMessage;
       /** Только для сохранённой правки. */
       edit?: { versionId: string; versionNumber: number; changedSectionIds: string[] };
-      usage: { used: number; limit: number };
+      usage: { left: number };
     }
   | { type: "error"; code: "aiUnavailable" | "aiBusy" | "timeout" | "internal" };
 

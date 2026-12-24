@@ -48,7 +48,7 @@ export function ChatPanel({
   /** Текущая версия сайта: «Отменить» есть только у правки, которая её создала. */
   currentVersionId: string | null;
   initialMessages: ChatMessage[];
-  initialUsage: { used: number; limit: number };
+  initialUsage: { left: number };
   hasSite: boolean;
   /** Выгрузка в GitHub по команде в чате — кнопка с подтверждением под ответом. */
   github: GitHubExportTarget;
@@ -190,8 +190,6 @@ export function ChatPanel({
     if (error) toast.error(t(`errors.${error}`));
   }, [error, t]);
 
-  const left = Math.max(0, usage.limit - usage.used);
-
   return (
     <section
       aria-label={t("title")}
@@ -202,7 +200,7 @@ export function ChatPanel({
     >
       {hasSite && (
         <p className="text-muted-foreground border-b px-4 py-2 text-xs" title={t("usageHint")}>
-          {t("usage", { left, limit: usage.limit })}
+          {t("usage", { left: usage.left })}
         </p>
       )}
 

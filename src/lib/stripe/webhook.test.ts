@@ -45,7 +45,7 @@ describe("decideBillingAction", () => {
     expect(action).toEqual({
       kind: "grantPack",
       owner: { userId: USER, customerId: "cus_1" },
-      credits: 20,
+      credits: 200,
       checkoutSessionId: "cs_1",
       amount: 900,
       currency: "usd",
@@ -103,7 +103,7 @@ describe("decideBillingAction", () => {
         decideBillingAction(event("invoice.paid", { ...invoice, billing_reason: reason }), deps),
       ).resolves.toMatchObject({
         kind: "renewPro",
-        credits: 50,
+        credits: 500,
         invoiceId: "in_1",
         amount: 1900,
         owner: { userId: USER, customerId: "cus_1" },

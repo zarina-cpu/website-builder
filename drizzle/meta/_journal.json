@@ -50,6 +50,13 @@
       "when": 1797750751349,
       "tag": "0006_manual_edits",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798113424247,
+      "tag": "0007_unified_credits",
+      "breakpoints": true
     }
   ]
 }

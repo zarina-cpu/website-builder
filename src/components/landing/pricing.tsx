@@ -4,11 +4,12 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
-  DAILY_CHAT_EDITS,
+  CHAT_EDIT_COST,
   PACK_CREDITS,
   PACK_PRICE_USD,
   PRO_PERIOD_CREDITS,
   PRO_PRICE_USD,
+  SITE_GENERATION_COST,
 } from "@/lib/billing/plans";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,12 @@ export async function LandingPricing() {
   const usd = (value: number) =>
     format.number(value, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+  /** Сколько это в сайтах или правках чата. */
+  const upTo = (credits: number) => ({
+    sites: Math.floor(credits / SITE_GENERATION_COST),
+    edits: Math.floor(credits / CHAT_EDIT_COST),
+  });
+
   const plans = [
     {
       key: "free",
@@ -37,7 +44,7 @@ export async function LandingPricing() {
       period: tp("perMonth"),
       features: [
         tp("pro.f1", { count: PRO_PERIOD_CREDITS }),
-        tp("chatEdits", { count: DAILY_CHAT_EDITS.pro }),
+        tp("upTo", upTo(PRO_PERIOD_CREDITS)),
         tp("pro.f3"),
       ],
       highlighted: true,
@@ -46,7 +53,11 @@ export async function LandingPricing() {
       key: "pack",
       price: usd(PACK_PRICE_USD),
       period: tp("oneTime"),
-      features: [tp("pack.f1", { count: PACK_CREDITS }), tp("pack.f2"), tp("pack.f3")],
+      features: [
+        tp("pack.f1", { count: PACK_CREDITS }),
+        tp("upTo", upTo(PACK_CREDITS)),
+        tp("pack.f2"),
+      ],
     },
   ] as const;
 
@@ -78,11 +89,14 @@ export async function LandingPricing() {
               ))}
             </ul>
             <Button variant={"highlighted" in plan ? "default" : "outline"} asChild>
-              <Link href="/sign-up">{t("cta")}</Link>
+              <Link href="/sign-up">{plan.key === "free" ? t("cta") : tp(`${plan.key}.cta`)}</Link>
             </Button>
           </div>
         ))}
       </div>
+      <p className="text-muted-foreground mt-6 text-center text-sm">
+        {tp("costNote", { site: SITE_GENERATION_COST, edit: CHAT_EDIT_COST })}
+      </p>
     </SectionShell>
   );
 }

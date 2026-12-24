@@ -15,11 +15,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  DAILY_CHAT_EDITS,
+  CHAT_EDIT_COST,
   PACK_CREDITS,
   PACK_PRICE_USD,
   PRO_PERIOD_CREDITS,
   PRO_PRICE_USD,
+  SITE_GENERATION_COST,
 } from "@/lib/billing/plans";
 import type { BillingProduct } from "@/lib/stripe/products";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,12 @@ export async function PricingCards({
   const usd = (value: number) =>
     format.number(value, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+  /** Сколько это в сайтах или правках чата. */
+  const upTo = (credits: number) => ({
+    sites: Math.floor(credits / SITE_GENERATION_COST),
+    edits: Math.floor(credits / CHAT_EDIT_COST),
+  });
+
   const plans = [
     {
       key: "free",
@@ -54,7 +61,7 @@ export async function PricingCards({
       period: t("perMonth"),
       features: [
         t("pro.f1", { count: PRO_PERIOD_CREDITS }),
-        t("chatEdits", { count: DAILY_CHAT_EDITS.pro }),
+        t("upTo", upTo(PRO_PERIOD_CREDITS)),
         t("pro.f3"),
       ],
       cta: t("pro.cta"),
@@ -65,7 +72,11 @@ export async function PricingCards({
       key: "pack",
       price: usd(PACK_PRICE_USD),
       period: t("oneTime"),
-      features: [t("pack.f1", { count: PACK_CREDITS }), t("pack.f2"), t("pack.f3")],
+      features: [
+        t("pack.f1", { count: PACK_CREDITS }),
+        t("upTo", upTo(PACK_CREDITS)),
+        t("pack.f2"),
+      ],
       cta: t("pack.cta"),
       product: "credits" as BillingProduct,
     },
@@ -127,6 +138,9 @@ export async function PricingCards({
           </Card>
         ))}
       </div>
+      <p className="text-muted-foreground text-center text-sm">
+        {t("costNote", { site: SITE_GENERATION_COST, edit: CHAT_EDIT_COST })}
+      </p>
     </section>
   );
 }

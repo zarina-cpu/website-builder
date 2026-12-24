@@ -1,24 +1,20 @@
 import "server-only";
 
-import { and, eq, isNull, max, sql } from "drizzle-orm";
+import { and, eq, isNull, max } from "drizzle-orm";
 
-import { DAILY_CHAT_EDITS } from "@/lib/billing/plans";
+import { CHAT_EDIT_COST } from "@/lib/billing/plans";
 import { getDb } from "@/lib/db";
-import { dailyUsage, profiles, projects, siteVersions } from "@/lib/db/schema";
+import { chargeCredits, splitCharge } from "@/lib/db/queries/credit-ledger";
+import { profiles, projects, siteVersions } from "@/lib/db/schema";
 import type { Site } from "@/lib/site-schema";
 
-/** Сколько правок через чат сделано сегодня (UTC) и сколько можно. */
-export async function getChatEditUsage(userId: string) {
+/** Остаток кредитов: столько правок через чат ещё можно сделать. */
+export async function getChatCredits(userId: string) {
   const [row] = await getDb()
-    .select({ plan: profiles.plan, used: dailyUsage.chatEdits })
+    .select({ plan: profiles.planCredits, bonus: profiles.bonusCredits })
     .from(profiles)
-    .leftJoin(
-      dailyUsage,
-      and(eq(dailyUsage.userId, profiles.id), eq(dailyUsage.date, sql`current_date`)),
-    )
     .where(eq(profiles.id, userId));
-  const plan = row?.plan ?? "free";
-  return { used: row?.used ?? 0, limit: DAILY_CHAT_EDITS[plan] };
+  return { left: Math.floor(((row?.plan ?? 0) + (row?.bonus ?? 0)) / CHAT_EDIT_COST) };
 }
 
 export type SaveChatEditResult =
@@ -28,8 +24,8 @@ export type SaveChatEditResult =
 /**
  * Сохраняет правку из чата одной транзакцией (SPEC §4.1, шаг Save):
  * проект блокируется; если за время правки появилась другая версия — conflict
- * (правку нужно повторить на свежем сайте); дневной лимит увеличивается атомарно
- * (сверх лимита — limit); новая версия становится текущей.
+ * (правку нужно повторить на свежем сайте); списывается CHAT_EDIT_COST кредитов
+ * (не хватает — limit); новая версия становится текущей.
  */
 export async function saveChatEdit(
   userId: string,
@@ -44,29 +40,26 @@ export async function saveChatEdit(
 ): Promise<SaveChatEditResult> {
   return getDb().transaction(async (tx) => {
     const [project] = await tx
-      .select({ currentVersionId: projects.currentVersionId, plan: profiles.plan })
+      .select({
+        currentVersionId: projects.currentVersionId,
+        planCredits: profiles.planCredits,
+        bonusCredits: profiles.bonusCredits,
+      })
       .from(projects)
       .innerJoin(profiles, eq(profiles.id, projects.userId))
       .where(
         and(eq(projects.id, projectId), eq(projects.userId, userId), isNull(projects.deletedAt)),
       )
-      .for("update", { of: projects });
+      // Блокируем и профиль: два запроса не потратят один кредит дважды.
+      .for("update", { of: [projects, profiles] });
     if (!project) return { ok: false, error: "notFound" } as const;
     if (project.currentVersionId !== edit.baseVersionId) {
       return { ok: false, error: "conflict" } as const;
     }
 
-    const limit = DAILY_CHAT_EDITS[project.plan];
-    const counted = await tx
-      .insert(dailyUsage)
-      .values({ userId, date: sql`current_date`, chatEdits: 1 })
-      .onConflictDoUpdate({
-        target: [dailyUsage.userId, dailyUsage.date],
-        set: { chatEdits: sql`${dailyUsage.chatEdits} + 1` },
-        setWhere: sql`${dailyUsage.chatEdits} < ${limit}`,
-      })
-      .returning({ used: dailyUsage.chatEdits });
-    if (counted.length === 0) return { ok: false, error: "limit" } as const;
+    const charges = splitCharge(project, CHAT_EDIT_COST);
+    if (!charges) return { ok: false, error: "limit" } as const;
+    await chargeCredits(tx, userId, charges, "chat_edit");
 
     const [last] = await tx
       .select({ value: max(siteVersions.versionNumber) })

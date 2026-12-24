@@ -15,7 +15,7 @@ const site = fillUzCyrl(siteSchema.parse(coffeeShopSite));
 
 function store(overrides: Partial<ChatStore> = {}) {
   const s = {
-    usage: vi.fn(async () => ({ used: 3, limit: 30 })),
+    usage: vi.fn(async () => ({ left: 30 })),
     saveEdit: vi.fn<ChatStore["saveEdit"]>(async () => ({
       ok: true,
       versionId: "v2",
@@ -57,7 +57,7 @@ describe("runChatTurn", () => {
       type: "reply",
       message: { action: "edit", resultVersionId: "v2" },
       edit: { versionId: "v2", changedSectionIds: ["hero"] },
-      usage: { used: 4, limit: 30 },
+      usage: { left: 29 },
     });
     const saved = vi.mocked(s.saveEdit).mock.calls[0]![0];
     const hero = saved.site.pages[0]!.sections[0]!;
@@ -70,10 +70,10 @@ describe("runChatTurn", () => {
     expect(s.saveEdit).not.toHaveBeenCalled();
   });
 
-  it("stops before editing when the daily limit is used up", async () => {
+  it("stops before editing when credits are used up", async () => {
     const deps = fakeEditDeps("fast");
     const edit = vi.spyOn(deps, "edit");
-    const s = store({ usage: vi.fn(async () => ({ used: 30, limit: 30 })) });
+    const s = store({ usage: vi.fn(async () => ({ left: 0 })) });
     const { result } = await run("Новый заголовок", deps, s);
     expect(result).toMatchObject({
       type: "reply",

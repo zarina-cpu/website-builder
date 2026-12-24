@@ -15,7 +15,6 @@ import { Link, redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { canUseAi } from "@/lib/billing/access";
 import { listChatMessages } from "@/lib/db/queries/chat";
-import { getChatEditUsage } from "@/lib/db/queries/edits";
 import { closeStaleGenerations, getLatestGeneration } from "@/lib/db/queries/generations";
 import { getProfile } from "@/lib/db/queries/profiles";
 import { getGitHubConnection } from "@/lib/db/queries/integrations";
@@ -63,11 +62,10 @@ async function ProjectWorkspace({
   // До чтения latest: зависший запуск закрывается здесь, и панель покажет «Повторить».
   const closedStale = await closeStaleGenerations(current.user.id, project.id);
 
-  const [{ site, isSample }, latest, messages, usage, versions, connection, t] = await Promise.all([
+  const [{ site, isSample }, latest, messages, versions, connection, t] = await Promise.all([
     getProjectSite(current.user.id, project),
     getLatestGeneration(current.user.id, project.id),
     listChatMessages(current.user.id, project.id),
-    getChatEditUsage(current.user.id),
     listSiteVersions(current.user.id, project.id),
     getGitHubConnection(current.user.id),
     getTranslations("Projects"),
@@ -128,7 +126,7 @@ async function ProjectWorkspace({
         hasSite={!isSample}
         aiEnabled={canUseAi(current.profile)}
         messages={messages}
-        usage={usage}
+        usage={{ left: planCredits + bonusCredits }}
         versions={versions}
         github={github}
       />

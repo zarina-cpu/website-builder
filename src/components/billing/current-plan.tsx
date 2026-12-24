@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { DAILY_CHAT_EDITS } from "@/lib/billing/plans";
+import { CHAT_EDIT_COST, SITE_GENERATION_COST } from "@/lib/billing/plans";
 import { getActiveSubscription } from "@/lib/db/queries/billing";
 import { creditBalance } from "@/lib/db/queries/profiles";
 
@@ -69,18 +69,14 @@ export async function CurrentPlan() {
               {creditBalance(profile)}
             </span>
           }
-          hint={t("balanceHint")}
+          hint={t("balanceHint", { cost: SITE_GENERATION_COST })}
         />
         <Stat
           label={t("breakdown")}
           value={`${profile.planCredits} + ${profile.bonusCredits}`}
           hint={t("breakdownHint")}
         />
-        <Stat
-          label={t("chatEdits")}
-          value={DAILY_CHAT_EDITS[profile.plan]}
-          hint={t("chatEditsHint")}
-        />
+        <Stat label={t("chatEdits")} value={CHAT_EDIT_COST} hint={t("chatEditsHint")} />
       </CardContent>
     </Card>
   );

@@ -10,7 +10,7 @@ export type ChatTextKey =
   "limit" | "rejected" | "conflict" | "githubConfirm" | "regenerate" | "emptyAnswer";
 
 export type ChatStore = {
-  usage: () => Promise<{ used: number; limit: number }>;
+  usage: () => Promise<{ left: number }>;
   saveEdit: (edit: {
     site: NonNullable<EditStateType["candidate"]>["site"];
     patch: unknown;
@@ -23,12 +23,12 @@ export type ChatStore = {
     resultVersionId?: string;
   }) => Promise<ChatMessage>;
   /** Текст на языке пользователя. */
-  text: (locale: SiteLocale, key: ChatTextKey, values?: Record<string, number>) => Promise<string>;
+  text: (locale: SiteLocale, key: ChatTextKey) => Promise<string>;
 };
 
 /**
  * Обрабатывает одно сообщение чата: граф правок → сохранение версии → ответ ассистента.
- * Дневной лимит проверяет сам граф сразу после router — до дорогих вызовов Editor.
+ * Остаток кредитов проверяет сам граф сразу после router — до дорогих вызовов Editor.
  * Никогда не бросает исключений: итог — событие reply или error.
  */
 export async function runChatTurn({
@@ -51,7 +51,7 @@ export async function runChatTurn({
     return event;
   };
   let state: Partial<EditStateType> = {};
-  let usage = { used: 0, limit: 0 };
+  let usage = { left: 0 };
   const locale = () => state.route?.replyLocale ?? uiLocale;
   const reply = async (
     content: string,
@@ -66,7 +66,7 @@ export async function runChatTurn({
     emit({ type: "step", step: "router" });
     usage = await store.usage();
     const stream = await graph.stream(
-      { input: { ...input, editsLeft: Math.max(0, usage.limit - usage.used) } },
+      { input: { ...input, editsLeft: usage.left } },
       { streamMode: "updates", signal },
     );
 
@@ -85,7 +85,7 @@ export async function runChatTurn({
 
     switch (state.status) {
       case "limited":
-        return reply(await store.text(locale(), "limit", { limit: usage.limit }), "rejected");
+        return reply(await store.text(locale(), "limit"), "rejected");
       case "edited": {
         const candidate = state.candidate!;
         if (state.warnings?.length) console.warn("Chat edit saved with warnings", state.warnings);
@@ -97,9 +97,9 @@ export async function runChatTurn({
         });
         if (!saved.ok) {
           const key = saved.error === "limit" ? "limit" : "conflict";
-          return reply(await store.text(locale(), key, { limit: usage.limit }), "rejected");
+          return reply(await store.text(locale(), key), "rejected");
         }
-        usage = { ...usage, used: usage.used + 1 };
+        usage = { left: Math.max(0, usage.left - 1) };
         return reply(candidate.summary, "edit", {
           versionId: saved.versionId,
           versionNumber: saved.versionNumber,

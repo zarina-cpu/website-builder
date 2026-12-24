@@ -64,7 +64,7 @@ describe("POST /api/stripe/webhook", () => {
     expect(await response.json()).toEqual({ received: true, result: "processed" });
     expect(processStripeEvent).toHaveBeenCalledWith(
       expect.objectContaining({ id: "evt_pack" }),
-      expect.objectContaining({ kind: "grantPack", credits: 20, checkoutSessionId: "cs_1" }),
+      expect.objectContaining({ kind: "grantPack", credits: 200, checkoutSessionId: "cs_1" }),
     );
   });
 

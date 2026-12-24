@@ -32,7 +32,7 @@
     },
     "signUp": {
       "title": "Roʻyxatdan oʻtish",
-      "subtitle": "Roʻyxatdan oʻtgach — 5 ta bepul sayt yaratish",
+      "subtitle": "Sayt konstruktori bepul, karta kerak emas",
       "submit": "Akkaunt yaratish",
       "haveAccount": "Akkauntingiz bormi?",
       "signInLink": "Kirish"
@@ -59,7 +59,7 @@
   "Dashboard": {
     "title": "Kabinet",
     "signOut": "Chiqish",
-    "credits": "Qolgan yaratishlar",
+    "credits": "Kreditlar",
     "plan": "Tarif",
     "nav": {
       "label": "Kabinet boʻlimlari",
@@ -86,7 +86,7 @@
     },
     "billing": {
       "title": "Toʻlov",
-      "description": "Tarif, yaratishlar va toʻlovlar tarixi"
+      "description": "Tarif, kreditlar va to‘lovlar tarixi"
     }
   },
   "Projects": {
@@ -130,11 +130,11 @@
       "extraLocalesHint": "Ixtiyoriy. Sayt bu tillarga ham tarjima qilinadi.",
       "cancel": "Bekor qilish",
       "submit": "Yaratish va generatsiya qilish",
-      "noCredits": "AI bilan yaratish Pro’da yoki kreditlar paketi bilan mavjud — loyiha saytsiz yaratiladi.",
+      "noCredits": "AI generatsiya uchun {cost} kredit kerak — loyiha saytsiz yaratiladi.",
       "buyCredits": "Balansni toʻldirish",
       "submitNoCredits": "Loyiha yaratish",
       "openAi": "AI bilan yaratish",
-      "aiLockedHint": "Saytni AI bilan yaratish Pro va kreditlar paketi bilan mavjud",
+      "aiLockedHint": "AI sayt generatsiyasi Pro tarifida va kreditlar paketi bilan mavjud",
       "aiLockedBadge": "Pro"
     },
     "confirmDelete": {
@@ -154,7 +154,7 @@
       "notFound": "Loyiha topilmadi",
       "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring",
       "templateRequired": "Shablonni tanlang",
-      "aiRequired": "AI orqali yaratish Pro va kreditlar paketi bilan mavjud. Bepul tarzda shablondan sayt yaratish mumkin."
+      "aiRequired": "AI generatsiya Pro tarifida va kreditlar paketi bilan mavjud. Shablondan saytni bepul yaratish mumkin."
     },
     "template": {
       "button": "Shablondan",
@@ -170,18 +170,17 @@
     "current": {
       "title": "Joriy tarif",
       "active": "Faol",
-      "balance": "Qolgan yaratishlar",
-      "balanceHint": "1 yaratish = 1 yangi sayt",
+      "balance": "Mavjud kreditlar",
+      "balanceHint": "Yangi sayt — {cost} kredit",
       "breakdown": "Tarif + bonus",
-      "breakdownHint": "Avval tarif yaratishlari sarflanadi",
-      "chatEdits": "Kunlik chat tahrirlari",
-      "chatEditsHint": "AI-chat orqali tahrirlash bepul"
+      "breakdownHint": "Avval tarif kreditlari sarflanadi",
+      "chatEdits": "Chatdagi tahrir, kredit",
+      "chatEditsHint": "Faqat bajarilgan tahrir uchun yechiladi"
     },
     "pricing": {
       "title": "Tariflar va paketlar",
       "perMonth": "/ oy",
       "oneTime": "bir martalik",
-      "chatEdits": "Kuniga chatda {count} ta tahrir",
       "free": {
         "name": "Free",
         "description": "Sayt konstruktori",
@@ -191,32 +190,35 @@
       "pro": {
         "name": "Pro",
         "description": "Muntazam sayt yaratadiganlar uchun",
-        "f1": "Har oy {count} ta yaratish",
-        "f3": "Ishlatilmagan yaratishlar keyingi oyga oʻtmaydi",
+        "f1": "Har oy {count} ta kredit",
+        "f3": "Ishlatilmagan kreditlar keyingi oyga o‘tmaydi",
         "cta": "Pro’ga oʻtish",
         "current": "Sizning tarifingiz"
       },
       "pack": {
-        "name": "Yaratishlar paketi",
+        "name": "Kreditlar paketi",
         "description": "Obunasiz bir martalik xarid",
-        "f1": "{count} ta yaratish",
+        "f1": "{count} ta kredit",
         "f2": "Kuyib ketmaydi — xohlagan vaqtda foydalaning",
         "f3": "Istalgancha marta sotib olish mumkin",
         "cta": "Paket sotib olish"
       },
-      "notConfigured": "Toʻlov hali sozlanmagan"
+      "notConfigured": "Toʻlov hali sozlanmagan",
+      "costNote": "Kreditlar: yangi sayt — {site}, chatdagi tahrir — {edit}. Faqat natija uchun yechiladi.",
+      "upTo": "{sites} ta saytgacha yoki {edits} ta chat tahriri"
     },
     "history": {
-      "title": "Yaratishlar tarixi",
+      "title": "Kreditlar tarixi",
       "emptyTitle": "Hozircha boʻsh",
-      "emptyText": "Bu yerda yaratishlar qoʻshilishi va sarflanishi koʻrinadi.",
+      "emptyText": "Bu yerda kreditlar qo‘shilishi va yechilishi ko‘rinadi.",
       "reasons": {
         "signup_bonus": "Roʻyxatdan oʻtish bonusi",
         "generation": "Sayt yaratish",
         "refund": "Muvaffaqiyatsiz yaratish uchun qaytarish",
         "pack_purchase": "Paket xaridi",
         "subscription_renewal": "Pro uzaytirilishi",
-        "subscription_reset": "Pro yaratishlari yangilanishi"
+        "subscription_reset": "Pro kreditlari yangilanishi",
+        "chat_edit": "Chatdagi tahrir"
       }
     },
     "checkout": {
@@ -234,10 +236,10 @@
     "success": {
       "pageTitle": "Toʻlov",
       "paid": "Toʻlov qabul qilindi",
-      "waiting": "Yaratishlar qoʻshilmoqda — odatda bir necha soniya ketadi.",
+      "waiting": "Kreditlar qo‘shilmoqda — odatda bu bir necha soniya oladi.",
       "donePro": "Pro tarifi ulandi",
-      "doneCredits": "Yaratishlar qoʻshildi",
-      "balance": "Hozir mavjud: {count} ta yaratish.",
+      "doneCredits": "Kreditlar qo‘shildi",
+      "balance": "Hozir mavjud: {count} ta kredit.",
       "open": "Toʻlov yakunlanmadi",
       "openText": "Pul yechilmadi. Qayta urinish uchun «Toʻlov» boʻlimiga qayting.",
       "notFound": "Toʻlov topilmadi",
@@ -257,9 +259,9 @@
     "payments": {
       "title": "Toʻlovlar",
       "emptyTitle": "Hali toʻlovlar yoʻq",
-      "emptyText": "Bu yerda Pro va yaratishlar paketi uchun toʻlovlar paydo boʻladi.",
+      "emptyText": "Bu yerda Pro va kreditlar paketi to‘lovlari ko‘rinadi.",
       "kinds": {
-        "pack": "Yaratishlar paketi",
+        "pack": "Kreditlar paketi",
         "subscription": "Pro obunasi"
       }
     }
@@ -577,9 +579,9 @@
         "text": "Hozir koʻrinishda shu turdagi sayt namunasi. AI-agentlar loyiha tavsifi boʻyicha saytingizni taxminan 1–2 daqiqada yaratadi."
       },
       "start": "Sayt yaratish",
-      "cost": "1 ta generatsiya sarflanadi. Qoldi: {credits}",
-      "noCreditsHint": "Generatsiyalar tugadi",
-      "buyCredits": "Generatsiya sotib olish",
+      "cost": "{cost} kredit yechiladi. Qoldiq: {credits}",
+      "noCreditsHint": "Yangi sayt uchun {cost} kredit kerak",
+      "buyCredits": "Kredit sotib olish",
       "runningTitle": "Saytingiz yaratilmoqda…",
       "runningText": "Odatda 1–2 daqiqa davom etadi. Sahifani yopishingiz mumkin — generatsiya davom etadi.",
       "doneTitle": "Sayt tayyor!",
@@ -609,13 +611,13 @@
         "todo": "navbatda"
       },
       "errorTitle": "Saytni yaratib boʻlmadi",
-      "refunded": "Generatsiya balansingizga qaytarildi.",
+      "refunded": "Kreditlar balansga qaytarildi.",
       "retry": "Qayta urinish",
       "errors": {
         "unauthorized": "Sessiya tugadi. Qaytadan kiring.",
         "invalid": "Notoʻgʻri soʻrov.",
         "notFound": "Loyiha topilmadi.",
-        "noCredits": "Generatsiyalar tugadi. Sayt yaratish uchun balansni toʻldiring.",
+        "noCredits": "Yangi sayt uchun kredit yetarli emas.",
         "busy": "Bu loyiha sayti allaqachon yaratilmoqda.",
         "rateLimited": "Bir soatda juda koʻp generatsiya. Birozdan soʻng urinib koʻring.",
         "aiUnavailable": "AI vaqtincha ishlamayapti. Generatsiya sarflanmadi — keyinroq urinib koʻring.",
@@ -635,8 +637,8 @@
     },
     "chat": {
       "title": "AI-chat",
-      "usage": "Bugungi tahrirlar: {left} / {limit}",
-      "usageHint": "Chat orqali tahrirlar bepul, lekin kunlik cheklangan. Savollar hisoblanmaydi.",
+      "usage": "Qolgan kreditlar: {left}",
+      "usageHint": "Bajarilgan tahrir — 1 kredit. Savollarga javoblar bepul.",
       "empty": "Saytda nimani oʻzgartirish kerakligini yozing — masalan, matn, ranglar yoki bloklar tartibi. Savol ham berishingiz mumkin.",
       "noSite": "Sayt yaratilgach, chat ishlaydi.",
       "noSiteShort": "Avval sayt yarating",
@@ -667,10 +669,10 @@
         "aiRequired": "AI-chat Pro’da yoki kreditlar paketi bilan mavjud."
       },
       "server": {
-        "limit": "Bugungi tahrirlar tugadi (kuniga {limit} ta). Ertaga limit yangilanadi, Pro tarifida esa tahrirlar 10 baravar koʻp.",
+        "limit": "Kreditlar tugadi. «To‘lov» bo‘limida balansni to‘ldiring.",
         "rejected": "Bu oʻzgarishni sayt toʻgʻri qoladigan qilib bajara olmadim. Boshqacha yoki qismlarga boʻlib yozib koʻring.",
         "conflict": "Men ishlayotganimda sayt oʻzgardi. Iltimos, soʻrovni takrorlang.",
-        "regenerate": "Saytni qaytadan yaratish uchun yangi loyiha oching — generatsiya 1 kredit sarflaydi. Bu yerda esa matnlar, bloklar va ranglarni oʻzgartira olaman.",
+        "regenerate": "Saytni qaytadan yaratish uchun yangi loyiha oching — generatsiya 10 kredit oladi. Bu yerda esa matn, blok va ranglarni o‘zgartira olaman.",
         "emptyAnswer": "Men sayt matnlari, bloklari, ranglari va shriftlarini oʻzgartira olaman. Nimani oʻzgartirishni yozing.",
         "githubConfirm": "GitHub’ga yuklashga tayyor. Quyidagi tugmani bosing, repozitoriy nomini tekshiring va tasdiqlang."
       },
@@ -802,8 +804,8 @@
         "a": "Yo‘q. Shablonni tanlab, uni oddiy konstruktordagidek tahrirlaysiz. Pro’da esa biznesingizni so‘zlar bilan yozish kifoya — saytni AI yig‘adi."
       },
       "q2": {
-        "q": "Yaratish nima?",
-        "a": "Bitta yaratish — AI yigʻadigan bitta yangi sayt (Pro va kreditlar paketlari). Chatdagi tahrirlar yaratishlarni sarflamaydi: kreditlar paketi bilan kuniga 30 tagacha, Pro’da 300 tagacha. Yaratish muvaffaqiyatsiz boʻlsa, u qaytariladi. Shablonlar va qoʻlda tahrirlash bilan konstruktor bepul."
+        "q": "Kreditlar nima?",
+        "a": "Kreditlar — AI uchun yagona birlik (Pro va paketlar). Yangi sayt 10 kredit, chatdagi tahrir 1 kredit. Faqat natija uchun yechiladi: generatsiya yoki tahrir bajarilmasa, hech narsa yo‘qotmaysiz. Shablonli va qo‘lda tahrirlanadigan konstruktor bepul."
       },
       "q3": {
         "q": "Sayt va kod kimga tegishli?",

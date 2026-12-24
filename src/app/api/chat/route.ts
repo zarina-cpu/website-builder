@@ -11,7 +11,7 @@ import { canUseAi } from "@/lib/billing/access";
 import { CHAT_MESSAGE_MAX, CHAT_MESSAGES_PER_MINUTE, type ChatEvent } from "@/lib/chat/events";
 import { runChatTurn } from "@/lib/chat/run";
 import { addChatMessage, countRecentUserMessages, listChatMessages } from "@/lib/db/queries/chat";
-import { getChatEditUsage, saveChatEdit } from "@/lib/db/queries/edits";
+import { getChatCredits, saveChatEdit } from "@/lib/db/queries/edits";
 import { getProfile } from "@/lib/db/queries/profiles";
 import { getProject } from "@/lib/db/queries/projects";
 import { fakeAiMode } from "@/lib/generation/fake-deps";
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     input: { site, message, history, focusSectionId },
     uiLocale: locale,
     store: {
-      usage: () => getChatEditUsage(user.id),
+      usage: () => getChatCredits(user.id),
       saveEdit: (edit) => saveChatEdit(user.id, project.id, { ...edit, baseVersionId }),
       reply: ({ content, action, resultVersionId }) =>
         addChatMessage(user.id, project.id, {
@@ -110,11 +110,9 @@ export async function POST(request: Request) {
           action,
           resultVersionId,
         }),
-      text: async (l, key, values) => {
+      text: async (l, key) => {
         const t = await getTranslations({ locale: l, namespace: "Workspace.chat" });
-        return key === "limit"
-          ? t("server.limit", { limit: values?.limit ?? 0 })
-          : t(`server.${key}`);
+        return t(`server.${key}`);
       },
     },
     emit: send,

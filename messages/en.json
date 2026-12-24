@@ -32,7 +32,7 @@
     },
     "signUp": {
       "title": "Create an account",
-      "subtitle": "Get 5 free website generations after signing up",
+      "subtitle": "The website builder is free, no card needed",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
       "signInLink": "Sign in"
@@ -59,7 +59,7 @@
   "Dashboard": {
     "title": "Dashboard",
     "signOut": "Sign out",
-    "credits": "Generations left",
+    "credits": "Credits",
     "plan": "Plan",
     "nav": {
       "label": "Dashboard sections",
@@ -86,7 +86,7 @@
     },
     "billing": {
       "title": "Billing",
-      "description": "Plan, generations and payment history"
+      "description": "Plan, credits and payment history"
     }
   },
   "Projects": {
@@ -130,7 +130,7 @@
       "extraLocalesHint": "Optional. The website will also be translated into these languages.",
       "cancel": "Cancel",
       "submit": "Create and generate",
-      "noCredits": "AI generation is available on Pro or with a credit pack — the project will be created without a site.",
+      "noCredits": "AI generation needs {cost} credits — the project will be created without a site.",
       "buyCredits": "Top up",
       "submitNoCredits": "Create project",
       "openAi": "Create with AI",
@@ -170,18 +170,17 @@
     "current": {
       "title": "Current plan",
       "active": "Active",
-      "balance": "Generations left",
-      "balanceHint": "1 generation = 1 new website",
+      "balance": "Credits available",
+      "balanceHint": "A new site costs {cost} credits",
       "breakdown": "Plan + bonus",
-      "breakdownHint": "Plan generations are used first",
-      "chatEdits": "Chat edits per day",
-      "chatEditsHint": "Edits via AI chat are free"
+      "breakdownHint": "Plan credits are spent first",
+      "chatEdits": "Credits per chat edit",
+      "chatEditsHint": "Charged only for a completed edit"
     },
     "pricing": {
       "title": "Plans and packs",
       "perMonth": "/ mo",
       "oneTime": "one-time",
-      "chatEdits": "{count, plural, one {# chat edit} other {# chat edits}} per day",
       "free": {
         "name": "Free",
         "description": "Website builder",
@@ -191,32 +190,35 @@
       "pro": {
         "name": "Pro",
         "description": "For people who build websites regularly",
-        "f1": "{count, plural, one {# generation} other {# generations}} every month",
-        "f3": "Unused generations don't carry over",
+        "f1": "{count, plural, one {# credit} other {# credits}} every month",
+        "f3": "Unused credits don’t roll over",
         "cta": "Upgrade to Pro",
         "current": "Your plan"
       },
       "pack": {
-        "name": "Generation pack",
+        "name": "Credit pack",
         "description": "One-time purchase, no subscription",
-        "f1": "{count, plural, one {# generation} other {# generations}}",
+        "f1": "{count, plural, one {# credit} other {# credits}}",
         "f2": "Never expire — use them anytime",
         "f3": "Buy as many times as you like",
         "cta": "Buy pack"
       },
-      "notConfigured": "Payments are not set up yet"
+      "notConfigured": "Payments are not set up yet",
+      "costNote": "Credits: a new site — {site}, a chat edit — {edit}. You pay only for results.",
+      "upTo": "Up to {sites, plural, one {# site} other {# sites}} or {edits, plural, one {# chat edit} other {# chat edits}}"
     },
     "history": {
-      "title": "Generation history",
+      "title": "Credit history",
       "emptyTitle": "Nothing yet",
-      "emptyText": "Generations added and spent will appear here.",
+      "emptyText": "Credit top-ups and charges will appear here.",
       "reasons": {
         "signup_bonus": "Sign-up bonus",
         "generation": "Website generation",
         "refund": "Refund for a failed generation",
         "pack_purchase": "Pack purchase",
         "subscription_renewal": "Pro renewal",
-        "subscription_reset": "Pro generations reset"
+        "subscription_reset": "Pro credits reset",
+        "chat_edit": "Chat edit"
       }
     },
     "checkout": {
@@ -234,10 +236,10 @@
     "success": {
       "pageTitle": "Payment",
       "paid": "Payment received",
-      "waiting": "Adding your generations — this usually takes a few seconds.",
+      "waiting": "Adding your credits — this usually takes a few seconds.",
       "donePro": "Pro plan is active",
-      "doneCredits": "Generations added",
-      "balance": "Available now: {count, plural, one {# generation} other {# generations}}.",
+      "doneCredits": "Credits added",
+      "balance": "Available now: {count, plural, one {# credit} other {# credits}}.",
       "open": "Payment not completed",
       "openText": "You were not charged. Go back to Billing to try again.",
       "notFound": "Payment not found",
@@ -257,9 +259,9 @@
     "payments": {
       "title": "Payments",
       "emptyTitle": "No payments yet",
-      "emptyText": "Pro and generation pack payments will appear here.",
+      "emptyText": "Pro and credit pack payments will appear here.",
       "kinds": {
-        "pack": "Generation pack",
+        "pack": "Credit pack",
         "subscription": "Pro subscription"
       }
     }
@@ -577,9 +579,9 @@
         "text": "The preview shows a sample website of this type. AI agents will build your website from the project description in about 1–2 minutes."
       },
       "start": "Generate website",
-      "cost": "Uses 1 generation. Left: {credits}",
-      "noCreditsHint": "You're out of generations",
-      "buyCredits": "Buy generations",
+      "cost": "This costs {cost} credits. Balance: {credits}",
+      "noCreditsHint": "A new site needs {cost} credits",
+      "buyCredits": "Buy credits",
       "runningTitle": "Building your website…",
       "runningText": "This usually takes 1–2 minutes. You can close the page — generation will continue.",
       "doneTitle": "Your website is ready!",
@@ -609,13 +611,13 @@
         "todo": "up next"
       },
       "errorTitle": "Couldn't create the website",
-      "refunded": "The generation has been returned to your balance.",
+      "refunded": "The credits have been returned to your balance.",
       "retry": "Try again",
       "errors": {
         "unauthorized": "Your session has expired. Please sign in again.",
         "invalid": "Invalid request.",
         "notFound": "Project not found.",
-        "noCredits": "You're out of generations. Top up your balance to create a website.",
+        "noCredits": "Not enough credits for a new site.",
         "busy": "This project's website is already being generated.",
         "rateLimited": "Too many generations this hour. Please try again a bit later.",
         "aiUnavailable": "AI is temporarily unavailable. No generation was used — please try later.",
@@ -635,8 +637,8 @@
     },
     "chat": {
       "title": "AI chat",
-      "usage": "Edits today: {left} of {limit}",
-      "usageHint": "Chat edits are free but limited per day. Questions don't count.",
+      "usage": "Credits left: {left}",
+      "usageHint": "A completed edit costs 1 credit. Answers to questions are free.",
       "empty": "Tell me what to change on the website — for example texts, colors or the order of sections. You can also ask a question.",
       "noSite": "The chat will work once the website is created.",
       "noSiteShort": "Create the website first",
@@ -667,10 +669,10 @@
         "aiRequired": "AI chat is available on Pro or with a credit pack."
       },
       "server": {
-        "limit": "You've used all edits for today ({limit} per day). The limit resets tomorrow, and Pro has 10 times more edits.",
+        "limit": "You are out of credits. Top up in the Billing section.",
         "rejected": "I couldn't make this change while keeping the website correct. Try wording it differently or in smaller steps.",
         "conflict": "The website changed while I was working. Please repeat the request.",
-        "regenerate": "To build the website again, create a new project — generation uses 1 credit. Here I can change texts, sections and colors.",
+        "regenerate": "To build the site again, create a new project — generation costs 10 credits. Here I can change texts, blocks and colours.",
         "emptyAnswer": "I can change the website's texts, sections, colors and fonts. Tell me what to change.",
         "githubConfirm": "Ready to publish to GitHub. Press the button below, check the repository name and confirm."
       },
@@ -802,8 +804,8 @@
         "a": "No. You pick a template and edit it like in any site builder. On Pro you can simply describe your business in words — AI builds the site."
       },
       "q2": {
-        "q": "What is a generation?",
-        "a": "One generation is one new website built by AI (Pro and credit packs). Chat edits don't use generations: up to 30 a day with a credit pack and 300 on Pro. If a generation fails, it is refunded. The builder with templates and manual editing is free."
+        "q": "What are credits?",
+        "a": "Credits are the single AI currency (Pro and packs). A new site costs 10 credits, a chat edit costs 1. You pay only for results: a failed generation or edit costs nothing. The builder with templates and manual editing is free."
       },
       "q3": {
         "q": "Who owns the website and the code?",

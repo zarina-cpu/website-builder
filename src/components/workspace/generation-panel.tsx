@@ -17,6 +17,7 @@ import {
   type GenerationError,
   type GenerationStep,
 } from "@/lib/generation/events";
+import { SITE_GENERATION_COST } from "@/lib/billing/plans";
 import { cn } from "@/lib/utils";
 
 /** Последний запуск генерации — с сервера (для показа прогресса после перезагрузки). */
@@ -162,7 +163,7 @@ export function GenerationPanel({
       const url = new URL(window.location.href);
       url.searchParams.delete("generate");
       window.history.replaceState(null, "", url);
-      if (!hasSite && !serverRunning && credits > 0) void start();
+      if (!hasSite && !serverRunning && credits >= SITE_GENERATION_COST) void start();
     }, 0);
     return () => clearTimeout(id);
   }, [autoStart, hasSite, serverRunning, credits, start]);
@@ -241,7 +242,7 @@ function Idle({ credits, onStart }: { credits: number; onStart: () => void }) {
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-        {credits > 0 ? (
+        {credits >= SITE_GENERATION_COST ? (
           <Button onClick={onStart}>
             <Sparkles />
             {t("start")}
@@ -252,7 +253,9 @@ function Idle({ credits, onStart }: { credits: number; onStart: () => void }) {
           </Button>
         )}
         <p className="text-muted-foreground text-xs">
-          {credits > 0 ? t("cost", { credits }) : t("noCreditsHint")}
+          {credits >= SITE_GENERATION_COST
+            ? t("cost", { credits, cost: SITE_GENERATION_COST })
+            : t("noCreditsHint", { cost: SITE_GENERATION_COST })}
         </p>
       </div>
     </div>
@@ -356,7 +359,7 @@ function ErrorState({
         </Button>
       ) : (
         canRetry &&
-        credits > 0 && (
+        credits >= SITE_GENERATION_COST && (
           <Button variant="outline" className="shrink-0" onClick={onRetry}>
             {t("retry")}
           </Button>
