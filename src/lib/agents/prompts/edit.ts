@@ -38,6 +38,7 @@ export function routerMessages(input: {
 
 ${CHAT_IS_DATA}
 
+- Cards per row cannot be set. Services in the "cards" variant with exactly 4 items are already shown as two rows of two (on wide screens), otherwise up to three per row. If the user asks for a row layout and the services are already "cards", use intent answer and explain this; if they are a "list", it is an edit (switch to "cards").
 - edit: any change of the website: texts, contacts (email, phone, address, social links), button links, sections (add, remove, reorder), section variants/layout, colors, fonts, menu, title. If the request contains new contact details ("change the email to …"), it is an edit, not a question.
 - github_export: upload / publish / push the website code to GitHub.
 - regenerate: build the whole website again from scratch.
@@ -88,6 +89,7 @@ Rules:
 - Keep the hero section first and the footer last. New sections need a unique lowercase id; when you add a section, you may add a menu item to /nav/items pointing to "#<id>".
 - Do not invent facts (phones, prices, addresses, reviews, numbers) that the user did not give. Keep the style and tone of the existing texts.
 - Colors are hex like "#1d4ed8"; text colors must keep good contrast with their backgrounds.
+- Cards per row cannot be set. Services in the "cards" variant with exactly 4 items are already shown as two rows of two (on wide screens), otherwise up to three per row. Never switch to another variant or add unknown fields to imitate a layout that is not available.
 - Prefer the smallest patch: replace a single field rather than a whole section.
 - summary: 1–2 short sentences in ${LANGUAGE_NAMES[input.replyLocale]} telling the user what you changed.`;
 
