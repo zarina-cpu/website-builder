@@ -256,7 +256,10 @@ export async function invokeAgent<T>({
         const switchable = index > 0 || limit?.aborted || isAiBusyError(error);
         firstFailure ??= error;
         if (hasNext && switchable) {
-          console.warn(`${role}: ${queue[index]!.id} unavailable, switching to fallback`);
+          console.warn(
+            `${role}: ${queue[index]!.id} unavailable, switching to fallback:`,
+            errorMessage(error),
+          );
           unavailable.add(queue[index]!.id);
           index++;
           model = open();

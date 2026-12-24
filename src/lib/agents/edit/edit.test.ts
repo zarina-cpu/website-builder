@@ -42,7 +42,7 @@ describe("edit validation", () => {
   it("rejects bad JSON values, uz-Cyrl values and empty patches", () => {
     expect(decodeOps([]).problems[0]).toContain("empty");
     expect(
-      decodeOps([{ op: "replace", path: `${CTA}/variant`, value: "split" }]).problems[0],
+      decodeOps([{ op: "replace", path: `${CTA}/variant`, value: '{"ru":' }]).problems[0],
     ).toContain("valid JSON");
     expect(
       decodeOps([{ op: "replace", path: `${CTA}/props/title`, value: '{"uz-Cyrl":"x"}' }]).problems,
@@ -210,5 +210,17 @@ describe("edit graph", () => {
     ]);
     expect(state.status).toBe("edited");
     expect(state.warnings).toEqual(["English text changed meaning"]);
+  });
+});
+
+describe("decodeOps with unquoted strings", () => {
+  const op = (value: string) => decodeOps([{ op: "replace", path: "/theme/shadow", value }]);
+
+  it("reads a bare word as a string", () => {
+    expect(op("strong").ops).toEqual([{ op: "replace", path: "/theme/shadow", value: "strong" }]);
+  });
+
+  it("still rejects a broken object", () => {
+    expect(op('{"ru": "a').problems).toHaveLength(1);
   });
 });

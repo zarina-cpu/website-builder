@@ -77,7 +77,12 @@ export function decodeOps(raw: readonly RawPatchOp[]): { ops: JsonPatchOp[]; pro
     try {
       value = JSON.parse(r.value);
     } catch {
-      return problems.push(`${n}: "value" must be valid JSON text.`);
+      // Быстрая модель часто пишет строку без кавычек (strong вместо "strong") — это строка.
+      // Оборванный объект или массив — по-прежнему ошибка. Значение дальше проверит схема.
+      if (/^\s*[{["]/.test(r.value)) {
+        return problems.push(`${n}: "value" must be valid JSON text.`);
+      }
+      value = r.value.trim();
     }
     if (JSON.stringify(value).includes('"uz-Cyrl"')) {
       return problems.push(`${n}: never write "uz-Cyrl", write Latin Uzbek "uz" instead.`);
