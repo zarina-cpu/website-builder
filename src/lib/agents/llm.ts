@@ -5,10 +5,17 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { AIMessage } from "@langchain/core/messages";
 import type { LLMResult } from "@langchain/core/outputs";
 import { ChatGoogle } from "@langchain/google/node";
+import { ChatOpenAI } from "@langchain/openai";
 import type { z } from "zod";
 
 import { geminiResponseSchema } from "./gemini-schema";
-import { AGENT_MODEL_CONFIG, modelName, type AgentRole } from "./models";
+import {
+  AGENT_MODEL_CONFIG,
+  modelName,
+  openRouterModelName,
+  type AgentRole,
+  type ModelTier,
+} from "./models";
 
 /** Нет ключа Gemini или он не подходит — понятная ошибка вместо падения в глубине SDK. */
 export class AiConfigError extends Error {
@@ -36,6 +43,7 @@ export class AiOutputError extends Error {
 export function getChatModel(
   role: AgentRole,
   env: Record<string, string | undefined> = process.env,
+  { tier, maxRetries = 2 }: { tier?: ModelTier; maxRetries?: number } = {},
 ) {
   const apiKey = env.GOOGLE_API_KEY?.trim();
   if (!apiKey) {
@@ -43,12 +51,59 @@ export function getChatModel(
   }
   const config = AGENT_MODEL_CONFIG[role];
   return new ChatGoogle({
-    model: modelName(config.tier, env),
+    model: modelName(tier ?? config.tier, env),
     apiKey,
     reasoningEffort: config.reasoningEffort,
     temperature: config.temperature,
-    maxRetries: 2,
+    maxRetries,
   });
+}
+
+// ---------- Запасные модели ----------
+
+/** Сколько ждать ответа, прежде чем перейти к запасной модели (planner обычно 45–90 с). */
+const FALLBACK_TIMEOUT_MS = 100_000;
+
+type Env = Record<string, string | undefined>;
+type JsonSchema = ReturnType<typeof geminiResponseSchema>;
+type Invokable = {
+  invoke: (
+    input: AgentMessage[],
+    options: { signal?: AbortSignal; callbacks: typeof tokenCallbacks },
+  ) => Promise<unknown>;
+};
+type Candidate = { id: string; create: (maxRetries: number) => Invokable };
+
+/** Модели роли по порядку: своя → быстрая Gemini → OpenRouter (если есть ключ). */
+function candidates(role: AgentRole, schema: JsonSchema, env: Env): Candidate[] {
+  const own = AGENT_MODEL_CONFIG[role].tier;
+  const tiers: ModelTier[] = own === "smart" ? ["smart", "fast"] : [own];
+  // jsonSchema — родной responseSchema Gemini и structured outputs у OpenRouter.
+  const options = { name: role, method: "jsonSchema" as const };
+  const list: Candidate[] = tiers.map((tier) => ({
+    id: modelName(tier, env),
+    create: (maxRetries) =>
+      getChatModel(role, env, { tier, maxRetries }).withStructuredOutput(schema, options),
+  }));
+
+  const apiKey = env.OPENROUTER_API_KEY?.trim();
+  if (apiKey) {
+    const model = openRouterModelName(env);
+    list.push({
+      id: `openrouter:${model}`,
+      create: (maxRetries) =>
+        new ChatOpenAI({
+          model,
+          apiKey,
+          temperature: AGENT_MODEL_CONFIG[role].temperature,
+          maxRetries,
+          configuration: { baseURL: "https://openrouter.ai/api/v1" },
+          // Только поставщики с поддержкой схемы ответа и без сбора данных запросов.
+          modelKwargs: { provider: { require_parameters: true, data_collection: "deny" } },
+        }).withStructuredOutput(schema, options),
+    });
+  }
+  return list;
 }
 
 /**
@@ -87,6 +142,8 @@ const usageStorage = new AsyncLocalStorage<{
   usage: AiUsage;
   onChange?: (usage: AiUsage) => void;
   tokens?: AiTokens;
+  /** Модели, не ответившие в этой генерации или правке, — повторно их не ждём. */
+  unavailable: Set<string>;
 }>();
 
 /**
@@ -100,7 +157,7 @@ export function withAiUsage<T>(
   fn: () => Promise<T>,
   tokens?: AiTokens,
 ): Promise<T> {
-  return usageStorage.run({ usage, onChange, tokens }, fn);
+  return usageStorage.run({ usage, onChange, tokens, unavailable: new Set() }, fn);
 }
 
 /** Прибавляет токены ответа модели к счётчику текущей генерации или правки (если он есть). */
@@ -146,6 +203,9 @@ export type AgentMessage = ["system" | "human" | "ai", string];
  *     которые схема не выражает: уникальность id, контраст цветов…);
  *  3. если есть ошибки — модель получает свой ответ и список проблем и исправляет его.
  * После maxAttempts неудачных попыток — AiOutputError.
+ *
+ * Если модель перегружена или не отвечает fallbackTimeoutMs, тот же запрос уходит
+ * следующей из candidates() — пользователь получает результат, а не отказ.
  */
 export async function invokeAgent<T>({
   role,
@@ -154,7 +214,8 @@ export async function invokeAgent<T>({
   validate,
   maxAttempts = 3,
   signal,
-  env,
+  env = process.env,
+  fallbackTimeoutMs = FALLBACK_TIMEOUT_MS,
 }: {
   role: AgentRole;
   schema: z.ZodType<T>;
@@ -162,25 +223,50 @@ export async function invokeAgent<T>({
   validate?: (data: T) => string[];
   maxAttempts?: number;
   signal?: AbortSignal;
-  env?: Record<string, string | undefined>;
+  env?: Env;
+  fallbackTimeoutMs?: number;
 }): Promise<T> {
-  const model = getChatModel(role, env).withStructuredOutput(
-    // jsonSchema — родной responseSchema Gemini. Схема упрощена (без лимитов длины),
-    // иначе большие схемы Gemini отклоняет; лимиты проверяет Zod ниже.
-    geminiResponseSchema(schema),
-    { name: role, method: "jsonSchema" },
-  );
+  // Схема упрощена (без лимитов длины), иначе большие схемы Gemini отклоняет;
+  // лимиты проверяет Zod ниже.
+  const all = candidates(role, geminiResponseSchema(schema), env);
+  const unavailable = usageStorage.getStore()?.unavailable ?? new Set<string>();
+  const alive = all.filter((c) => !unavailable.has(c.id));
+  const queue = alive.length > 0 ? alive : all.slice(-1);
+  let index = 0;
+  const open = () => queue[index]!.create(index < queue.length - 1 ? 1 : 2);
+  let model = open();
+  let firstFailure: unknown;
   const history: AgentMessage[] = [...messages];
   let problems: string[] = [];
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let raw: unknown;
     recordAiRequest(role);
+    const hasNext = index < queue.length - 1;
+    const limit = hasNext ? AbortSignal.timeout(fallbackTimeoutMs) : undefined;
+    const attemptSignal = limit && signal ? AbortSignal.any([signal, limit]) : (limit ?? signal);
     try {
-      raw = await model.invoke(history, { signal, callbacks: tokenCallbacks });
+      raw = await model.invoke(history, { signal: attemptSignal, callbacks: tokenCallbacks });
     } catch (error) {
       // Повторяем только «модель вернула не тот JSON»; сеть и квоты повторяет сам клиент.
-      if (!isOutputParsingError(error)) throw error;
+      if (!isOutputParsingError(error)) {
+        if (signal?.aborted) throw error;
+        // Своя модель отдаёт очередь запасной только при перегрузке или молчании;
+        // запасная — при любой ошибке (нет баланса, модель снята и т. п.).
+        const switchable = index > 0 || limit?.aborted || isAiBusyError(error);
+        firstFailure ??= error;
+        if (hasNext && switchable) {
+          console.warn(`${role}: ${queue[index]!.id} unavailable, switching to fallback`);
+          unavailable.add(queue[index]!.id);
+          index++;
+          model = open();
+          attempt--; // смена модели не тратит попытку
+          continue;
+        }
+        if (index > 0) console.error(`${role}: fallback failed`, error);
+        // Наружу — первая причина: по ней пользователь увидит «AI занят».
+        throw index > 0 ? firstFailure : error;
+      }
       problems = [`The answer was not valid JSON for the schema: ${errorMessage(error)}`];
       history.push(["human", retryPrompt(problems)]);
       continue;

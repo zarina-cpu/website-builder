@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 import { Card, Heading, IconBadge, SectionIntro, SectionShell } from "../primitives";
 import type { SectionProps } from "./types";
 
@@ -30,7 +32,8 @@ export function ServicesSection({ section, t }: SectionProps<"services">) {
   return (
     <SectionShell id={section.id} type="services">
       <SectionIntro title={t(title)} subtitle={t(subtitle)} />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Четыре карточки — два ряда по две, иначе последняя осталась бы одна. */}
+      <div className={cn("grid gap-6 sm:grid-cols-2", items.length !== 4 && "lg:grid-cols-3")}>
         {items.map((item, i) => (
           <Card key={i} className="flex flex-col gap-4">
             {item.icon && <IconBadge name={item.icon} />}

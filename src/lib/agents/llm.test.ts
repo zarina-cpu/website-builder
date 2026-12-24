@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { AGENT_MODEL_CONFIG, AGENT_ROLES, modelName } from "./models";
@@ -10,6 +10,12 @@ const withStructuredOutput = vi.fn((schema: unknown, options: unknown) => ({
   invoke,
   schema,
   options,
+}));
+const openRouterInvoke = vi.fn();
+vi.mock("@langchain/openai", () => ({
+  ChatOpenAI: class {
+    withStructuredOutput = () => ({ invoke: openRouterInvoke });
+  },
 }));
 vi.mock("@langchain/google/node", () => ({
   ChatGoogle: class {
@@ -102,9 +108,9 @@ describe("invokeAgent", () => {
   });
 
   it("does not retry other errors", async () => {
-    invoke.mockRejectedValueOnce(new Error("quota exceeded"));
+    invoke.mockRejectedValueOnce(new Error("bad key"));
     await expect(invokeAgent({ role: "planner", schema, messages, env })).rejects.toThrow(
-      "quota exceeded",
+      "bad key",
     );
     expect(invoke).toHaveBeenCalledTimes(1);
   });
@@ -179,5 +185,69 @@ describe("isAiBusyError", () => {
     expect(isAiBusyError(new Error("schema produces too many states"))).toBe(false);
     expect(isAiBusyError(Object.assign(new Error("bad"), { statusCode: 400 }))).toBe(false);
     expect(isAiBusyError(undefined)).toBe(false);
+  });
+});
+
+describe("fallback models", () => {
+  const schema = z.object({ ok: z.boolean() });
+  const busy = Object.assign(new Error("high demand"), { statusCode: 503 });
+  const ask = (extra: Record<string, string> = {}, fallbackTimeoutMs?: number) =>
+    invokeAgent({
+      role: "planner",
+      schema,
+      messages: [["human", "hi"]],
+      env: { ...env, ...extra },
+      fallbackTimeoutMs,
+    });
+
+  beforeEach(() => {
+    openRouterInvoke.mockReset();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("switches to the fast model when the main one is busy", async () => {
+    invoke.mockRejectedValueOnce(busy).mockResolvedValueOnce({ ok: true });
+    await expect(ask()).resolves.toEqual({ ok: true });
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it("switches when the main model does not answer in time", async () => {
+    invoke
+      .mockImplementationOnce(
+        (_input: unknown, { signal }: { signal: AbortSignal }) =>
+          new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
+      )
+      .mockResolvedValueOnce({ ok: true });
+    await expect(ask({}, 10)).resolves.toEqual({ ok: true });
+  });
+
+  it("uses OpenRouter after both Gemini models", async () => {
+    openRouterInvoke.mockResolvedValueOnce({ ok: true });
+    invoke.mockRejectedValueOnce(busy).mockRejectedValueOnce(busy);
+    await expect(ask({ OPENROUTER_API_KEY: "key" })).resolves.toEqual({ ok: true });
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports the first error when every model fails", async () => {
+    invoke.mockRejectedValueOnce(busy).mockRejectedValueOnce(busy);
+    openRouterInvoke.mockRejectedValueOnce(new Error("no balance"));
+    await expect(ask({ OPENROUTER_API_KEY: "key" })).rejects.toBe(busy);
+  });
+
+  it("does not switch on other errors of the main model", async () => {
+    invoke.mockRejectedValueOnce(new Error("bad request"));
+    await expect(ask()).rejects.toThrow("bad request");
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not wait again for a model that already failed in this run", async () => {
+    invoke.mockRejectedValueOnce(busy).mockResolvedValue({ ok: true });
+    await withAiUsage({}, undefined, async () => {
+      await ask();
+      await ask();
+    });
+    expect(invoke).toHaveBeenCalledTimes(3);
   });
 });

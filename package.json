@@ -27,6 +27,7 @@
     "@langchain/core": "^1.5.5",
     "@langchain/google": "^0.2.21",
     "@langchain/langgraph": "^1.8.1",
+    "@langchain/openai": "^1.9.1",
     "@modelcontextprotocol/client": "^2.5.0",
     "@neon/auth": "^0.8.2",
     "@vercel/functions": "^4.0.0",

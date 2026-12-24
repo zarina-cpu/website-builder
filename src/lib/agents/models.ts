@@ -49,6 +49,16 @@ const ENV_OVERRIDE: Record<ModelTier, string> = {
   fast: "GEMINI_MODEL_FAST",
 };
 
+/**
+ * Запасная модель другого поставщика (через openrouter.ai) — если Gemini недоступен.
+ * Работает только при заданном OPENROUTER_API_KEY; модель меняется OPENROUTER_MODEL.
+ */
+export const OPENROUTER_DEFAULT_MODEL = "qwen/qwen3.8-flash";
+
+export function openRouterModelName(env: Record<string, string | undefined> = process.env) {
+  return env.OPENROUTER_MODEL?.trim() || OPENROUTER_DEFAULT_MODEL;
+}
+
 /** Название модели уровня tier с учётом переопределения из окружения. */
 export function modelName(
   tier: ModelTier,
