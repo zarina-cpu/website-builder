@@ -278,7 +278,7 @@ const GenState = Annotation.Root({
 - `POST /api/generate { projectId }` (`src/app/api/generate/route.ts`), `maxDuration = 300`. Ошибки до старта — JSON `{ error }`: `401 unauthorized`, `400 invalid`, `404 notFound`, `402 noCredits`, `409 busy` (у проекта уже идёт генерация), `429 rateLimited` (больше 10 запусков в час), `503 aiUnavailable` (нет ключа Gemini — кредит не списывается).
 - Поток SSE: `started { generationId }` → `step { step, status: started|done, fixRound? }` … → `done { versionId, versionNumber }` или `error { code: failed|timeout|aiUnavailable|internal }`. В событиях только коды — тексты для людей в переводах интерфейса.
 - База — `src/lib/db/queries/generations.ts`: `startGeneration` (одна транзакция: блокировка профиля, списание из `plan`, затем `bonus`, `generations(running)`, `credit_transactions`, проект → `generating`), `completeGeneration` (версия + проект `ready` + генерация `succeeded`), `failGeneration` (возврат кредита ровно один раз, проект → `failed`, а если версия уже была — `ready`). Уникальный индекс `generations_project_running_uq` — одна генерация на проект.
-- Генерация продолжается, даже если вкладку закрыли (`waitUntil`). Зависшие больше 10 минут (сервер упал) закрываются при следующем запуске с возвратом кредита.
+- Генерация продолжается, даже если вкладку закрыли (`waitUntil`). Зависшие больше 6 минут (сервер упал, деплой) закрываются с возвратом кредита при открытии рабочей области (`closeStaleGenerations`) или следующем запуске.
 - Разработка без Gemini: `GENERATION_FAKE_AI=1` (агенты-заглушки собирают сайт из примеров) или `=fail` (проверка возврата кредита); в production игнорируется. Конфигурация `dev-fake-ai` в `.claude/launch.json`.
 
 ### 3.5 Промпты

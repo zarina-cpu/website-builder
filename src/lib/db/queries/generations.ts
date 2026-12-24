@@ -35,20 +35,7 @@ export async function startGeneration(
       if (!profile) return { ok: false, error: "noCredits" } as const;
 
       // Зависшие запуски этого проекта: закрываем и возвращаем кредит.
-      const stale = await tx
-        .select({ id: generations.id })
-        .from(generations)
-        .where(
-          and(
-            eq(generations.projectId, projectId),
-            eq(generations.userId, userId),
-            eq(generations.status, "running"),
-            lt(
-              generations.startedAt,
-              sql`now() - make_interval(mins => ${GENERATION_STALE_MINUTES})`,
-            ),
-          ),
-        );
+      const stale = await selectStale(tx, userId, projectId);
       for (const g of stale) await failInTx(tx, userId, g.id, "timeout");
 
       const [recent] = await tx
@@ -108,6 +95,32 @@ export async function startGeneration(
     }
     throw error;
   }
+}
+
+/** Запуски проекта, которые «идут» дольше GENERATION_STALE_MINUTES. */
+function selectStale(db: Db | Tx, userId: string, projectId: string) {
+  return db
+    .select({ id: generations.id })
+    .from(generations)
+    .where(
+      and(
+        eq(generations.projectId, projectId),
+        eq(generations.userId, userId),
+        eq(generations.status, "running"),
+        lt(generations.startedAt, sql`now() - make_interval(mins => ${GENERATION_STALE_MINUTES})`),
+      ),
+    );
+}
+
+/**
+ * Закрывает зависшие запуски (функция упала, деплой) и возвращает кредит. Вызывается при
+ * открытии рабочей области: пока запуск «идёт», кнопки повтора там нет.
+ * true — что-то было закрыто.
+ */
+export async function closeStaleGenerations(userId: string, projectId: string): Promise<boolean> {
+  const stale = await selectStale(getDb(), userId, projectId);
+  for (const g of stale) await failGeneration(userId, g.id, "timeout");
+  return stale.length > 0;
 }
 
 /** Токены Gemini за генерацию → колонки tokens_in / tokens_out (для расчёта стоимости). */

@@ -16,7 +16,8 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { canUseAi } from "@/lib/billing/access";
 import { listChatMessages } from "@/lib/db/queries/chat";
 import { getChatEditUsage } from "@/lib/db/queries/edits";
-import { getLatestGeneration } from "@/lib/db/queries/generations";
+import { closeStaleGenerations, getLatestGeneration } from "@/lib/db/queries/generations";
+import { getProfile } from "@/lib/db/queries/profiles";
 import { getGitHubConnection } from "@/lib/db/queries/integrations";
 import { getProject } from "@/lib/db/queries/projects";
 import { listSiteVersions } from "@/lib/db/queries/site-versions";
@@ -59,6 +60,9 @@ async function ProjectWorkspace({
   const project = id.success ? await getProject(current.user.id, id.data) : undefined;
   if (!project) notFound();
 
+  // До чтения latest: зависший запуск закрывается здесь, и панель покажет «Повторить».
+  const closedStale = await closeStaleGenerations(current.user.id, project.id);
+
   const [{ site, isSample }, latest, messages, usage, versions, connection, t] = await Promise.all([
     getProjectSite(current.user.id, project),
     getLatestGeneration(current.user.id, project.id),
@@ -68,7 +72,9 @@ async function ProjectWorkspace({
     getGitHubConnection(current.user.id),
     getTranslations("Projects"),
   ]);
-  const { planCredits, bonusCredits } = current.profile;
+  // После возврата кредита остаток в current.profile уже устарел — читаем заново.
+  const profile = closedStale ? await getProfile(current.user.id) : undefined;
+  const { planCredits, bonusCredits } = profile ?? current.profile;
   const github = {
     projectId: project.id,
     defaultRepoName: projectSlug(project.name),
